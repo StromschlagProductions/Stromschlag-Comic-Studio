@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stromschlag Comic Studio</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 40 40">
+        <path
+          d="M22 2 5 23h12L14 38 35 15H22l6-13Z"
+          stroke="black"
+          stroke-width="2"
+          fill="black"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <div>Stromschlag<small>Comic Studio</small></div>
+    </div>
+    <button id="title"></button>
+    <div class="actions">
+      <button id="undo" title="Rückgängig (Strg+Z)"></button
+      ><button id="redo" title="Wiederholen (Strg+Y)"></button><i></i
+      ><button id="export" class="yellow"></button>
+    </div>
+  </header>
+  <main>
+    <nav></nav>
+    <section>
+      <div id="view">
+        <div id="paper"><canvas width="1600" height="2000"></canvas></div>
+      </div>
+      <footer>
+        <div id="pages"></div>
+        <div id="zoom"></div>
+      </footer>
+    </section>
+    <aside></aside>
+  </main>
+  <dialog></dialog>
+  <input type="file" id="imageFile" accept="image/*" hidden />
+  <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" hidden />
+  <input type="file" id="projectFile" accept=".comic,.json" hidden />
+  <div id="toast" hidden></div>
+  <script src="icons.js"></script>
+  <script src="studio.js"></script>
+</html>

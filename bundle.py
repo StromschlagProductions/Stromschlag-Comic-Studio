@@ -1,0 +1,16 @@
+"""Generate a self-contained offline copy, including font and icon licenses."""
+from pathlib import Path
+from base64 import b64encode
+import sys
+def embed(name, mime):
+    return 'data:' + mime + ';base64,' + b64encode(Path(name).read_bytes()).decode()
+html = Path('index.html').read_text()
+css = Path('style.css').read_text()
+for f in Path('assets').glob('*.ttf'):
+    css = css.replace(str(f), embed(f, 'font/ttf'))
+html = html.replace('<link rel="stylesheet" href="style.css" />', '<style>'+css+'</style>')
+for f in ['icons.js','studio.js']:
+    script = Path(f).read_text().replace('assets/orion.png',embed('assets/orion.png','image/png'))
+    html = html.replace(f'<script src="{f}"></script>', '<script>'+script+'</script>')
+licenses = '\n'.join(f.read_text() for f in Path('assets').glob('*.txt'))
+Path(sys.argv[1]).write_text(html.replace('</html>', '<!--'+licenses+'-->\n</html>'))
