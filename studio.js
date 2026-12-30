@@ -613,6 +613,32 @@ function panelUI() {
     "</div>" +
     body;
 }
+const zoomSteps = [
+  50, 75, 100, 125, 150, 175, 200, 250, 300, 350, 400, 500, 650, 800, 1000,
+  1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400,
+];
+function zoomView(action) {
+  const view = $("#view"),
+    pageRect = canvas.getBoundingClientRect(),
+    viewport = view.getBoundingClientRect(),
+    cx = viewport.left + view.clientWidth / 2,
+    cy = viewport.top + view.clientHeight / 2,
+    fx = (cx - pageRect.left) / pageRect.width,
+    fy = (cy - pageRect.top) / pageRect.height;
+  if (action === "fit") zoom = 100;
+  else if (action === "in")
+    zoom = zoomSteps.find((step) => step > zoom) ?? zoom;
+  else
+    zoom =
+      zoomSteps
+        .slice()
+        .reverse()
+        .find((step) => step < zoom) ?? zoom;
+  sizePaper();
+  const r = canvas.getBoundingClientRect();
+  view.scrollBy(r.left + fx * r.width - cx, r.top + fy * r.height - cy);
+  drawVectors();
+}
 function sizePaper() {
   let v = $("#view"),
     w =
@@ -621,6 +647,7 @@ function sizePaper() {
       100;
   $("#paper").style.cssText =
     "width:" + w + "px;height:" + (w * H) / 1000 + "px";
+  $("#paper").classList.toggle("pixelView", w >= 2 * canvas.width);
   const display = $('#zoom [data-act="fit"]');
   if (display) {
     display.textContent = zoom + " %";
@@ -713,7 +740,7 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.2.5",
+      "Comic Studio · 0.2.6",
       "<p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
@@ -778,10 +805,7 @@ document.addEventListener("click", (e) => {
     mode = "Panels";
   }
   if (a === "next" || a === "prev") switchPage(page + (a === "next" ? 1 : -1));
-  if (["in", "out", "fit"].includes(a)) {
-    zoom = a === "fit" ? 100 : clamp(zoom + (a === "in" ? 25 : -25), 50, 350);
-    return fit();
-  }
+  if (["in", "out", "fit"].includes(a)) return zoomView(a);
   if (a === "flip") flipLayout(v === "vertical");
   if (a === "layout") {
     save();

@@ -52,3 +52,7 @@ Bei neuen Blasen ist „Comic-Lettering“ unter „Typografie & Abstände“ ak
 Nach der Eingabe verteilt das Studio zentrierten Dialog in ovalen, gezackten und Gedankenblasen möglichst breit in der Mitte. Es bevorzugt Umbrüche an Satzzeichen und lässt lange Wörter ganz. Bei Bedarf wächst die Blase über die gewählte Breite hinaus. Enter bleibt ein fester Umbruch. Absätze mit mehr als 48 Wörtern verwenden aus Leistungsgründen den einfachen Wortumbruch. Den Zeilenabstand kannst du pro Schriftprofil einstellen.
 
 Die Faustregeln stammen aus [Blambot, Better Letterer Nr. 5, 7 und 14](https://blambot.com/pages/lettering-tips) und [Comicraft, Word Arrangement](https://balloontales.com/word-arrangement/). Die genaue Prozentzahl ist eine Voreinstellung des Studios. Beim Platzieren selbst auf klare Leserichtung, freie Gesichter und kurze, sich nicht kreuzende Schweife achten. [Blambot erklärt auch, warum sich Konturen nicht knapp berühren sollten](https://blambot.com/pages/comic-book-grammar-tradition#tangents).
+
+## 0.2.6 · Detailzoom
+
+Mit zwei Fingern oder mit Plus und Minus von 50 % bis 6.400 % zoomen. Die Tasten halten die Mitte des sichtbaren Ausschnitts fest. Ein Tipp auf die Prozentzahl passt die ganze Seite wieder ein. Sobald ein Pixel der Arbeitsfläche mindestens zwei CSS-Pixel breit ist, zeigt das Studio Bilder und Zeichenebenen pixelig an. Die Arbeitsfläche bleibt 1600 × 2263 Pixel groß. Die Ansicht ändert weder Originaldateien noch Exportauflösung.

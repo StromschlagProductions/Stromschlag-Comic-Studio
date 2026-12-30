@@ -1132,3 +1132,6 @@ aside [data-act^="flip:"] {
     display: none;
   }
 }
+#paper.pixelView canvas {
+  image-rendering: pixelated;
+}

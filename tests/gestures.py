@@ -23,13 +23,14 @@ with sync_playwright() as pw:
         touch('Start',(cx-first,cy),(cx+first,cy))
         layout = '[$("#paper").clientWidth, $("#paper").clientHeight, $("#view").scrollLeft, $("#view").scrollTop]'
         initial = ev(layout)
+        start_zoom = ev('zoom')
         for n in range(1,6):
             dx = first+(last-first)*n/5
             touch('Move',(cx-dx,cy),(cx+dx,cy))
         p.wait_for_function('!!$("#paper").style.transform')
         assert ev(layout)==initial
         scale=ev('canvas.getBoundingClientRect().width / canvas.clientWidth')
-        assert abs(scale-last/first)<.03,scale
+        assert abs(scale-min(6400/start_zoom,last/first))<.03,scale
         touch('End')
         assert not ev('$("#paper").style.transform')
 
@@ -93,5 +94,28 @@ with sync_playwright() as pw:
     touch('End')
     assert ev('rowHeights(pg())[0]<27 && rowHeights(pg())[1]>39')
     assert abs(ev('rowGrips()[1].y')-lower)<1e-6
+    p.locator('nav [data-act="tool:Zeichnen"]').tap()
+    before=content()
+    x,y=ev('[canvas.getBoundingClientRect().left+canvas.clientWidth/2, canvas.getBoundingClientRect().top+canvas.clientHeight/2]')
+    for _ in range(4):
+        pinch(x,y,30,100)
+    assert ev('zoom===6400 && getComputedStyle(canvas).imageRendering==="pixelated"')
+    assert ev('canvas.width===1600 && canvas.height===2263')
+    touch('Start',(x,y))
+    touch('Move',(x-95,y-75))
+    touch('End')
+    center = """() => {
+        const v=$("#view"), a=v.getBoundingClientRect(), r=canvas.getBoundingClientRect();
+        return [(a.left+v.clientWidth/2-r.left)/r.width,(a.top+v.clientHeight/2-r.top)/r.height];
+    }"""
+    anchor=ev(center)
+    p.locator('#zoom [data-act="out"]').tap()
+    assert ev('zoom===5000')
+    p.locator('#zoom [data-act="in"]').tap()
+    assert ev('zoom===6400')
+    assert max(abs(a-b) for a,b in zip(anchor,ev(center)))<.0001
+    p.locator('#zoom [data-act="fit"]').first.tap()
+    assert ev('zoom===100 && getComputedStyle(canvas).imageRendering==="auto"')
+    assert content()==before
     assert not errors,errors
     print('Touch pan, pinch, cancellation, optional finger drawing and selection passed')

@@ -47,7 +47,11 @@ function installGestures(view) {
       return;
     }
     // Keep layout and scroll offsets fixed while both fingers are moving.
-    const next = clamp((base.zoom * c.span) / base.span, 50, 350),
+    const next = clamp(
+        (base.zoom * c.span) / base.span,
+        zoomSteps[0],
+        zoomSteps.at(-1),
+      ),
       scale = next / base.zoom,
       { rect, viewport } = base;
     function offset(point, fraction, size, start, available) {
