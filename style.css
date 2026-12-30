@@ -1135,3 +1135,8 @@ aside [data-act^="flip:"] {
 #paper.pixelView canvas {
   image-rendering: pixelated;
 }
+#overflowNotice {
+  color: #ffb79b;
+  font-weight: 600;
+  margin-bottom: 8px;
+}

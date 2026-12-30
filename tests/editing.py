@@ -18,6 +18,9 @@ with sync_playwright() as pw:
         p.mouse.down()
         p.mouse.move(*point(u,v), steps=6)
         p.mouse.up()
+    assert ev('Math.abs(balloon(0,0,"").size*pt-9)<.001')
+    original=ev('item().text')
+    initial_size=ev('item().size')
     r=ev('boxes[0]')
     x,y=r['x']+r['w']/2+9,r['y']+r['h']/2+9
     drag(x,y,x+80,y+105)
@@ -26,7 +29,29 @@ with sync_playwright() as pw:
     assert abs(ev('boxes[0].x-boxes[0].w/2')-(r['x']-r['w']/2))<1
     drag(x+80,y+105,x-30,y-20)
     assert ev('boxes[0].h')<r['h'] and ev('boxes[0].w')<r['w']
+    assert ev('item().size')==initial_size
+    assert ev('boxes[0].overflow') and p.is_visible('#overflowNotice')
+    assert ev('item().text')==original
+    assert ev('!svgItem(item(),0,true).includes("overflowMark")')
+    assert ev('validateProject(projectData()).doc.pages[0].items[0].text')==original
+    p.wait_for_selector('#status:text("Lokal gesichert")')
+    p.reload()
+    p.wait_for_selector('#overflowNotice:visible')
+    assert ev('item().text')==original and ev('item().size')==initial_size
+    r2=ev('boxes[0]')
+    u,v=r2['x']+r2['w']/2+9,r2['y']+r2['h']/2+9
+    drag(u,v,u+150,v+90)
+    assert ev('boxes[0].lines')==original.split('\n')
+    assert not ev('boxes[0].overflow') and ev('item().size')==initial_size
+    p.click('#undo')
+    assert ev('boxes[0].overflow')
     p.touchscreen.tap(*point(*ev('[item().x,item().y]')))
+    assert ev('inline.value')==original
+    p.keyboard.press('Escape')
+    click('autoFrame')
+    assert ev('!item().fixedFrame && !boxes[0].overflow')
+    assert ev('item().size')==initial_size and ev('item().text')==original
+    click('editText')
     assert ev('document.activeElement===inline'),errors
     p.keyboard.insert_text('Hallo')
     assert ev('item().text.includes("Hallo")')

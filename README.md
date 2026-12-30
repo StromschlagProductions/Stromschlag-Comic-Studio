@@ -17,7 +17,7 @@ Bei laufendem lokalem Server im Projektordner `python3 tests/smoke.py` ausführe
 
 ## Direkte Bearbeitung
 
-Text antippen und vor Ort schreiben. Escape oder ein Klick außerhalb beendet die Bearbeitung. Eine Ecke verändert beide Maße bei feststehender Gegenecke. Bei Platzmangel wird der Innenabstand reduziert und bei Bedarf die Schrift verkleinert. Die Schweifspitze bleibt stehen.
+Text antippen und vor Ort schreiben. Escape oder ein Klick außerhalb beendet die Bearbeitung. Eine Ecke verändert beide Maße bei feststehender Gegenecke. Beim Verkleinern der Sprechblase bleibt die Schriftgröße erhalten. Die Schweifspitze bleibt stehen.
 
 Unter Panels lassen sich die gelben Trenner der Reihen unabhängig bewegen. Spiegeln vertauscht die Positionen der Panels samt Inhalt, ohne die Bilder selbst umzudrehen.
 
@@ -56,3 +56,9 @@ Die Faustregeln stammen aus [Blambot, Better Letterer Nr. 5, 7 und 14](https://b
 ## 0.2.6 · Detailzoom
 
 Mit zwei Fingern oder mit Plus und Minus von 50 % bis 6.400 % zoomen. Die Tasten halten die Mitte des sichtbaren Ausschnitts fest. Ein Tipp auf die Prozentzahl passt die ganze Seite wieder ein. Sobald ein Pixel der Arbeitsfläche mindestens zwei CSS-Pixel breit ist, zeigt das Studio Bilder und Zeichenebenen pixelig an. Die Arbeitsfläche bleibt 1600 × 2263 Pixel groß. Die Ansicht ändert weder Originaldateien noch Exportauflösung.
+
+## 0.2.7 · Sprechblasen mit fester Schriftgröße
+
+Neue Dialoge beginnen mit 9 pt auf DIN A4. Bereits gesetzte Texte behalten ihre Größe. Die Blase wächst zunächst beim Schreiben mit. Nach dem Ziehen an einer Ecke bleiben Breite und Höhe fest. Nur ganze Wörter werden eingeblendet. Das rote Plus zeigt verborgenen Text an.
+
+Beim Bearbeiten steht der gesamte Text zur Verfügung. Beim Vergrößern erscheinen verborgene Wörter wieder. „An Text anpassen“ schaltet zurück zur automatischen Größe. Projektdateien enthalten immer den vollständigen Text. Druck und Bildexport zeigen nur den sichtbaren Teil ohne Warnzeichen.

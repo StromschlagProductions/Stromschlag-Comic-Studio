@@ -32,6 +32,7 @@ function storeSession() {
         uiScale,
         pencilOnly,
         gestureVersion: 1,
+        dialogueVersion: 1,
         order,
         recent,
         sortMode,
@@ -68,6 +69,8 @@ async function resume() {
       assets[k] = await loadImage(src);
     ({ doc, page, profiles, styles, defaults, uiScale } = data);
     defaults = { ...base, ...defaults };
+    if (defaults.size === 36 && !data.dialogueVersion)
+      defaults.size = base.size;
     pencilOnly = data.gestureVersion === 1 ? data.pencilOnly : true;
     order = data.order ?? [];
     recent = data.recent ?? [];
@@ -543,6 +546,13 @@ function setScale(value) {
   persist();
 }
 function updateStatus() {
+  const overflow = boxes[selected]?.overflow;
+  const notice = $("#overflowNotice");
+  if (notice) notice.hidden = !overflow;
+  if (overflow) {
+    $("#hint").textContent = "Text ausgeblendet · Blase vergrößern";
+    return;
+  }
   $("#hint").textContent = item()
     ? item().shape === 4
       ? "Text ziehen zum Verschieben"

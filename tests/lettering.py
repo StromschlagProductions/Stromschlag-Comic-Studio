@@ -38,4 +38,13 @@ with sync_playwright() as pw:
     p.locator('#marginPct').press('Home')
     assert ev('item().marginPct===30')
     assert ev('boxes[0].w') < old
+    for shape in range(4):
+        for auto in (False,True):
+            results=ev("""([shape,lettering]) => [60,130,200,300,550].map(minW=>{
+              const text="Eins zwei drei vier fünf sechs sieben acht";
+              const r=measure({...base,shape,lettering,text,fixedFrame:1,minW,minH:100,width:minW});
+              return r.lines.join(" ");
+            })""",[shape,auto])
+            assert results[0]!=results[-1] and results[-1]=="Eins zwei drei vier fünf sechs sieben acht",results
+            assert all((b+" ").startswith(a+" ") or not a for a,b in zip(results,results[1:])),results
     print('Dialogue stacking, margins, manual breaks and legacy controls passed')

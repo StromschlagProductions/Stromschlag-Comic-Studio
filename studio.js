@@ -65,7 +65,7 @@ const pt = ((210 / 1000) * 72) / 25.4;
 const base = {
   shape: 0,
   font: 0,
-  size: 36,
+  size: 9 / pt,
   width: 310,
   fill: "#ffffff",
   color: "#101012",
@@ -113,12 +113,10 @@ demo.items = [
     bend: 52,
     ty: 202,
     width: 335,
-    size: 40,
   }),
   balloon(179, 1255, "Mehr als\nbereit!", {
     tx: 302,
     ty: 1105,
-    size: 34,
     width: 250,
   }),
   balloon(753, 1240, "WOOOSH!", {
@@ -381,6 +379,10 @@ function panelUI() {
             .join("") +
           "</div>",
       );
+    if (b.fixedFrame && b.shape !== 4)
+      body +=
+        '<div id="overflowNotice" hidden>Text ausgeblendet · Blase vergrößern</div>' +
+        wide("autoFrame", "maximize", "An Text anpassen");
     body += group(
       row(
         "<label>Schrift</label>" +
@@ -740,9 +742,9 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.2.6",
+      "Comic Studio · 0.2.7",
       "<p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
-        "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p>" +
+        "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Ein rotes Plus zeigt ausgeblendete Wörter an. Vergrößere die Blase oder wähle „An Text anpassen“, um den ganzen Text zu zeigen.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
   mode = t;
@@ -767,6 +769,13 @@ document.addEventListener("click", (e) => {
   if (modal.open) modal.close();
   if (a.startsWith("layer")) return layerAction(a, v, p);
   if (extraAction(a, v)) return;
+  if (a === "autoFrame") {
+    save();
+    delete b.fixedFrame;
+    delete b.minW;
+    delete b.minH;
+    return ui();
+  }
   if (a === "editText") return editHere();
   if (a === "tool") selectTool(v);
   if (a === "new") {
@@ -1170,7 +1179,6 @@ canvas.onpointerdown = (e) => {
       sx: Math.sign(x - b.x),
       sy: Math.sign(y - b.y),
       size: b.size,
-      padding: b.padding,
     });
     return;
   }
@@ -1286,34 +1294,29 @@ canvas.onpointermove = (e) => {
       const { rect, sx, sy } = d;
       const w = clamp(rect.w + sx * dx, 60, 1500),
         h = clamp(rect.h + sy * dy, 40, H);
-      // Keep relative margins when scaling dialogue. Legacy bubbles give up whitespace first.
-      const relativeMargin = b.lettering && b.shape !== 4;
       b.minW = w;
       b.minH = h;
       b.width = w;
-      b.size = d.size;
-      b.padding = d.padding;
-      let r = measure(b);
-      if (r.w > w + 0.1 || r.h > h + 0.1) {
-        let low = 0,
-          high = 1;
-        for (let i = 0; i < 10; i++) {
-          let factor = (low + high) / 2;
-          if (!relativeMargin) b.padding = d.padding * factor * factor;
-          b.size = Math.max(
-            8,
-            d.size * (relativeMargin ? factor : Math.min(1, factor * 1.35)),
-          );
-          r = measure(b);
-          if (r.w <= w + 0.1 && r.h <= h + 0.1) low = factor;
-          else high = factor;
-        }
-        if (!relativeMargin) b.padding = d.padding * low * low;
-        b.size = Math.max(
-          8,
-          d.size * (relativeMargin ? low : Math.min(1, low * 1.35)),
-        );
+      let r = { w, h };
+      if (b.shape !== 4) {
+        b.fixedFrame = 1;
+      } else {
+        // Free-standing titles retain their existing scale-to-fit behavior.
+        b.size = d.size;
         r = measure(b);
+        if (r.w > w + 0.1 || r.h > h + 0.1) {
+          let low = 0,
+            high = 1;
+          for (let i = 0; i < 10; i++) {
+            const factor = (low + high) / 2;
+            b.size = Math.max(8, d.size * factor);
+            r = measure(b);
+            if (r.w <= w + 0.1 && r.h <= h + 0.1) low = factor;
+            else high = factor;
+          }
+          b.size = Math.max(8, d.size * low);
+          r = measure(b);
+        }
       }
       b.x = rect.x + (sx * (r.w - rect.w)) / 2;
       b.y = rect.y + (sy * (r.h - rect.h)) / 2;
@@ -1361,7 +1364,10 @@ canvas.onpointerup =
             editHere();
           } else toast("Mit Maus oder Stift eine Blase aufziehen");
         }
-        if (["resize", "bend"].includes(drag.kind)) panelUI();
+        if (["resize", "bend"].includes(drag.kind)) {
+          panelUI();
+          updateStatus();
+        }
         if (drag.kind === "tail" && drag.saved) {
           let b = item(),
             i = boxes.findIndex(
