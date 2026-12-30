@@ -70,7 +70,13 @@ const base = {
   color: "#101012",
   border: "#101012",
   outline: 5,
-  tail: 48,
+  tail: 26,
+  bend: 0,
+  leading: 110,
+  tracking: 0,
+  words: 0,
+  padding: 28,
+  radius: 34,
   align: 1,
   bold: false,
   italic: false,
@@ -99,19 +105,20 @@ const balloon = (x, y, text, style = {}) => ({
 let demo = blank();
 for (let i = 0; i < 3; i++) demo.panels[i].img = "sample" + i;
 demo.items = [
-  balloon(508, 175, "Bereit für den\nStart?", {
-    tx: 753,
-    ty: 179,
+  balloon(496, 175, "Bereit für den\nStart?", {
+    tx: 785,
+    bend: 52,
+    ty: 202,
     width: 335,
     size: 40,
   }),
-  balloon(179, 1110, "Mehr als\nbereit!", {
+  balloon(179, 1255, "Mehr als\nbereit!", {
     tx: 302,
-    ty: 975,
+    ty: 1105,
     size: 34,
     width: 250,
   }),
-  balloon(741, 1090, "WOOOSH!", {
+  balloon(753, 1240, "WOOOSH!", {
     shape: 4,
     font: 1,
     color: "#ffdb26",
@@ -139,6 +146,7 @@ function save() {
   past.push(snap());
   if (past.length > 45) past.shift();
   future = [];
+  persist();
   historyUI();
 }
 function historyUI() {
@@ -148,6 +156,7 @@ function historyUI() {
 function restore(from, to) {
   if (!from.length) return;
   to.push(snap());
+  persist();
   ({ doc, page, pi, selected, mode } = from.pop());
   ui();
 }
@@ -163,7 +172,7 @@ function rects(p = pg()) {
   const rows = layouts[p.layout],
     g = p.gap,
     w = 932,
-    h = 1182 - g * (rows.length - 1);
+    h = H - 68 - g * (rows.length - 1);
   let y = 34,
     rs = [];
   rows.forEach(([n], i) => {
@@ -181,8 +190,21 @@ function rects(p = pg()) {
 function transform(p, [x, y, w, h]) {
   let im = assets[p.img],
     [, , iw, ih] = im?.crop || [0, 0, w, h],
-    z = (Math.max(w / iw, h / ih) * p.scale) / 100;
-  return [x + (w - iw * z) / 2 + p.dx, y + (h - ih * z) / 2 + p.dy, z];
+    z =
+      ((p.fit === 1
+        ? Math.min(w / iw, h / ih)
+        : p.fit === 2
+          ? 1
+          : Math.max(w / iw, h / ih)) *
+        p.scale) /
+      100;
+  const offset = (d, span) =>
+    !p.fit && im ? clamp(d, -Math.abs(span) / 2, Math.abs(span) / 2) : d;
+  return [
+    x + (w - iw * z) / 2 + offset(p.dx, w - iw * z),
+    y + (h - ih * z) / 2 + offset(p.dy, h - ih * z),
+    z,
+  ];
 }
 const ink = document.createElement("canvas"),
   ic = ink.getContext("2d");
@@ -209,7 +231,7 @@ function paintInk(p, X, Y, z) {
       prev = point;
     }
   }
-  ctx.drawImage(ink, 0, 0, 1000, 1250);
+  ctx.drawImage(ink, 0, 0, 1000, H);
 }
 function drawPanel(r, i, clean) {
   let [x, y, w, h] = r,
@@ -232,192 +254,6 @@ function drawPanel(r, i, clean) {
   }
   if (p.ink.length) paintInk(p, X, Y, z);
   ctx.restore();
-  ctx.strokeStyle = "#121215";
-  ctx.lineWidth = 6;
-  ctx.strokeRect(...r);
-  if (!clean && mode === "Bilder" && pi === i) {
-    ctx.strokeStyle = "#ffda35";
-    ctx.lineWidth = 7;
-    ctx.strokeRect(...r);
-  }
-}
-function measure(b) {
-  let family =
-    ["Comic", "Bangers", "DM", "Georgia", "Arial", "Courier New"][b.font] ||
-    "custom" + b.font;
-  ctx.font =
-    (b.italic ? "italic " : "") +
-    (b.bold ? "bold " : "") +
-    b.size +
-    'px "' +
-    family +
-    '"';
-  let lines = [],
-    limit = Math.max(60, b.width - (b.shape === 4 ? 0 : b.size * 1.65));
-  for (let paragraph of b.text.split("\n")) {
-    let line = "";
-    for (let word of paragraph.split(" ")) {
-      if (line && ctx.measureText(line + " " + word).width > limit) {
-        lines.push(line);
-        line = "";
-      }
-      if (line) line += " ";
-      for (let c of word) {
-        if (line && ctx.measureText(line + c).width > limit) {
-          lines.push(line);
-          line = "";
-        }
-        line += c;
-      }
-    }
-    lines.push(line);
-  }
-  let tw = Math.max(40, ...lines.map((t) => ctx.measureText(t).width)),
-    lh = b.size * 1.1;
-  let pad = b.shape === 4 ? 10 : b.size * (b.shape === 3 ? 2.45 : 1.75);
-  return { lines, lh, tw, w: tw + pad, h: lh * lines.length + pad * 0.87 };
-}
-function outline(b, w, h) {
-  let q = new Path2D(),
-    a = w / 2,
-    d = h / 2;
-  if (b.shape === 0) q.ellipse(0, 0, a, d, 0, 0, Math.PI * 2);
-  if (b.shape === 1) q.roundRect(-a, -d, w, h, Math.min(31, d * 0.45));
-  if (b.shape === 2 || b.shape === 3) {
-    let count = b.shape === 2 ? 14 : 19;
-    for (let i = 0; i <= count; i++) {
-      let t = (i * Math.PI * 2) / count,
-        k = t - Math.PI / count;
-      if (!i) q.moveTo(a, 0);
-      else if (b.shape === 2)
-        q.quadraticCurveTo(
-          a * 1.21 * Math.cos(k),
-          d * 1.25 * Math.sin(k),
-          a * Math.cos(t),
-          d * Math.sin(t),
-        );
-      else {
-        q.lineTo(a * 1.26 * Math.cos(k), d * 1.32 * Math.sin(k));
-        q.lineTo(a * Math.cos(t), d * Math.sin(t));
-      }
-    }
-    q.closePath();
-  }
-  return q;
-}
-function balloonDraw(b, i, clean) {
-  ctx.save();
-  ctx.translate(b.x, b.y);
-  ctx.rotate(((b.angle || 0) * Math.PI) / 180);
-  let { lines, lh, tw, w, h } = measure(b),
-    path = outline(b, w, h);
-  let target = linked(b);
-  let dx = (target?.x ?? b.tx) - b.x,
-    dy = (target?.y ?? b.ty) - b.y;
-  ctx.lineJoin = "round";
-  ctx.lineWidth = b.outline;
-  ctx.fillStyle = b.fill;
-  ctx.strokeStyle = b.border;
-  if (b.shape !== 4) {
-    let tail = new Path2D(),
-      angle = Math.atan2(dy, dx);
-    if (target) {
-      /* Steg liegt unter beiden Blasen */
-    } else if (b.shape === 2) {
-      for (let j = 0; j < 3; j++) {
-        let f = 1 - j * 0.15;
-        ctx.beginPath();
-        ctx.arc(dx * f, dy * f, 6 + j * 5, 0, 7);
-        ctx.fill();
-        if (b.outline) ctx.stroke();
-      }
-    } else {
-      let t = b.tail * 0.75;
-      tail.moveTo(-Math.sin(angle) * t, Math.cos(angle) * t);
-      tail.lineTo(dx, dy);
-      tail.lineTo(Math.sin(angle) * t, -Math.cos(angle) * t);
-      tail.closePath();
-    }
-    if (b.outline) {
-      ctx.stroke(path);
-      ctx.stroke(tail);
-    }
-    ctx.fill(tail);
-    ctx.fill(path);
-  }
-  ctx.textAlign = ["left", "center", "right"][b.align];
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = b.color;
-  lines.forEach((s, j) => {
-    let x = ((b.align - 1) * tw) / 2,
-      y = (j - (lines.length - 1) / 2) * lh + b.size * 0.05;
-    if (b.shape === 4 && b.outline) ctx.strokeText(s, x, y);
-    ctx.fillText(s, x, y);
-  });
-  boxes[i] = { x: b.x, y: b.y, w, h };
-  ctx.restore();
-}
-function linked(b) {
-  return b.link && pg().items.find((t) => t.id === b.link);
-}
-function tip(b) {
-  let t = linked(b);
-  return t ? [(b.x + t.x) / 2, (b.y + t.y) / 2] : [b.tx, b.ty];
-}
-function bridge(b) {
-  let t = linked(b);
-  if (!t) return;
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(b.x, b.y);
-  ctx.lineTo(t.x, t.y);
-  ctx.strokeStyle = b.border;
-  ctx.lineWidth = b.tail + b.outline;
-  ctx.stroke();
-  ctx.strokeStyle = b.fill;
-  ctx.lineWidth = b.tail;
-  ctx.stroke();
-  ctx.restore();
-}
-function handles() {
-  let b = item(),
-    box = boxes[selected];
-  if (!box) return;
-  let { x, y, w, h } = box,
-    r = clamp((5 * 1000) / canvas.clientWidth, 6, 16);
-  ctx.save();
-  ctx.strokeStyle = "#ffcf00";
-  ctx.lineWidth = r * 0.43;
-  ctx.setLineDash([9, 6]);
-  ctx.strokeRect(x - w / 2 - 9, y - h / 2 - 9, w + 18, h + 18);
-  ctx.setLineDash([]);
-  for (let s of [-1, 1])
-    for (let t of [-1, 1]) {
-      ctx.beginPath();
-      ctx.arc(x + s * (w / 2 + 9), y + t * (h / 2 + 9), r, 0, 7);
-      ctx.fillStyle = "white";
-      ctx.fill();
-      ctx.stroke();
-    }
-  if (b.shape !== 4) {
-    ctx.fillStyle = "#ffdb28";
-    ctx.strokeStyle = "#17171a";
-    ctx.beginPath();
-    ctx.arc(...tip(b), r * 1.35, 0, 7);
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-function draw(clean = false) {
-  ctx.setTransform(1.6, 0, 0, 1.6, 0, 0);
-  ctx.fillStyle = "white";
-  ctx.fillRect(0, 0, 1000, 1250);
-  rects().forEach((r, i) => drawPanel(r, i, clean));
-  boxes = [];
-  pg().items.forEach(bridge);
-  pg().items.forEach((b, i) => balloonDraw(b, i, clean));
-  if (!clean && item()) handles();
 }
 const shapes = [
   "M13 57C-2 34 10 10 48 10S98 38 84 57Q68 77 41 70L15 86L23 65Z",
@@ -429,7 +265,14 @@ const row = (s) => '<div class="row">' + s + "</div>",
   group = (s) => '<div class="group">' + s + "</div>";
 const range = (t, k, v, min, max, unit = "") =>
   row(
-    '<label for="' + k + '">' + t + "</label><output>" + v + unit + "</output>",
+    '<label for="' +
+      k +
+      '">' +
+      t +
+      "</label><output>" +
+      esc(v) +
+      unit +
+      "</output>",
   ) +
   '<input id="' +
   k +
@@ -503,11 +346,12 @@ function panelUI() {
         "</select>" +
         btn("font", "plus", "", "border", "Eigene Schrift laden") +
         "</div>" +
+        btn("library", "book-open", "Schriften vergleichen", "border") +
         row(
           '<div class="step border">' +
             btn("smaller", "minus", "", "", "Kleiner") +
-            esc(b.size) +
-            " px" +
+            ((((b.size * 210) / 1000) * 72) / 25.4).toFixed(1) +
+            " pt" +
             btn("bigger", "plus", "", "", "Größer") +
             "</div>" +
             seg("align", b.align, [
@@ -524,18 +368,37 @@ function panelUI() {
             color("Textfarbe", "color", b.color),
         ),
     );
+    body +=
+      "<details><summary>Typografie & Abstände</summary>" +
+      group(
+        range("Zeilenabstand", "leading", b.leading, 60, 200, " %") +
+          range("Zeichenabstand", "tracking", b.tracking, -5, 15) +
+          range("Wortabstand", "words", b.words, -10, 25) +
+          range("Innenabstand", "padding", b.padding, 5, 90),
+      ) +
+      "</details>";
+    if ([0, 1, 3].includes(b.shape))
+      body += group(
+        row(
+          "<label>Schweif</label>" +
+            btn("straight", null, "Gerade", !b.bend ? "on" : "") +
+            btn("curved", null, "Gebogen", b.bend ? "on" : ""),
+        ) +
+          range("Breite", "tail", b.tail, 8, 90) +
+          range("Krümmung", "bend", b.bend, -180, 180),
+      );
     body += group(
       row(
         (b.shape === 4 ? "" : color("Füllung", "fill", b.fill)) +
           color("Kontur", "border", b.border),
       ) +
         range("Konturstärke", "outline", b.outline, 0, 16, " px") +
-        ([0, 1, 3].includes(b.shape)
-          ? range("Schweifbreite", "tail", b.tail, 10, 90, " px")
-          : ""),
+        (b.shape === 1 ? range("Rundung", "radius", b.radius, 0, 110) : ""),
     );
     if (b.shape !== 4)
-      body += wide("defaults", "star", "Als Standard festlegen");
+      body +=
+        wide("defaults", "star", "Als Standard festlegen") +
+        wide("styles", "save", "Stilvorlagen");
     body += group(
       range("Textbreite", "width", b.width, 120, 900, " px") +
         (b.shape === 4
@@ -551,7 +414,7 @@ function panelUI() {
               btn(
                 "layout:" + i,
                 null,
-                '<svg viewBox="0 0 1000 1250">' +
+                '<svg viewBox="0 0 1000 1414">' +
                   rects({ ...blank(), layout: i, gap: 70 })
                     .map(
                       ([x, y, w, h]) =>
@@ -600,7 +463,12 @@ function panelUI() {
     if (p.img)
       body +=
         group(
-          range("Bildgröße", "scale", p.scale, 25, 400, " %") +
+          choice("Anpassung", "fit", p.fit || 0, [
+            "Ausfüllen",
+            "Einpassen",
+            "Originalgröße",
+          ]) +
+            range("Bildgröße", "scale", p.scale, p.fit ? 25 : 100, 400, " %") +
             "<p>Zieh das Bild im Panel, um den Ausschnitt zu verschieben.</p>",
         ) +
         wide("reset", "maximize", "Panel ausfüllen") +
@@ -640,7 +508,7 @@ function panelUI() {
       group(
         "<p>" +
           (["Text", "Sprechblase"].includes(mode)
-            ? "Tippe auf die Seite, um " +
+            ? "Ziehe oder tippe auf die Seite, um " +
               (mode === "Text" ? "Text" : "eine Sprechblase") +
               " einzufügen."
             : mode === "Hand"
@@ -666,8 +534,11 @@ function panelUI() {
 function fit() {
   let v = $("#view"),
     w =
-      (Math.min(v.clientWidth - 48, (v.clientHeight - 48) * 0.8) * zoom) / 100;
-  $("#paper").style.cssText = "width:" + w + "px;height:" + w * 1.25 + "px";
+      (Math.min(v.clientWidth - 48, ((v.clientHeight - 48) * 1000) / H) *
+        zoom) /
+      100;
+  $("#paper").style.cssText =
+    "width:" + w + "px;height:" + (w * H) / 1000 + "px";
   $("#zoom").innerHTML =
     btn("out", "minus", "", "", "Verkleinern") +
     btn("fit", null, zoom + " %", "", "Einpassen") +
@@ -751,8 +622,8 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.1",
-      "<p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und tippe auf die Seite. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. Die Ecken ändern den Textumbruch.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
+      "Comic Studio · 0.2",
+      "<p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. Die Ecken ändern den Textumbruch.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
   mode = t;
@@ -765,7 +636,17 @@ document.addEventListener("click", (e) => {
   let [a, v] = button.dataset.act.split(":"),
     b = item(),
     p = active();
+  if (a === "uploadFonts") return $("#fontFile").click();
+  if (a === "fav" || a === "compare") {
+    if (a === "fav") profile(+v).star = !profile(+v).star;
+    else if (comparison.has(+v)) comparison.delete(+v);
+    else comparison.add(+v);
+    renderFonts();
+    persist();
+    return;
+  }
   if (modal.open) modal.close();
+  if (extraAction(a, v)) return;
   if (a === "tool") selectTool(v);
   if (a === "new") {
     save();
@@ -854,7 +735,7 @@ document.addEventListener("click", (e) => {
   }
   if (a === "reset" || a === "remove") {
     save();
-    Object.assign(p, { dx: 0, dy: 0, scale: 100 });
+    Object.assign(p, { fit: 0, dx: 0, dy: 0, scale: 100 });
     if (a === "remove") p.img = null;
   }
   if (a === "image") $("#imageFile").click();
@@ -862,20 +743,10 @@ document.addEventListener("click", (e) => {
   if (a === "open") $("#projectFile").click();
   if (a === "defaults") {
     for (let k in base) defaults[k] = b[k];
-    try {
-      localStorage.setItem(
-        "strom-defaults",
-        JSON.stringify({ defaults, custom: customFonts }),
-      );
-      toast("Als Standard gespeichert");
-    } catch {
-      toast("Standard gilt für diese Sitzung");
-    }
+    persist();
+    toast("Als Standard festgelegt");
   }
-  if (a === "png") {
-    draw(true);
-    download(canvas.toDataURL(), doc.name + "-" + (page + 1) + ".png");
-  }
+  if (a === "png") exportPNG();
   if (a === "save") exportProject();
   if (a === "print") printPages();
   ui();
@@ -888,6 +759,12 @@ document.addEventListener("input", (e) => {
   let target =
     item() ||
     { Panels: pg(), Bilder: active(), Zeichnen: pen, Radierer: rubber }[mode];
+  if (k === "fit") {
+    save();
+    Object.assign(target, { fit: +el.value, dx: 0, dy: 0, scale: 100 });
+    ui();
+    return;
+  }
   if (editing !== el) {
     save();
     editing = el;
@@ -898,6 +775,8 @@ document.addEventListener("input", (e) => {
       : typeof target[k] === "number" || k === "angle"
         ? +el.value
         : el.value;
+  if (k === "width" && target.minW) target.minW = target.width;
+  persist();
   if (el.type === "range")
     el.previousElementSibling.querySelector("output").textContent =
       el.value + el.dataset.unit;
@@ -977,7 +856,11 @@ canvas.onpointerdown = (e) => {
     addStroke(e);
     return draw();
   }
-  if (mode === "Sprechblase" || mode === "Text") {
+  if (mode === "Sprechblase") {
+    start("create");
+    return;
+  }
+  if (mode === "Text") {
     save();
     let plain = mode === "Text";
     selected =
@@ -988,7 +871,7 @@ canvas.onpointerdown = (e) => {
           plain ? "Text" : "Hallo!",
           plain
             ? { shape: 4, outline: 0, font: 1, size: 60 }
-            : { tx: clamp(x + 110, 15, 985), ty: clamp(y + 140, 15, 1235) },
+            : { tx: clamp(x + 110, 15, 985), ty: clamp(y + 140, 15, H - 15) },
         ),
       ) - 1;
     mode = "Auswahl";
@@ -1008,6 +891,13 @@ canvas.onpointerdown = (e) => {
   ) {
     start("resize", { width: b.width });
     return;
+  }
+  if (b && b.shape !== 4 && b.shape !== 2 && !linked(b)) {
+    let [mx, my] = curve(b, box).mid;
+    if (Math.hypot(x - mx, y - my) < 16 * k) {
+      start("bend");
+      return;
+    }
   }
   let hit = boxes.findLastIndex(
     (r) => Math.abs(x - r.x) <= r.w / 2 && Math.abs(y - r.y) <= r.h / 2,
@@ -1046,6 +936,27 @@ canvas.onpointermove = (e) => {
       d.left + d.x - e.clientX,
       d.top + d.y - e.clientY,
     );
+  if (d.kind === "create") {
+    let w = Math.max(100, Math.abs(dx)),
+      h = Math.max(55, Math.abs(dy));
+    if (!d.saved) {
+      if (Math.hypot(dx, dy) < 8) return;
+      save();
+      d.saved = true;
+      selected = pg().items.push(balloon(x, y, "")) - 1;
+      b = item();
+    }
+    Object.assign(b, {
+      x: (x + d.x) / 2,
+      y: (y + d.y) / 2,
+      width: w,
+      minW: w,
+      minH: h,
+      tx: clamp((x + d.x) / 2 + 100, 15, 985),
+      ty: clamp(Math.max(y, d.y) + 110, 15, H - 15),
+    });
+    return draw();
+  }
   if (d.kind === "stroke") addStroke(e);
   else {
     if (!d.saved) {
@@ -1053,17 +964,25 @@ canvas.onpointermove = (e) => {
       save();
       d.saved = true;
     }
+    if (d.kind === "bend") {
+      let { nx, ny, mid } = curve(b, boxes[selected]);
+      b.bend = clamp(
+        Math.round(b.bend + 2 * ((x - mid[0]) * nx + (y - mid[1]) * ny)),
+        -180,
+        180,
+      );
+    }
     if (d.kind === "move") {
       b.x = clamp(d.bx + dx, 0, 1000);
-      b.y = clamp(d.by + dy, 0, 1250);
+      b.y = clamp(d.by + dy, 0, H);
     }
     if (d.kind === "tail") {
       delete b.link;
       b.tx = clamp(x, 0, 1000);
-      b.ty = clamp(y, 0, 1250);
+      b.ty = clamp(y, 0, H);
     }
     if (d.kind === "resize")
-      b.width = clamp(
+      b.minW = b.width = clamp(
         Math.round(d.width + 2 * dx * Math.sign(d.x - b.x)),
         120,
         900,
@@ -1077,7 +996,14 @@ canvas.onpointermove = (e) => {
 };
 canvas.onlostpointercapture = (e) => {
   if (drag?.id === e.pointerId) {
-    if (drag.kind === "resize") panelUI();
+    if (drag.kind === "create") {
+      if (drag.saved) {
+        mode = "Auswahl";
+        ui();
+        $("#content").focus({ preventScroll: true });
+      } else toast("Mit Maus oder Stift eine Blase aufziehen");
+    }
+    if (["resize", "bend"].includes(drag.kind)) panelUI();
     if (drag.kind === "tail" && drag.saved) {
       let b = item(),
         i = boxes.findIndex(
@@ -1096,6 +1022,7 @@ canvas.onlostpointercapture = (e) => {
       }
     }
     drag = null;
+    persist();
   }
 };
 canvas.ondblclick = () => {
@@ -1127,7 +1054,7 @@ async function insert(file, i = pi) {
     pi = i;
     selected = -1;
     mode = "Bilder";
-    Object.assign(active(), { img: key, dx: 0, dy: 0, scale: 100 });
+    Object.assign(active(), { img: key, fit: 0, dx: 0, dy: 0, scale: 100 });
     ui();
   } catch {
     toast("Bild konnte nicht geladen werden. Probiere PNG oder JPEG.");
@@ -1147,25 +1074,13 @@ async function addFont(name, src) {
   if (!/^data:[^,]*;base64,/.test(src)) throw Error();
   let i = customFonts.findIndex((f) => f.src === src);
   if (i >= 0) return i + 6;
+  if (!/^data:[^,]*;base64,[a-z0-9+/=]+$/i.test(src)) throw Error();
   let font = new FontFace("custom" + fonts.length, "url(" + src + ")");
   await font.load();
   document.fonts.add(font);
   customFonts.push({ name, src });
   return fonts.push(name) - 1;
 }
-$("#fontFile").onchange = async (e) => {
-  let file = e.target.files[0];
-  if (!file) return;
-  try {
-    let id = await addFont(file.name, await read(file));
-    save();
-    item().font = id;
-    ui();
-  } catch {
-    toast("Schrift konnte nicht geladen werden");
-  }
-  e.target.value = "";
-};
 function download(href, name) {
   let a = document.createElement("a");
   a.href = href;
@@ -1180,13 +1095,17 @@ async function printPages() {
   try {
     for (page = 0; page < doc.pages.length; page++) {
       draw(true);
-      let img = new Image();
+      let sheet = document.createElement("div"),
+        img = new Image();
       img.src = canvas.toDataURL();
-      root.append(img);
+      sheet.append(img, $("#vector").cloneNode(true));
+      root.append(sheet);
     }
     page = start;
     draw();
-    await Promise.all([...root.children].map((im) => im.decode()));
+    await Promise.all(
+      [...root.querySelectorAll("img")].map((im) => im.decode()),
+    );
     window.print();
   } finally {
     page = start;
@@ -1195,12 +1114,9 @@ async function printPages() {
   }
 }
 function exportProject() {
-  let images = {};
-  for (let p of doc.pages)
-    for (let { img } of p.panels)
-      if (img?.startsWith("image")) images[img] = assets[img].src;
+  let data = projectData();
   let url = URL.createObjectURL(
-    new Blob([JSON.stringify({ doc, images, customFonts })], {
+    new Blob([JSON.stringify(data)], {
       type: "application/json",
     }),
   );
@@ -1212,7 +1128,7 @@ $("#projectFile").onchange = async (e) => {
   if (!f) return;
   e.target.value = "";
   try {
-    let data = JSON.parse(await f.text()),
+    let data = validateProject(JSON.parse(await f.text())),
       map = {};
     if (!data.doc?.pages?.length) throw Error();
     for (let [key, src] of Object.entries(data.images)) {
@@ -1227,10 +1143,15 @@ $("#projectFile").onchange = async (e) => {
       if (!layouts[p.layout] || p.panels.length !== 6) throw Error();
       for (let panel of p.panels)
         if (panel.img) panel.img = map[panel.img] || panel.img;
-      for (let b of p.items) if (b.font >= 6) b.font = fontIds[b.font - 6];
+      for (let [i, b] of p.items.entries()) {
+        if (b.font >= 6) b.font = fontIds[b.font - 6];
+        p.items[i] = { ...base, ...b };
+      }
     }
     save();
     doc = data.doc;
+    for (let [i, p] of Object.entries(data.profiles || {}))
+      profiles[i >= 6 ? fontIds[i - 6] : i] ??= p;
     switchPage(0);
     ui();
   } catch {
@@ -1238,13 +1159,6 @@ $("#projectFile").onchange = async (e) => {
   }
 };
 async function init() {
-  try {
-    let saved = JSON.parse(localStorage.getItem("strom-defaults"));
-    if (saved) {
-      for (let f of saved.custom) await addFont(f.name, f.src);
-      Object.assign(defaults, saved.defaults);
-    }
-  } catch {}
   await Promise.all(
     ["Comic", "Bangers", "DM"].map((f) => document.fonts.load("36px " + f)),
   );
@@ -1256,8 +1170,11 @@ async function init() {
   ].forEach(
     (crop, i) => (assets["sample" + i] = { image: sample.image, crop }),
   );
+  await resume();
+  ready = true;
   ui();
   fit();
   new ResizeObserver(fit).observe($("#view"));
 }
+setupChrome();
 init();

@@ -1,0 +1,570 @@
+let ready = false,
+  db,
+  timer,
+  uiScale = 100;
+function persist() {
+  if (!ready || !db) return;
+  clearTimeout(timer);
+  $("#status").textContent = "Speichert …";
+  timer = setTimeout(storeSession, 550);
+}
+function storeSession() {
+  if (!db || !ready) return;
+  clearTimeout(timer);
+  try {
+    const tx = db.transaction("session", "readwrite");
+    let images = {};
+    for (let p of doc.pages)
+      for (let { img } of p.panels)
+        if (img?.startsWith("image")) images[img] = assets[img].src;
+    tx.objectStore("session").put(
+      { doc, page, images, customFonts, profiles, styles, defaults, uiScale },
+      "editor",
+    );
+    tx.oncomplete = () => ($("#status").textContent = "Lokal gesichert");
+    tx.onabort = () =>
+      ($("#status").textContent = "Speicher voll · Projekt exportieren");
+  } catch {
+    $("#status").textContent = "Bitte Projekt exportieren";
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) storeSession();
+});
+async function resume() {
+  try {
+    db = await new Promise((ok, no) => {
+      let req = indexedDB.open("StromschlagComicStudio", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("session");
+      req.onsuccess = () => ok(req.result);
+      req.onerror = no;
+    });
+    let data = await new Promise((ok, no) => {
+      let req = db.transaction("session").objectStore("session").get("editor");
+      req.onsuccess = () => ok(req.result);
+      req.onerror = no;
+    });
+    $("#status").textContent = "Lokale Sicherung aktiv";
+    if (!data) return;
+    for (let f of data.customFonts) await addFont(f.name, f.src);
+    for (let [k, src] of Object.entries(data.images))
+      assets[k] = await loadImage(src);
+    ({ doc, page, profiles, styles, defaults, uiScale } = data);
+    selected = pg().items.length ? 0 : -1;
+    setScale(uiScale);
+  } catch {
+    db = null;
+    $("#status").textContent = "Bitte manuell speichern";
+  }
+}
+function projectData() {
+  let images = {},
+    used = new Set();
+  for (let p of doc.pages) {
+    for (let { img } of p.panels)
+      if (img?.startsWith("image")) images[img] = assets[img].src;
+    for (let b of p.items) used.add(b.font);
+  }
+  let copy = structuredClone(doc),
+    fileFonts = [],
+    settings = {},
+    ids = {};
+  for (let i of used) {
+    ids[i] = i < 6 ? i : 5 + fileFonts.push(customFonts[i - 6]);
+    if (profiles[i]) settings[ids[i]] = profiles[i];
+  }
+  for (let p of copy.pages) for (let b of p.items) b.font = ids[b.font];
+  return {
+    version: 2,
+    doc: copy,
+    images,
+    customFonts: fileFonts,
+    profiles: settings,
+  };
+}
+function validateProject(data) {
+  if (!Array.isArray(data.doc?.pages) || !data.doc.pages.length) throw Error();
+  for (let p of data.doc.pages) {
+    if (
+      !Number.isInteger(p.layout) ||
+      ![p.gap, p.column, p.split].every(Number.isFinite)
+    )
+      throw Error();
+    for (let q of p.panels) {
+      if (
+        ![q.dx, q.dy, q.scale, q.fit ?? 0].every(Number.isFinite) ||
+        !Array.isArray(q.ink)
+      )
+        throw Error();
+      if (q.img && !/^(sample[012]|image[.0-9e-]+)$/.test(q.img)) throw Error();
+    }
+    for (let b of p.items) {
+      if (
+        typeof b.text !== "string" ||
+        !Number.isInteger(b.font) ||
+        b.font < 0 ||
+        b.font >= 6 + data.customFonts.length
+      )
+        throw Error();
+      for (let [k, v] of Object.entries({ ...base, ...b })) {
+        if (["fill", "color", "border"].includes(k)) {
+          if (!/^#[a-f0-9]{6}$/i.test(v)) throw Error();
+        } else if (
+          !["text", "bold", "italic"].includes(k) &&
+          !Number.isFinite(v)
+        )
+          throw Error();
+      }
+      if (!data.version) {
+        b.y *= H / 1250;
+        b.ty *= H / 1250;
+      }
+    }
+  }
+  for (let p of Object.values(data.profiles || {}))
+    for (let key of ["scale", "leading", "tracking", "words"])
+      if (p[key] != null && !Number.isFinite(p[key])) throw Error();
+  return data;
+}
+async function exportPNG() {
+  draw(true);
+  let svg = $("#vector").cloneNode(true),
+    copy = document.createElement("canvas");
+  copy.width = canvas.width;
+  copy.height = canvas.height;
+  let c = copy.getContext("2d");
+  c.drawImage(canvas, 0, 0);
+  let ids = [...new Set(pg().items.map((b) => b.font))];
+  svg.setAttribute("width", copy.width);
+  svg.setAttribute("height", copy.height);
+  draw();
+  try {
+    let css = "";
+    for (let i of ids) {
+      let src =
+        i < 3
+          ? await read(
+              await (await fetch("assets/" + family(i) + ".ttf")).blob(),
+            )
+          : customFonts[i - 6]?.src;
+      if (src)
+        css += "@font-face{font-family:" + family(i) + ";src:url(" + src + ")}";
+    }
+    let style = document.createElementNS(svg.namespaceURI, "style");
+    style.textContent = css;
+    svg.prepend(style);
+    let img = new Image();
+    img.src =
+      "data:image/svg+xml;charset=utf-8," +
+      encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    await img.decode();
+    c.drawImage(img, 0, 0);
+    download(copy.toDataURL(), doc.name + "-" + (page + 1) + ".png");
+  } catch {
+    toast("PNG-Export fehlgeschlagen");
+  }
+}
+const categories = ["Dialog", "Titel", "Soundwords", "Erzähler", "Standard"];
+function profile(i) {
+  return (profiles[i] ??= {
+    category: [0, 2, 4, 4, 4, 4][i] ?? 0,
+    scale: 100,
+    leading: 100,
+    tracking: 0,
+    words: 0,
+    features: {},
+  });
+}
+const features = {
+  kern: "Kerning",
+  calt: "Kontextvarianten",
+  liga: "Ligaturen",
+  salt: "Alternativen",
+  dlig: "Weitere Ligaturen",
+  rand: "Zufallsvarianten",
+};
+let chosen = 0,
+  comparison = new Set(),
+  filter = "Alle",
+  sampleText = "";
+function browse() {
+  chosen = item()?.font ?? 0;
+  filter = "Alle";
+  sampleText = item()?.text || "MAMMUT! Was ist hier los?!";
+  dialog(
+    "Schriftbibliothek",
+    '<div class="row">' +
+      btn("uploadFonts", "plus", "Importieren", "border") +
+      '<input id="query" placeholder="Schrift suchen"></div><textarea id="sample" aria-label="Vorschautext">' +
+      esc(sampleText) +
+      '</textarea><select id="filter">' +
+      ["Alle", "Favoriten", "Vergleich", ...categories]
+        .map((t) => "<option>" + t + "</option>")
+        .join("") +
+      '</select><div id="fontList"></div><details id="settings"><summary>Schriftprofil & OpenType</summary><div id="calibrate"></div></details>' +
+      row(
+        btn("close", null, "Abbrechen", "border") +
+          btn("useFont", "check", item() ? "Übernehmen" : "Fertig", "yellow"),
+      ),
+  );
+  modal.classList.add("library");
+  $("#query").oninput = renderFonts;
+  $("#sample").oninput = (e) => {
+    sampleText = e.target.value;
+    renderFonts();
+  };
+  $("#filter").onchange = (e) => {
+    filter = e.target.value;
+    renderFonts();
+  };
+  renderFonts();
+  choose(chosen);
+}
+function renderFonts() {
+  let list = $("#fontList"),
+    q = $("#query").value.toLowerCase();
+  list.innerHTML =
+    fonts
+      .map((name, i) => {
+        let p = profile(i);
+        if (
+          !name.toLowerCase().includes(q) ||
+          !(
+            filter === "Alle" ||
+            (filter === "Favoriten" && p.star) ||
+            (filter === "Vergleich" && comparison.has(i)) ||
+            filter === categories[p.category]
+          )
+        )
+          return "";
+        return (
+          '<div class="fontRow" data-index="' +
+          i +
+          '"><button data-pick="' +
+          i +
+          '"><small>' +
+          esc(name) +
+          "</small><span></span></button>" +
+          btn("fav:" + i, "star", "", p.star ? "on" : "", "Favorit") +
+          btn(
+            "compare:" + i,
+            "check",
+            "",
+            comparison.has(i) ? "on" : "",
+            "Zum Vergleich",
+          ) +
+          "</div>"
+        );
+      })
+      .join("") ||
+    "<p>Keine Treffer. Setze zum Vergleichen Häkchen bei den Schriften.</p>";
+  for (let el of list.querySelectorAll("[data-pick]")) {
+    let i = +el.dataset.pick;
+    el.onclick = () => choose(i);
+    el.onpointerenter = (e) => {
+      if (e.pointerType === "mouse" && item()) {
+        previewFont = i;
+        draw();
+      }
+    };
+    el.onpointerleave = () => {
+      previewFont = chosen;
+      draw();
+    };
+  }
+  refreshSamples();
+}
+function refreshSamples() {
+  for (let el of $("#fontList").querySelectorAll("[data-index]")) {
+    let i = +el.dataset.index,
+      span = el.querySelector("span"),
+      t = typeStyle({ font: i, size: 25 });
+    el.classList.toggle("picked", i === chosen);
+    span.style.cssText = t.css + ";line-height:" + t.lh + "px";
+    span.textContent = sampleText;
+  }
+}
+function choose(i) {
+  chosen = i;
+  previewFont = i;
+  draw();
+  refreshSamples();
+  let p = profile(i);
+  $("#calibrate").innerHTML = group(
+    "<strong>" +
+      esc(fonts[i]) +
+      '</strong><select id="category">' +
+      categories
+        .map(
+          (s, j) =>
+            "<option " +
+            (p.category === j ? "selected" : "") +
+            ">" +
+            s +
+            "</option>",
+        )
+        .join("") +
+      "</select>" +
+      Object.entries({
+        scale: ["Größenkorrektur", 60, 150],
+        leading: ["Zeilenabstand", 60, 160],
+        tracking: ["Zeichenabstand", -6, 10],
+        words: ["Wortabstand", -10, 15],
+      })
+        .map(
+          ([k, [t, min, max]]) =>
+            "<label>" +
+            t +
+            " <output>" +
+            p[k] +
+            '</output><input type="range" min="' +
+            min +
+            '" max="' +
+            max +
+            '" value="' +
+            p[k] +
+            '" data-profile="' +
+            k +
+            '"></label>',
+        )
+        .join("") +
+      '<div class="features">' +
+      Object.entries(features)
+        .map(
+          ([k, t]) =>
+            '<label><input type="checkbox" data-feature="' +
+            k +
+            '" ' +
+            ((p.features[k] ?? ["kern", "calt", "liga"].includes(k))
+              ? "checked"
+              : "") +
+            ">" +
+            t +
+            "</label>",
+        )
+        .join("") +
+      '</div><label>Stilsatz<select id="ss"><option>Standard</option>' +
+      Array.from(
+        { length: 20 },
+        (_, j) => "ss" + String(j + 1).padStart(2, "0"),
+      )
+        .map(
+          (k) =>
+            "<option " +
+            (p.features[k] ? "selected" : "") +
+            ">" +
+            k +
+            "</option>",
+        )
+        .join("") +
+      "</select></label><p>Profil gilt für diese Schrift im ganzen Studio. Funktionen wirken nur bei Unterstützung durch Font und Browser.</p>",
+  );
+  $("#calibrate").oninput = (e) => {
+    let el = e.target,
+      k = el.dataset.profile;
+    if (k) {
+      p[k] = +el.value;
+      el.previousElementSibling.textContent = p[k];
+    }
+    if (el.dataset.feature) p.features[el.dataset.feature] = el.checked;
+    if (el.id === "category") p.category = el.selectedIndex;
+    if (el.id === "ss") {
+      for (let key in p.features)
+        if (key.startsWith("ss")) delete p.features[key];
+      if (el.selectedIndex) p.features[el.value] = true;
+    }
+    refreshSamples();
+    draw();
+    persist();
+  };
+}
+function setupLibrary() {
+  modal.addEventListener("close", () => {
+    if (!modal.open) {
+      modal.classList.remove("library");
+      previewFont = null;
+      draw();
+    }
+  });
+  modal.addEventListener("keydown", (e) => {
+    if (
+      !modal.classList.contains("library") ||
+      e.target.matches("input,textarea,select")
+    )
+      return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      $("[data-act=useFont]").click();
+    }
+    if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
+    e.preventDefault();
+    let rows = [...modal.querySelectorAll("[data-index]")];
+    let r =
+      rows[
+        clamp(
+          rows.findIndex((el) => +el.dataset.index === chosen) +
+            (e.key === "ArrowDown" ? 1 : -1),
+          0,
+          rows.length - 1,
+        )
+      ];
+    if (r) {
+      choose(+r.dataset.index);
+      r.scrollIntoView({ block: "nearest" });
+    }
+  });
+  $("#fontFile").onchange = async (e) => {
+    let files = [...e.target.files],
+      ids = [];
+    e.target.value = "";
+    for (let f of files)
+      try {
+        ids.push(await addFont(f.name, await read(f)));
+      } catch {}
+    if (!ids.length) return toast("Keine lesbare Schrift gefunden");
+    if (!modal.open) browse();
+    $("#filter").value = filter = "Alle";
+    $("#query").value = "";
+    renderFonts();
+    choose(ids[0]);
+    $(".picked")?.scrollIntoView({ block: "nearest" });
+    persist();
+    toast(ids.length + " von " + files.length + " Schriften geladen");
+  };
+}
+function choice(label, key, value, list) {
+  return (
+    "<label>" +
+    label +
+    '<select data-key="' +
+    key +
+    '">' +
+    list
+      .map(
+        (t, i) =>
+          '<option value="' +
+          i +
+          '" ' +
+          (i === value ? "selected" : "") +
+          ">" +
+          t +
+          "</option>",
+      )
+      .join("") +
+    "</select></label>"
+  );
+}
+function setScale(value) {
+  uiScale = +value;
+  $("#scale").value = value;
+  document.documentElement.style.setProperty("--ui", value / 100);
+  persist();
+}
+function updateStatus() {
+  $("#hint").textContent = item()
+    ? item().shape === 4
+      ? "Text ziehen zum Verschieben"
+      : "Gelb · Spitze    /    Blau · Krümmung"
+    : mode === "Sprechblase"
+      ? "Sprechblase auf der Seite aufziehen"
+      : mode;
+}
+function extraAction(a, v) {
+  if (a === "library") {
+    browse();
+    return true;
+  }
+  if (a === "useFont" && item()) {
+    save();
+    item().font = chosen;
+    previewFont = null;
+  }
+  if (a === "straight" || a === "curved") {
+    save();
+    item().bend = a === "straight" ? 0 : 55;
+  }
+  if (a === "styles")
+    dialog(
+      "Stilvorlagen",
+      Object.keys(styles)
+        .map((s, i) => wide("apply:" + i, "message-circle", esc(s)))
+        .join("") +
+        '<input id="styleName" placeholder="Name der Vorlage">' +
+        wide("remember", "save", "Aktuellen Stil speichern", "yellow"),
+    );
+  if (a === "remember") {
+    let name = $("#styleName").value.trim();
+    if (name && name !== "__proto__") {
+      styles[name] = Object.fromEntries(
+        Object.keys(base).map((k) => [k, item()[k]]),
+      );
+      persist();
+      toast("Vorlage gespeichert");
+    }
+  }
+  if (a === "apply") {
+    save();
+    Object.assign(item(), Object.values(styles)[v]);
+  }
+  if (a === "toggle") document.body.classList.toggle("collapsed");
+  if (a === "export") $("#export").click();
+  if (a === "undo" || a === "redo") $("#" + a).click();
+  return false;
+}
+function setupChrome() {
+  setupLibrary();
+  const menus = {
+    Datei: [
+      ["new", "Neues Projekt"],
+      ["open", "Projekt öffnen"],
+      ["save", "Projekt speichern"],
+      ["export", "Exportieren"],
+    ],
+    Bearbeiten: [
+      ["undo", "Rückgängig"],
+      ["redo", "Wiederholen"],
+      ["pageOptions", "Seiten verwalten"],
+    ],
+    Ansicht: [
+      ["toggle", "Eigenschaften ein-/ausblenden"],
+      ["fit", "Ganze Seite"],
+      ["in", "Vergrößern"],
+      ["out", "Verkleinern"],
+    ],
+    Werkzeuge: [
+      ["library", "Schriftbibliothek"],
+      ...Object.keys(tools)
+        .slice(0, -1)
+        .map((t) => ["tool:" + t, t]),
+    ],
+    Hilfe: [["tool:Hilfe", "Bedienung"]],
+  };
+  $("#menus").innerHTML = Object.entries(menus)
+    .map(
+      ([m, list]) =>
+        "<details><summary>" +
+        m +
+        "</summary><div>" +
+        list.map(([a, t]) => btn(a, null, t)).join("") +
+        "</div></details>",
+    )
+    .join("");
+  document.addEventListener(
+    "click",
+    (e) => {
+      for (let m of document.querySelectorAll("#menus details"))
+        if (e.target !== m.querySelector("summary")) m.open = false;
+    },
+    true,
+  );
+  $("#quick").innerHTML =
+    btn("new", "file-plus", "", "", "Neues Projekt") +
+    btn("open", "folder-open", "", "", "Öffnen") +
+    btn("save", "save", "", "", "Speichern") +
+    "<i></i>";
+  $("#more").innerHTML =
+    "<i></i>" +
+    btn("library", "book-open", "Schriften") +
+    btn("toggle", "settings-2", "", "", "Eigenschaften");
+  $("#scale").onchange = (e) => setScale(e.target.value);
+}

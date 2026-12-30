@@ -1,13 +1,12 @@
-# Stromschlag Comic Studio 0.1
+# Stromschlag Comic Studio 0.2
 
-Browser-Prototyp ohne Backend. Im Projektordner mit `python3 -m http.server 3000` starten.
-`python3 bundle.py ../Stromschlag-Comic-Studio.html` erstellt eine einzelne HTML-Datei inklusive Schriften, Beispiel und Lizenzen.
+Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
-- Auf den Projektnamen klicken, um umzubenennen oder mit einem leeren Projekt anzufangen.
-- Auf die Seitenzahl klicken, um Seiten zu duplizieren oder zu löschen. Das Plus fügt eine Seite an.
-- Bilder in Panels ziehen, unter Bilder skalieren und verschieben. Zeichnungen werden mit dem Bild bewegt. Der Radierer wirkt ausschließlich auf die Zeichnung.
-- Sprechblase wählen und auf die Seite tippen. Die Spitze in eine andere Blase ziehen, um sie zu verbinden. Zum Lösen den gelben Punkt aus dem Steg ziehen.
-- Über Exportieren regelmäßig als .comic speichern. Beim Schließen gehen ungesicherte Änderungen verloren. Die Projektdatei enthält importierte Bilder und geladene Schriften. Vor Weitergabe die Schriftlizenzen prüfen.
-- Der Druckdialog verwendet gerasterte Seiten. Kein druckfertiges PDF/X.
+- **Datei → Neues Projekt** öffnet eine leere Seite. Unter Panels die Aufteilung und Abstände wählen. Unten über die Seitenzahl Seiten duplizieren oder löschen.
+- Bilder in Panels ziehen, unter Bilder einpassen und verschieben. Zeichnungen werden mit dem Bild bewegt. Der Radierer wirkt ausschließlich auf die Zeichnung.
+- Sprechblase aufziehen und schreiben. Gelb bewegt die Spitze, Blau biegt den Schweif. Die Spitze in eine zweite Blase ziehen, um sie zu verbinden.
+- In der Schriftbibliothek Dateien importieren, mit Pfeiltasten durchblättern und per Häkchen Kandidaten für den Filter Vergleich auswählen. Schriftprofile ändern alle Verwendungen im Browser. OpenType-Funktionen hängen von Schrift und Browser ab.
+- Die letzte Sitzung bleibt im lokalen Browserspeicher, soweit verfügbar. Über Datei zusätzlich als .comic sichern. Enthält verwendete importierte Schriften und Bilder. Vor Weitergabe Lizenzen prüfen. Keine Synchronisation zwischen Geräten.
+- Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Kein PDF/X. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
-Die Lizenzen für DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde für diesen Prototyp mit KI erzeugt.
+Die Lizenzen für DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.

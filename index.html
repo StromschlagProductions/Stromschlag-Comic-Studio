@@ -4,6 +4,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Stromschlag Comic Studio</title>
   <link rel="stylesheet" href="style.css" />
+  <div id="menubar">
+    <div id="menus"></div>
+    <span id="status">Lokaler Speicher</span>
+  </div>
   <header>
     <div class="brand">
       <svg viewBox="0 0 40 40">
@@ -19,16 +23,21 @@
     </div>
     <button id="title"></button>
     <div class="actions">
+      <div id="quick"></div>
       <button id="undo" title="Rückgängig (Strg+Z)"></button
-      ><button id="redo" title="Wiederholen (Strg+Y)"></button><i></i
-      ><button id="export" class="yellow"></button>
+      ><button id="redo" title="Wiederholen (Strg+Y)"></button>
+      <div id="more"></div>
+      <i></i><button id="export" class="yellow"></button>
     </div>
   </header>
   <main>
     <nav></nav>
     <section>
       <div id="view">
-        <div id="paper"><canvas width="1600" height="2000"></canvas></div>
+        <div id="paper">
+          <canvas width="1600" height="2263"></canvas
+          ><svg id="vector" viewBox="0 0 1000 1414.285714"></svg>
+        </div>
       </div>
       <footer>
         <div id="pages"></div>
@@ -37,11 +46,32 @@
     </section>
     <aside></aside>
   </main>
+  <div id="bottom">
+    <span>DIN A4　·　210 × 297 mm</span><span id="hint"></span
+    ><label
+      >Oberfläche
+      <select id="scale">
+        <option value="90">90 %</option>
+        <option value="100" selected>100 %</option>
+        <option value="110">110 %</option>
+        <option value="125">125 %</option>
+        <option value="140">140 %</option>
+      </select></label
+    >
+  </div>
   <dialog></dialog>
   <input type="file" id="imageFile" accept="image/*" hidden />
-  <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" hidden />
+  <input
+    type="file"
+    id="fontFile"
+    multiple
+    accept=".ttf,.otf,.woff,.woff2"
+    hidden
+  />
   <input type="file" id="projectFile" accept=".comic,.json" hidden />
   <div id="toast" hidden></div>
   <script src="icons.js"></script>
+  <script src="lettering.js"></script>
+  <script src="library.js"></script>
   <script src="studio.js"></script>
 </html>
