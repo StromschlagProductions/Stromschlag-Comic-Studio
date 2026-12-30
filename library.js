@@ -1,4 +1,4 @@
-let pencilOnly = false,
+let pencilOnly = true,
   ready = false,
   db,
   timer,
@@ -31,6 +31,7 @@ function storeSession() {
         defaults,
         uiScale,
         pencilOnly,
+        gestureVersion: 1,
         order,
         recent,
         sortMode,
@@ -66,7 +67,7 @@ async function resume() {
     for (let [k, src] of Object.entries(data.images))
       assets[k] = await loadImage(src);
     ({ doc, page, profiles, styles, defaults, uiScale } = data);
-    pencilOnly = data.pencilOnly ?? false;
+    pencilOnly = data.gestureVersion === 1 ? data.pencilOnly : true;
     order = data.order ?? [];
     recent = data.recent ?? [];
     sortMode = data.sortMode ?? "manual";

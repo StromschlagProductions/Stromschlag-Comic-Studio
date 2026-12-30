@@ -565,9 +565,9 @@ function panelUI() {
       ) +
       '<label class="pencilOnly"><input type="checkbox" id="pencilOnly" ' +
       (pencilOnly ? "checked" : "") +
-      "> Fingereingabe beim Zeichnen sperren</label>" +
+      "> Nur Stift und Maus zum Zeichnen</label>" +
       layerUI(p) +
-      "<p>Der Radierer wirkt nur auf die gewählte Ebene.</p>";
+      "<p>Ein Finger verschiebt bei aktiver Stiftoption die Seite. Zwei Finger zoomen. Der Radierer wirkt nur auf die gewählte Ebene.</p>";
   } else
     body =
       group(
@@ -596,7 +596,7 @@ function panelUI() {
     "</div>" +
     body;
 }
-function fit() {
+function sizePaper() {
   let v = $("#view"),
     w =
       (Math.min(v.clientWidth - 48, ((v.clientHeight - 48) * 1000) / H) *
@@ -604,12 +604,20 @@ function fit() {
       100;
   $("#paper").style.cssText =
     "width:" + w + "px;height:" + (w * H) / 1000 + "px";
+  const display = $('#zoom [data-act="fit"]');
+  if (display) {
+    display.textContent = zoom + " %";
+    return;
+  }
   $("#zoom").innerHTML =
     btn("out", "minus", "", "", "Verkleinern") +
     btn("fit", null, zoom + " %", "", "Einpassen") +
     btn("in", "plus", "", "", "Vergrößern") +
     "<i></i>" +
     btn("fit", "maximize", "", "", "Seite einpassen");
+}
+function fit() {
+  sizePaper();
   draw();
 }
 function ui() {
@@ -688,7 +696,7 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.2.1",
+      "Comic Studio · 0.2.2",
       "<p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
@@ -988,7 +996,7 @@ canvas.onpointerdown = (e) => {
     i = hitPanel(x, y),
     b = item(),
     box = boxes[selected];
-  canvas.setPointerCapture(e.pointerId);
+  if (e.pointerType !== "touch") canvas.setPointerCapture(e.pointerId);
   let start = (kind, data = {}) => {
     drag = { id: e.pointerId, x, y, kind, ...data };
   };
@@ -1449,6 +1457,7 @@ async function init() {
   ready = true;
   ui();
   fit();
+  installGestures($("#view"));
   new ResizeObserver(fit).observe($("#view"));
 }
 setupChrome();

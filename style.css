@@ -1115,3 +1115,8 @@ aside [data-act^="flip:"] {
   min-width: 18px;
   height: 18px;
 }
+#view {
+  touch-action: none;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+}

@@ -32,3 +32,9 @@ Unter Zeichnen und Radierer hat jedes Panel einen eigenen Ebenenstapel. Das Plus
 Der aktive Zeichenbereich verarbeitet zusätzliche Stiftpunkte aus Pointer Events direkt auf der betreffenden Ebene. Der Browser mischt die Ebenen über dem Bild. Beim Export werden die sichtbaren Ebenen in Reihenfolge in das Seitenbild gerechnet. Projektdateien erhalten alle Ebenen.
 
 `python3 tests/pencil.py` simuliert Stifteingabe in Chromium und prüft Verschieben, Druckwerte, inkrementelles Zeichnen, Radieren, Ebenen und Wiederöffnen. Physische Stiftlatenz und iPadOS erfordern separate Gerätetests.
+
+## 0.2.2 · Fingergesten
+
+Auf der Arbeitsfläche mit zwei Fingern zoomen und verschieben. Im Zeichen- und Radiermodus verschiebt ein Finger standardmäßig die vergrößerte Seite. Wer mit dem Finger zeichnen möchte, kann „Nur Stift und Maus zum Zeichnen“ ausschalten. Diese Wahl wird lokal gespeichert. Beim Wechsel auf 0.2.2 wird die Stiftoption einmalig aktiviert.
+
+`python3 tests/gestures.py` prüft Mehrfingergesten, Zoom und Stiftdruck nach dem Verschieben in Chromium.
