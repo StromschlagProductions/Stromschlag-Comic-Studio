@@ -18,7 +18,19 @@ function storeSession() {
       for (let { img } of p.panels)
         if (img?.startsWith("image")) images[img] = assets[img].src;
     tx.objectStore("session").put(
-      { doc, page, images, customFonts, profiles, styles, defaults, uiScale },
+      {
+        doc,
+        page,
+        images,
+        customFonts,
+        profiles,
+        styles,
+        defaults,
+        uiScale,
+        order,
+        recent,
+        sortMode,
+      },
       "editor",
     );
     tx.oncomplete = () => ($("#status").textContent = "Lokal gesichert");
@@ -50,6 +62,9 @@ async function resume() {
     for (let [k, src] of Object.entries(data.images))
       assets[k] = await loadImage(src);
     ({ doc, page, profiles, styles, defaults, uiScale } = data);
+    order = data.order ?? [];
+    recent = data.recent ?? [];
+    sortMode = data.sortMode ?? "manual";
     selected = pg().items.length ? 0 : -1;
     setScale(uiScale);
   } catch {
@@ -87,7 +102,14 @@ function validateProject(data) {
   for (let p of data.doc.pages) {
     if (
       !Number.isInteger(p.layout) ||
-      ![p.gap, p.column, p.split].every(Number.isFinite)
+      ![
+        p.gap,
+        p.column,
+        p.split,
+        p.col0 ?? 50,
+        p.col1 ?? 50,
+        p.col2 ?? 50,
+      ].every(Number.isFinite)
     )
       throw Error();
     for (let q of p.panels) {
@@ -210,17 +232,29 @@ function browse() {
       btn("uploadFonts", "plus", "Importieren", "border") +
       '<input id="query" placeholder="Schrift suchen"></div><textarea id="sample" aria-label="Vorschautext">' +
       esc(sampleText) +
-      '</textarea><select id="filter">' +
+      '</textarea><div class="row"><select id="sortMode" aria-label="Sortierung"><option value="manual">Eigene Reihenfolge</option><option value="name">Name A–Z</option><option value="recent">Zuletzt benutzt</option></select><select id="filter" aria-label="Sammlung">' +
       ["Alle", "Favoriten", "Vergleich", ...categories]
         .map((t) => "<option>" + t + "</option>")
         .join("") +
-      '</select><div id="fontList"></div><details id="settings"><summary>Schriftprofil & OpenType</summary><div id="calibrate"></div></details>' +
+      '</select></div><div id="fontList"></div><details id="settings"><summary>Schriftprofil & OpenType</summary><div id="calibrate"></div></details>' +
       row(
         btn("close", null, "Abbrechen", "border") +
-          btn("useFont", "check", item() ? "Übernehmen" : "Fertig", "yellow"),
+          btn(
+            "useFont",
+            "check",
+            item() ? "Übernehmen" : "Als Standard",
+            "yellow",
+          ),
       ),
   );
   modal.classList.add("library");
+  $("#sortMode").value = sortMode;
+  $("#sortMode").onchange = (e) => {
+    sortMode = e.target.value;
+    renderFonts();
+    persist();
+  };
+  dragFonts($("#fontList"));
   $("#query").oninput = renderFonts;
   $("#sample").oninput = (e) => {
     sampleText = e.target.value;
@@ -237,8 +271,9 @@ function renderFonts() {
   let list = $("#fontList"),
     q = $("#query").value.toLowerCase();
   list.innerHTML =
-    fonts
-      .map((name, i) => {
+    fontIdsInOrder()
+      .map((i) => {
+        let name = fonts[i];
         let p = profile(i);
         if (
           !name.toLowerCase().includes(q) ||
@@ -253,7 +288,9 @@ function renderFonts() {
         return (
           '<div class="fontRow" data-index="' +
           i +
-          '"><button data-pick="' +
+          '"><div class="grip" title="Ziehen zum Sortieren">' +
+          icon("grip-vertical") +
+          '</div><button data-pick="' +
           i +
           '"><small>' +
           esc(name) +
@@ -500,9 +537,14 @@ function extraAction(a, v) {
     browse();
     return true;
   }
+  if (a === "useFont" && !item()) {
+    defaults.font = chosen;
+    rememberFont(chosen);
+  }
   if (a === "useFont" && item()) {
     save();
     item().font = chosen;
+    rememberFont(chosen);
     previewFont = null;
   }
   if (a === "straight" || a === "curved") {
@@ -620,4 +662,71 @@ function readTags(src) {
   } catch {
     return [];
   }
+}
+
+// Font ids are referenced by saved objects. Reorder only the presentation.
+let order = [],
+  recent = [],
+  sortMode = "manual";
+function fontIdsInOrder(mode = sortMode) {
+  const ids = [...new Set([...order, ...fonts.keys()])].filter(
+    (i) => i < fonts.length,
+  );
+  if (mode === "name")
+    return ids.sort((a, b) =>
+      fonts[a].localeCompare(fonts[b], "de", { numeric: true }),
+    );
+  if (mode === "recent") return [...new Set([...recent, ...ids])];
+  return ids;
+}
+function rememberFont(i) {
+  recent = [i, ...recent.filter((id) => id !== i)].slice(0, 30);
+  persist();
+}
+function dragFonts(list) {
+  let moving, frame;
+  function update() {
+    const { y, row } = moving,
+      r = list.getBoundingClientRect();
+    const dy = y < r.top + 28 ? -6 : y > r.bottom - 28 ? 6 : 0;
+    list.scrollTop += dy;
+    const rows = [...list.children].filter((el) => el !== row);
+    const next = rows.find((el) => {
+      let b = el.getBoundingClientRect();
+      return y < b.top + b.height / 2;
+    });
+    if (row.nextElementSibling !== (next || null))
+      list.insertBefore(row, next || null);
+    if (dy) frame = requestAnimationFrame(update);
+  }
+  list.onpointerdown = (e) => {
+    let grip = e.target.closest(".grip");
+    if (!grip || moving || e.button !== 0) return;
+    e.preventDefault();
+    list.setPointerCapture(e.pointerId);
+    let row = grip.closest(".fontRow");
+    moving = { row, y: e.clientY, id: e.pointerId };
+    row.classList.add("moving");
+  };
+  list.onpointermove = (e) => {
+    if (moving?.id !== e.pointerId) return;
+    moving.y = e.clientY;
+    cancelAnimationFrame(frame);
+    update();
+  };
+  function end(e) {
+    if (moving?.id !== e.pointerId) return;
+    cancelAnimationFrame(frame);
+    moving = null;
+    if (e.type === "pointerup") {
+      let sorted = [...list.children].map((el) => +el.dataset.index),
+        subset = new Set(sorted);
+      let j = 0;
+      order = fontIdsInOrder().map((i) => (subset.has(i) ? sorted[j++] : i));
+      $("#sortMode").value = sortMode = "manual";
+      persist();
+    }
+    renderFonts();
+  }
+  list.onpointercancel = list.onpointerup = list.onlostpointercapture = end;
 }

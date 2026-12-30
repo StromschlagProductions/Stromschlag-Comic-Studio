@@ -61,6 +61,7 @@ const assets = {},
     "Arial",
     "Courier New",
   ];
+const pt = ((210 / 1000) * 72) / 25.4;
 const base = {
   shape: 0,
   font: 0,
@@ -180,7 +181,7 @@ function rects(p = pg()) {
       rows.length === 2
         ? (h * (i ? 100 - p.split : p.split)) / 100
         : h / rows.length;
-    let a = ((w - g) * p.column) / 100;
+    let a = ((w - g) * (p["col" + i] ?? p.column)) / 100;
     rs.push([34, y, n === 1 ? w : a, height]);
     if (n === 2) rs.push([34 + a + g, y, w - g - a, height]);
     y += height + g;
@@ -327,19 +328,20 @@ function panelUI() {
           "</div>",
       );
     body += group(
-      '<label for="content">Text</label><textarea id="content" data-key="text">' +
-        esc(b.text) +
-        "</textarea>" +
+      row(
+        "<label>Schrift</label>" +
+          btn("editText", "pen-line", "Text bearbeiten"),
+      ) +
         '<div class="row"><select aria-label="Schriftart" data-key="font">' +
-        fonts
+        fontIdsInOrder()
           .map(
-            (f, i) =>
+            (i) =>
               '<option value="' +
               i +
               '" ' +
               (b.font === i ? "selected" : "") +
               ">" +
-              esc(f) +
+              esc(fonts[i]) +
               "</option>",
           )
           .join("") +
@@ -350,8 +352,9 @@ function panelUI() {
         row(
           '<div class="step border">' +
             btn("smaller", "minus", "", "", "Kleiner") +
-            ((((b.size * 210) / 1000) * 72) / 25.4).toFixed(1) +
-            " pt" +
+            '<input aria-label="Schriftgröße in Punkt" type="number" step="0.5" min="5" max="120" id="points" value="' +
+            (b.size * pt).toFixed(1) +
+            '"> pt' +
             btn("bigger", "plus", "", "", "Größer") +
             "</div>" +
             seg("align", b.align, [
@@ -442,9 +445,25 @@ function panelUI() {
           (layouts[pg().layout].length === 2
             ? range("Obere Reihe", "split", pg().split, 25, 75, " %")
             : "") +
-          (layouts[pg().layout].some((r) => r[0] === 2)
-            ? range("Linke Spalte", "column", pg().column, 25, 75, " %")
+          dividers()
+            .map((d) =>
+              range(
+                "Reihe " + (d.row + 1) + " · links",
+                "col" + d.row,
+                d.value,
+                15,
+                85,
+                " %",
+              ),
+            )
+            .join("") +
+          (dividers().length
+            ? "<p>Ziehe die gelben Griffe direkt auf der Seite.</p>"
             : ""),
+      ) +
+      row(
+        btn("flip:vertical", null, "↕ Oben / unten", "border") +
+          btn("flip:horizontal", null, "↔ Links / rechts", "border"),
       ) +
       wide("add", "file-plus", "Neue leere Seite", "yellow");
   } else if (mode === "Bilder") {
@@ -623,7 +642,7 @@ function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
       "Comic Studio · 0.2",
-      "<p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. Die Ecken ändern den Textumbruch.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
+      "<p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
   mode = t;
@@ -647,6 +666,7 @@ document.addEventListener("click", (e) => {
   }
   if (modal.open) modal.close();
   if (extraAction(a, v)) return;
+  if (a === "editText") return editHere();
   if (a === "tool") selectTool(v);
   if (a === "new") {
     save();
@@ -688,6 +708,7 @@ document.addEventListener("click", (e) => {
     zoom = a === "fit" ? 100 : clamp(zoom + (a === "in" ? 25 : -25), 50, 350);
     return fit();
   }
+  if (a === "flip") flipLayout(v === "vertical");
   if (a === "layout") {
     save();
     pg().layout = +v;
@@ -731,7 +752,8 @@ document.addEventListener("click", (e) => {
   }
   if (a === "smaller" || a === "bigger") {
     save();
-    b.size = clamp(b.size + (a === "bigger" ? 2 : -2), 10, 150);
+    b.size =
+      clamp(Math.round(b.size * pt) + (a === "bigger" ? 1 : -1), 5, 120) / pt;
   }
   if (a === "reset" || a === "remove") {
     save();
@@ -772,9 +794,12 @@ document.addEventListener("input", (e) => {
   target[k] =
     el.type === "checkbox"
       ? el.checked
-      : typeof target[k] === "number" || k === "angle"
+      : typeof target[k] === "number" ||
+          k === "angle" ||
+          (k.startsWith("col") && k !== "color")
         ? +el.value
         : el.value;
+  if (k === "font") rememberFont(target.font);
   if (k === "width" && target.minW) target.minW = target.width;
   persist();
   if (el.type === "range")
@@ -782,7 +807,21 @@ document.addEventListener("input", (e) => {
       el.value + el.dataset.unit;
   draw();
 });
-document.addEventListener("change", () => (editing = null));
+document.addEventListener("change", (e) => {
+  editing = null;
+  if (e.target.id === "points" && item()) {
+    const value = e.target.valueAsNumber;
+    if (Number.isFinite(value)) {
+      save();
+      item().size = clamp(value, 5, 120) / pt;
+      draw();
+    }
+    e.target.value = (item().size * pt).toFixed(1);
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.id === "points" && e.key === "Enter") e.target.blur();
+});
 document.addEventListener("keydown", (e) => {
   if (e.target.matches("input,textarea,select") || modal.open) return;
   if ((e.metaKey || e.ctrlKey) && ["y", "z"].includes(e.key.toLowerCase())) {
@@ -814,6 +853,7 @@ function addStroke(e) {
 }
 canvas.onpointerdown = (e) => {
   if (drag || e.button !== 0) return;
+  if (!inline.hidden) inline.blur();
   let [x, y, k] = point(e),
     i = hitPanel(x, y),
     b = item(),
@@ -822,6 +862,16 @@ canvas.onpointerdown = (e) => {
   let start = (kind, data = {}) => {
     drag = { id: e.pointerId, x, y, kind, ...data };
   };
+  if (mode === "Panels") {
+    const split = dividers().find(
+      (d) =>
+        Math.abs(x - d.x) < Math.max(24, 16 * k) && y >= d.y && y <= d.y + d.h,
+    );
+    if (split) {
+      start("divider", { split });
+      return;
+    }
+  }
   if (mode === "Hand") {
     start("hand", {
       x: e.clientX,
@@ -861,15 +911,25 @@ canvas.onpointerdown = (e) => {
     return;
   }
   if (mode === "Text") {
+    e.preventDefault();
+    const existing = boxes.findLastIndex(
+      (r) => Math.abs(x - r.x) <= r.w / 2 && Math.abs(y - r.y) <= r.h / 2,
+    );
+    if (existing >= 0) {
+      selected = existing;
+      mode = "Auswahl";
+      ui();
+      editHere(x, y);
+      return;
+    }
     save();
     selected =
       pg().items.push(
-        balloon(x, y, "Text", { shape: 4, outline: 0, font: 1, size: 60 }),
+        balloon(x, y, "", { shape: 4, outline: 0, font: 1, size: 60 }),
       ) - 1;
     mode = "Auswahl";
     ui();
-    $("#content").focus();
-    $("#content").select();
+    editHere();
     return;
   }
   if (b && b.shape !== 4 && Math.hypot(x - tip(b)[0], y - tip(b)[1]) < 20 * k) {
@@ -881,7 +941,13 @@ canvas.onpointerdown = (e) => {
     Math.abs(Math.abs(x - b.x) - box.w / 2 - 9) < 15 * k &&
     Math.abs(Math.abs(y - b.y) - box.h / 2 - 9) < 15 * k
   ) {
-    start("resize", { width: b.width });
+    start("resize", {
+      rect: box,
+      sx: Math.sign(x - b.x),
+      sy: Math.sign(y - b.y),
+      size: b.size,
+      padding: b.padding,
+    });
     return;
   }
   if (b && b.shape !== 4 && b.shape !== 2 && !linked(b)) {
@@ -900,7 +966,7 @@ canvas.onpointerdown = (e) => {
     mode = "Auswahl";
     start("move", { bx: b.x, by: b.y });
     ui();
-    if (e.detail >= 2) $("#content").focus();
+
     return;
   }
   selected = -1;
@@ -956,6 +1022,18 @@ canvas.onpointermove = (e) => {
       save();
       d.saved = true;
     }
+    if (d.kind === "divider") {
+      let key = "col" + d.split.row;
+      pg()[key] = clamp(
+        Math.round(d.split.value + (dx * 100) / (932 - pg().gap)),
+        15,
+        85,
+      );
+      let slider = $("#" + key);
+      slider.value = pg()[key];
+      slider.previousElementSibling.querySelector("output").textContent =
+        slider.value + " %";
+    }
     if (d.kind === "bend") {
       let { nx, ny, mid } = curve(b, boxes[selected]);
       b.bend = clamp(
@@ -973,12 +1051,35 @@ canvas.onpointermove = (e) => {
       b.tx = clamp(x, 0, 1000);
       b.ty = clamp(y, 0, H);
     }
-    if (d.kind === "resize")
-      b.minW = b.width = clamp(
-        Math.round(d.width + 2 * dx * Math.sign(d.x - b.x)),
-        120,
-        900,
-      );
+    if (d.kind === "resize") {
+      const { rect, sx, sy } = d;
+      const w = clamp(rect.w + sx * dx, 60, 1500),
+        h = clamp(rect.h + sy * dy, 40, H);
+      // Preserve the chosen type size where possible. Reduce whitespace before shrinking type.
+      b.minW = w;
+      b.minH = h;
+      b.width = w;
+      b.size = d.size;
+      b.padding = d.padding;
+      let r = measure(b);
+      if (r.w > w + 0.1 || r.h > h + 0.1) {
+        let low = 0,
+          high = 1;
+        for (let i = 0; i < 10; i++) {
+          let factor = (low + high) / 2;
+          b.padding = d.padding * Math.min(1, factor * factor);
+          b.size = Math.max(8, d.size * Math.min(1, factor * 1.35));
+          r = measure(b);
+          if (r.w <= w + 0.1 && r.h <= h + 0.1) low = factor;
+          else high = factor;
+        }
+        b.padding = d.padding * low * low;
+        b.size = Math.max(8, d.size * Math.min(1, low * 1.35));
+        r = measure(b);
+      }
+      b.x = rect.x + (sx * (r.w - rect.w)) / 2;
+      b.y = rect.y + (sy * (r.h - rect.h)) / 2;
+    }
     if (d.kind === "pan") {
       active().dx = d.dx + dx;
       active().dy = d.dy + dy;
@@ -988,11 +1089,13 @@ canvas.onpointermove = (e) => {
 };
 canvas.onlostpointercapture = (e) => {
   if (drag?.id === e.pointerId) {
+    if (drag.kind === "move" && !drag.saved && e.type !== "pointercancel")
+      editHere(drag.x, drag.y);
     if (drag.kind === "create") {
       if (drag.saved) {
         mode = "Auswahl";
         ui();
-        $("#content").focus({ preventScroll: true });
+        editHere();
       } else toast("Mit Maus oder Stift eine Blase aufziehen");
     }
     if (["resize", "bend"].includes(drag.kind)) panelUI();
@@ -1015,12 +1118,6 @@ canvas.onlostpointercapture = (e) => {
     }
     drag = null;
     persist();
-  }
-};
-canvas.ondblclick = () => {
-  if (item()) {
-    $("#content").focus();
-    $("#content").select();
   }
 };
 const read = (file) =>
@@ -1178,3 +1275,74 @@ async function init() {
 }
 setupChrome();
 init();
+
+// Older projects share a single column value. Each row overrides it independently.
+function dividers(p = pg()) {
+  const frames = rects(p),
+    result = [];
+  let first = 0;
+  layouts[p.layout].forEach(([n], i) => {
+    const [x, y, w, h] = frames[first];
+    if (n === 2)
+      result.push({
+        row: i,
+        x: x + w + p.gap / 2,
+        y,
+        h,
+        value: p["col" + i] ?? p.column,
+      });
+    first += n;
+  });
+  return result;
+}
+function dividerUI() {
+  return dividers()
+    .map(
+      (d) =>
+        '<g transform="translate(' +
+        d.x +
+        " " +
+        (d.y + d.h / 2) +
+        ')"><rect x="-24" y="-39" width="48" height="78" rx="20" fill="#ffda42" stroke="#181c20" stroke-width="4"/><path d="M-5 -14v28 M5 -14v28" stroke="#181c20" stroke-width="4" stroke-linecap="round"/></g>',
+    )
+    .join("");
+}
+function flipLayout(vertical) {
+  save();
+  let p = pg(),
+    old = rects(),
+    rows = layouts[p.layout],
+    start = 0,
+    groups = [];
+  rows.forEach(([n], i) => {
+    const ids = Array.from({ length: n }, () => start++);
+    groups.push({
+      ids: vertical ? ids : ids.reverse(),
+      width: p["col" + i] ?? p.column,
+    });
+  });
+  if (vertical) {
+    groups.reverse();
+    if (rows.length === 2) p.split = 100 - p.split;
+    if (p.layout === 0 || p.layout === 3) p.layout = 3 - p.layout;
+  }
+  groups.forEach(
+    ({ width }, i) => (p["col" + i] = vertical ? width : 100 - width),
+  );
+  const order = groups.flatMap((g) => g.ids),
+    frames = rects();
+  p.panels = [...order.map((i) => p.panels[i]), ...p.panels.slice(start)];
+  function move(x, y) {
+    let id = old.findIndex(
+      ([l, t, w, h]) => x >= l && x <= l + w && y >= t && y <= t + h,
+    );
+    if (id < 0) return [x, y];
+    let r = frames[order.indexOf(id)];
+    return [x + r[0] - old[id][0], y + r[1] - old[id][1]];
+  }
+  for (let b of p.items) {
+    [b.x, b.y] = move(b.x, b.y);
+    [b.tx, b.ty] = move(b.tx, b.ty);
+  }
+  pi = 0;
+}

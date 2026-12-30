@@ -87,7 +87,7 @@ function measure(b) {
       let f = (Math.abs(j - (lines.length - 1) / 2) * lh + size * 0.7) / h;
       w = Math.max(w, (width(s) + pad) / Math.sqrt(1 - f * f));
     });
-  return { x: b.x, y: b.y, w, h, lines, lh, css, tw, size };
+  return { x: b.x, y: b.y, w, h, lines, lh, css, tw, size, limit };
 }
 function linked(b) {
   return b.link && pg().items.find((t) => t.id === b.link);
@@ -210,6 +210,7 @@ function svgItem(b, i, clean) {
       tail +
       "</g></g>";
   }
+  if (!clean && i === selected && !inline.hidden) return result;
   let tx = x + ((b.align - 1) * tw) / 2;
   return (
     result +
@@ -337,6 +338,100 @@ function draw(clean = false) {
         ),
       )
       .join("");
-  $("#vector").innerHTML = frames + content + (clean ? "" : handles());
-  if (!clean && ready) updateStatus();
+  $("#vector").innerHTML =
+    frames +
+    content +
+    (clean ? "" : mode === "Panels" ? dividerUI() : handles());
+  if (!clean && ready) {
+    placeEditor();
+    updateStatus();
+  }
 }
+
+// Keep the editor at design resolution so its text metrics are independent of zoom.
+const inline = document.createElement("textarea");
+inline.id = "content";
+inline.hidden = true;
+inline.setAttribute("aria-label", "Direkt auf der Seite schreiben");
+inline.dataset.key = "text";
+inline.spellcheck = false;
+document.querySelector("#paper").append(inline);
+function placeEditor() {
+  const b = item(),
+    r = boxes[selected];
+  if (!b || !r || inline.hidden) return;
+  const k = canvas.getBoundingClientRect().width / 1000;
+  const width = Math.max(r.tw + 2, r.limit + 1),
+    height = r.lh * r.lines.length + 4;
+  inline.style.cssText = r.css + ";line-height:" + r.lh + "px";
+  const offset = ((b.align - 1) * (r.tw - width)) / 2;
+  const angle = ((b.angle || 0) * Math.PI) / 180;
+  Object.assign(inline.style, {
+    width: width + "px",
+    height: height + "px",
+    left: (b.x + offset * Math.cos(angle)) * k - width / 2 + "px",
+    top: (b.y + offset * Math.sin(angle)) * k - height / 2 + "px",
+    transform: "rotate(" + (b.angle || 0) + "deg) scale(" + k + ")",
+    color: b.color,
+    textAlign: ["left", "center", "right"][b.align],
+    webkitTextStroke: (b.shape === 4 ? b.outline : 0) + "px " + b.border,
+    paintOrder: "stroke fill",
+  });
+}
+function editHere(x, y) {
+  let b = item(),
+    r = boxes[selected];
+  if (!b) return;
+  inline.value = b.text;
+  inline.hidden = false;
+  draw();
+  inline.focus({ preventScroll: true });
+  let pos = b.text.length;
+  if (x != null) {
+    const a = (-(b.angle || 0) * Math.PI) / 180;
+    const px = (x - b.x) * Math.cos(a) - (y - b.y) * Math.sin(a);
+    const py = (x - b.x) * Math.sin(a) + (y - b.y) * Math.cos(a);
+    const row = clamp(
+      Math.round(py / r.lh + (r.lines.length - 1) / 2),
+      0,
+      r.lines.length - 1,
+    );
+    let start = 0;
+    for (let j = 0; j < row; j++) {
+      start += r.lines[j].length;
+      if ([" ", "\n"].includes(b.text[start])) start++;
+    }
+    const line = r.lines[row];
+    probe.style.cssText =
+      "position:fixed;visibility:hidden;white-space:pre;top:0;left:0;" + r.css;
+    probe.textContent = line;
+    const target =
+      px -
+      ((b.align - 1) * r.tw) / 2 +
+      (probe.getBoundingClientRect().width * b.align) / 2;
+    let prev = 0;
+    pos = start;
+    for (let c of line) {
+      probe.textContent = line.slice(0, pos - start + c.length);
+      let end = probe.getBoundingClientRect().width;
+      if (target < (prev + end) / 2) break;
+      pos += c.length;
+      prev = end;
+    }
+  }
+  inline.setSelectionRange(pos, pos);
+}
+inline.onblur = () => {
+  inline.hidden = true;
+  editing = null;
+  draw();
+};
+inline.onkeydown = (e) => {
+  if (
+    !e.isComposing &&
+    (e.key === "Escape" || (e.key === "Enter" && (e.ctrlKey || e.metaKey)))
+  ) {
+    e.preventDefault();
+    inline.blur();
+  }
+};

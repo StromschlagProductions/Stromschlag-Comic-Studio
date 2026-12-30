@@ -1,0 +1,62 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+    p = browser.new_page(viewport={'width': 1280, 'height': 850}, has_touch=True)
+    errors = []
+    p.on('pageerror', lambda e: errors.append(e))
+    p.set_default_timeout(5000)
+    p.goto('http://127.0.0.1:3000')
+    p.wait_for_selector('[data-act=editText]')
+    ev = p.evaluate
+    def click(action):
+        p.locator('[data-act="'+action+'"]:visible').last.tap()
+    def point(x, y):
+        r = p.locator('canvas').bounding_box()
+        return (r['x']+x*r['width']/1000, r['y']+y*r['width']/1000)
+    def drag(x,y,u,v):
+        p.mouse.move(*point(x,y))
+        p.mouse.down()
+        p.mouse.move(*point(u,v), steps=6)
+        p.mouse.up()
+    r=ev('boxes[0]')
+    x,y=r['x']+r['w']/2+9,r['y']+r['h']/2+9
+    drag(x,y,x+80,y+105)
+    assert ev('boxes[0].h')>r['h']+95
+    assert ev('boxes[0].w')>r['w']+70
+    assert abs(ev('boxes[0].x-boxes[0].w/2')-(r['x']-r['w']/2))<1
+    drag(x+80,y+105,x-30,y-20)
+    assert ev('boxes[0].h')<r['h'] and ev('boxes[0].w')<r['w']
+    p.touchscreen.tap(*point(*ev('[item().x,item().y]')))
+    assert ev('document.activeElement===inline'),errors
+    p.keyboard.insert_text('Hallo')
+    assert ev('item().text.includes("Hallo")')
+    p.keyboard.press('Escape')
+    click('tool:Text')
+    p.mouse.click(*point(430,550))
+    assert ev('document.activeElement===inline'),errors
+    p.keyboard.insert_text('Freier Text')
+    assert ev('item().text==="Freier Text"')
+    p.keyboard.press('Escape')
+    click('library')
+    a,b=[p.locator('.grip').nth(i).bounding_box() for i in [0,1]]
+    p.mouse.move(a['x']+10,a['y']+20)
+    p.mouse.down()
+    p.mouse.move(b['x']+10,b['y']+40,steps=6)
+    p.mouse.up()
+    assert ev('fontIdsInOrder()[0]===1'),ev('fontIdsInOrder()')
+    click('close')
+    click('add')
+    click('layout:5')
+    drag(500,700,660,700)
+    assert ev('rects()[2][2]>570&&rects()[0][2]===rects()[4][2]'),ev('rects()')
+    click('flip:horizontal')
+    assert ev('rects()[2][2]<350')
+    click('layout:0')
+    click('flip:vertical')
+    assert ev('pg().layout===3')
+    p.wait_for_timeout(1000)
+    p.reload()
+    p.wait_for_selector('#status:text("Lokale Sicherung aktiv")')
+    assert ev('fontIdsInOrder()[0]===1')
+    assert not errors,errors
+    print('Editing, resize, font order and panel tests passed')

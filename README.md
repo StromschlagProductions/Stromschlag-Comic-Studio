@@ -9,8 +9,18 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Die letzte Sitzung bleibt im lokalen Browserspeicher, soweit verfügbar. Über Datei zusätzlich als .comic sichern. Enthält verwendete importierte Schriften und Bilder. Vor Weitergabe Lizenzen prüfen. Keine Synchronisation zwischen Geräten.
 - Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Kein PDF/X. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
-Die Lizenzen für DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
+Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
 
 ## Testen
 
 Bei laufendem lokalem Server im Projektordner `python3 tests/smoke.py` ausführen. Erfordert Python Playwright und Chromium unter `/usr/bin/chromium`. Der Test verwendet einen neuen Browserkontext und temporäre Projektdateien.
+
+## Direkte Bearbeitung
+
+Text antippen und vor Ort schreiben. Escape oder ein Klick außerhalb beendet die Bearbeitung. Eine Ecke verändert beide Maße bei feststehender Gegenecke. Bei Platzmangel wird der Innenabstand reduziert und bei Bedarf die Schrift verkleinert. Die Schweifspitze bleibt stehen.
+
+Unter Panels lassen sich die gelben Trenner der Reihen unabhängig bewegen. Spiegeln vertauscht die Positionen der Panels samt Inhalt, ohne die Bilder selbst umzudrehen.
+
+In der Schriftbibliothek am Punktgriff ziehen. Die Reihenfolge bleibt auf dem Gerät. Zusätzlich gibt es alphabetische Sortierung und die zuletzt ausgewählten Schriften zuerst. Das Feld für die Schriftgröße akzeptiert Punktwerte.
+
+`python3 tests/editing.py` prüft die direkte Bearbeitung mit Maus und simulierter Touch-Eingabe im lokalen Server.

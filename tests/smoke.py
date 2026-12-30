@@ -9,7 +9,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     p.on('pageerror', lambda e: errors.append(e))
     p.set_default_timeout(15000)
     p.goto(sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:3000')
-    p.wait_for_selector('#content')
+    p.wait_for_selector('aside [data-act=editText]')
 
     def click(action):
         p.locator('[data-act="' + action + '"]:visible').last.tap()
@@ -32,6 +32,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     drag(785, 202, 179, 1255)
     assert ev('!!linked(item())')
     click('shape:3')
+    click('editText')
     p.fill('#content', 'Hallo Welt!')
     click('defaults')
     click('add')
@@ -67,7 +68,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     assert ev('item().font===6&&profile(6).features.salt')
     p.wait_for_timeout(900)
     p.reload()
-    p.wait_for_selector('#content')
+    p.wait_for_selector('aside [data-act=editText]')
     assert ev('page===1&&item().font===6')
     p.click('#export')
     with p.expect_download() as save:

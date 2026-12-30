@@ -795,7 +795,7 @@ dialog.library:not([open]) {
   background: #ffda4212;
   box-shadow: inset 3px 0 var(--accent);
 }
-.fontRow button:first-child {
+.fontRow button[data-pick] {
   min-width: 0;
   display: block;
   text-align: left;
@@ -932,4 +932,100 @@ dialog.library:not([open]) {
     height: 100%;
     display: block;
   }
+}
+@font-face {
+  font-family: Selawik;
+  src: url(assets/Selawik-Bold.ttf);
+  font-weight: 700;
+}
+.brand {
+  font:
+    750 13px/1.15 "Segoe UI",
+    Selawik,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  letter-spacing: 0.25em;
+}
+.brand small {
+  letter-spacing: 0.23em;
+  font-size: 10px;
+  color: #c4cbd7;
+}
+@media (max-width: 980px) {
+  .brand div {
+    letter-spacing: 0.18em;
+  }
+}
+#paper #content {
+  position: absolute;
+  transform-origin: center;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  resize: none;
+  min-height: 0;
+  overflow: hidden;
+  background: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: none;
+  caret-color: currentColor;
+  touch-action: manipulation;
+  user-select: text;
+}
+#paper #content[hidden] {
+  display: none;
+}
+#paper #content::selection {
+  background: #408eef77;
+}
+.grip {
+  cursor: grab;
+  color: #9daab9;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  width: 28px;
+  flex-shrink: 0;
+  user-select: none;
+}
+.fontRow.moving {
+  background: #3c4753;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+#fontList {
+  overflow-anchor: none;
+}
+#sortMode,
+#filter {
+  font-size: 14px;
+  padding: 8px 4px;
+}
+.step #points {
+  width: 45px;
+  padding: 4px 0;
+  text-align: center;
+  border: 0;
+  background: transparent;
+  appearance: textfield;
+}
+#points::-webkit-inner-spin-button,
+#points::-webkit-outer-spin-button {
+  appearance: none;
+}
+.step button {
+  min-width: 28px;
+  padding: 4px;
+}
+aside [data-act^="flip:"] {
+  font-size: 13px;
+  padding: 8px 3px;
+}
+#paper #content {
+  min-width: 0;
 }
