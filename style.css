@@ -1120,3 +1120,15 @@ aside [data-act^="flip:"] {
   overscroll-behavior: contain;
   overflow-anchor: none;
 }
+#paper.pinching {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+@media (any-pointer: coarse) {
+  #view {
+    scrollbar-width: none;
+  }
+  #view::-webkit-scrollbar {
+    display: none;
+  }
+}

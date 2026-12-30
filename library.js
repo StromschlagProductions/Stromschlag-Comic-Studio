@@ -107,6 +107,15 @@ function validateProject(data) {
   if (!Array.isArray(data.doc?.pages) || !data.doc.pages.length) throw Error();
   for (let p of data.doc.pages) {
     if (
+      p.heights != null &&
+      (!Array.isArray(p.heights) ||
+        p.heights.length !== 3 ||
+        !p.heights.every((v) => Number.isFinite(v) && v >= 11.99) ||
+        Math.abs(p.heights.reduce((s, v) => s + v, 0) - 100) > 0.01)
+    )
+      throw Error();
+
+    if (
       !Number.isInteger(p.layout) ||
       ![
         p.gap,

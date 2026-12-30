@@ -7,8 +7,10 @@ function installGestures(view) {
     },
     { passive: false },
   );
-  const touches = new Map();
+  const touches = new Map(),
+    paper = $("#paper");
   let base = null,
+    preview = null,
     action = null,
     frame = 0,
     navigating = false;
@@ -26,6 +28,8 @@ function installGestures(view) {
       r = canvas.getBoundingClientRect();
     base = {
       ...c,
+      rect: r,
+      viewport: view.getBoundingClientRect(),
       zoom,
       fx: (c.x - r.left) / r.width,
       fy: (c.y - r.top) / r.height,
@@ -42,19 +46,44 @@ function installGestures(view) {
       if (touches.size > 1 && c.span >= 2) rebase();
       return;
     }
-    zoom = clamp(Math.round((base.zoom * c.span) / base.span), 50, 350);
+    // Keep layout and scroll offsets fixed while both fingers are moving.
+    const next = clamp((base.zoom * c.span) / base.span, 50, 350),
+      scale = next / base.zoom,
+      { rect, viewport } = base;
+    function offset(point, fraction, size, start, available) {
+      const length = size * scale;
+      return length <= available
+        ? start + (available - length) / 2
+        : clamp(point - fraction * length, start + available - length, start);
+    }
+    const left = offset(
+        c.x,
+        base.fx,
+        rect.width,
+        viewport.left,
+        viewport.width,
+      ),
+      top = offset(c.y, base.fy, rect.height, viewport.top, viewport.height);
+    if (!preview) paper.classList.add("pinching");
+    preview = { next, left, top };
+    paper.style.transform = `translate3d(${left - rect.left}px,${top - rect.top}px,0) scale(${scale})`;
+  }
+  function commitPreview() {
+    if (!preview) return;
+    zoom = Math.round(preview.next);
+    paper.classList.remove("pinching");
+    paper.style.removeProperty("transform");
     sizePaper();
     const r = canvas.getBoundingClientRect();
-    view.scrollBy(
-      r.left + base.fx * r.width - c.x,
-      r.top + base.fy * r.height - c.y,
-    );
+    view.scrollBy(r.left - preview.left, r.top - preview.top);
+    preview = null;
   }
   function flush() {
     if (frame) {
       cancelAnimationFrame(frame);
       position();
     }
+    commitPreview();
   }
   function cancelEdit() {
     if (!action) return;
@@ -75,6 +104,7 @@ function installGestures(view) {
   function clear() {
     cancelAnimationFrame(frame);
     frame = 0;
+    commitPreview();
     if (action?.started) cancelEdit();
     touches.clear();
     base = action = null;

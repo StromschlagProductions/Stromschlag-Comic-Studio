@@ -51,7 +51,25 @@ with sync_playwright() as pw:
     assert ev('rects()[2][2]>570&&rects()[0][2]===rects()[4][2]'),ev('rects()')
     click('flip:horizontal')
     assert ev('rects()[2][2]<350')
+    widths=ev('rects().map(r=>r[2])')
+    y=ev('rowGrips()[0].y')
+    drag(500,y,500,y+125)
+    heights=ev('rowHeights(pg())')
+    assert heights[0]>41 and heights[1]<31 and heights[2]<31
+    assert ev('rects().map(r=>r[2])')==widths
+    y=ev('rowGrips()[1].y')
+    drag(500,y,500,y-95)
+    assert ev('rowHeights(pg())[2]')>heights[2]+6
+    p.click('#undo')
+    assert ev('rowHeights(pg())')==heights
+    click('layout:4')
+    assert ev('rects()[0][3]>rects()[2][3]')
+    click('flip:vertical')
+    assert ev('rowHeights(pg())')==heights[::-1]
     click('layout:0')
+    y=ev('rowGrips()[0].y')
+    drag(500,y,500,y+75)
+    assert ev('pg().split>55')
     click('flip:vertical')
     assert ev('pg().layout===3')
     p.wait_for_timeout(1400)

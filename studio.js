@@ -153,6 +153,7 @@ function snap() {
       ...doc,
       pages: doc.pages.map((p) => ({
         ...p,
+        heights: p.heights?.slice(),
         items: structuredClone(p.items),
         panels: p.panels.map((q) => ({
           ...q,
@@ -197,10 +198,7 @@ function rects(p = pg()) {
   let y = 34,
     rs = [];
   rows.forEach(([n], i) => {
-    let height =
-      rows.length === 2
-        ? (h * (i ? 100 - p.split : p.split)) / 100
-        : h / rows.length;
+    const height = (h * rowHeights(p)[i]) / 100;
     let a = ((w - g) * (p["col" + i] ?? p.column)) / 100;
     rs.push([34, y, n === 1 ? w : a, height]);
     if (n === 2) rs.push([34 + a + g, y, w - g - a, height]);
@@ -484,9 +482,7 @@ function panelUI() {
       ) +
       group(
         range("Panelabstand", "gap", pg().gap, 6, 75, " px") +
-          (layouts[pg().layout].length === 2
-            ? range("Obere Reihe", "split", pg().split, 25, 75, " %")
-            : "") +
+          heightControls() +
           dividers()
             .map((d) =>
               range(
@@ -499,7 +495,7 @@ function panelUI() {
               ),
             )
             .join("") +
-          (dividers().length
+          (layouts[pg().layout].length > 1
             ? "<p>Ziehe die gelben Griffe direkt auf der Seite.</p>"
             : ""),
       ) +
@@ -696,7 +692,7 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.2.2",
+      "Comic Studio · 0.2.3",
       "<p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
@@ -879,6 +875,12 @@ document.addEventListener("input", (e) => {
     save();
     editing = el;
   }
+  if (k.startsWith("height")) {
+    changeHeight(+k.slice(6), +el.value, rowHeights(pg()));
+    draw();
+    persist();
+    return;
+  }
   target[k] =
     el.type === "checkbox"
       ? el.checked
@@ -1001,6 +1003,15 @@ canvas.onpointerdown = (e) => {
     drag = { id: e.pointerId, x, y, kind, ...data };
   };
   if (mode === "Panels") {
+    const vertical = rowGrips().find(
+      (g) =>
+        Math.abs(g.y - y) < Math.max(28, 16 * k) &&
+        Math.abs(g.x - x) < Math.max(42, 22 * k),
+    );
+    if (vertical) {
+      start("height", { vertical, heights: rowHeights(pg()) });
+      return;
+    }
     const split = dividers().find(
       (d) =>
         Math.abs(x - d.x) < Math.max(24, 16 * k) && y >= d.y && y <= d.y + d.h,
@@ -1183,6 +1194,15 @@ canvas.onpointermove = (e) => {
       save();
       d.saved = true;
     }
+    if (d.kind === "height") {
+      const i = d.vertical.index;
+      const available = H - 68 - pg().gap * (d.heights.length - 1);
+      changeHeight(
+        i,
+        d.heights[i] + ((i === 0 ? 1 : -1) * 100 * dy) / available,
+        d.heights,
+      );
+    }
     if (d.kind === "divider") {
       let key = "col" + d.split.row;
       pg()[key] = clamp(
@@ -1246,7 +1266,7 @@ canvas.onpointermove = (e) => {
       active().dy = d.dy + dy;
     }
   }
-  if (d.kind === "pan" || d.kind === "divider") draw();
+  if (d.kind === "height" || d.kind === "pan" || d.kind === "divider") draw();
   else drawVectors();
 };
 canvas.onpointerup =
@@ -1482,14 +1502,81 @@ function dividers(p = pg()) {
   });
   return result;
 }
+function rowHeights(p) {
+  const count = layouts[p.layout].length;
+  if (count === 1) return [100];
+  if (count === 2) return [p.split, 100 - p.split];
+  return p.heights ?? [100 / 3, 100 / 3, 100 / 3];
+}
+function heightControls() {
+  const values = rowHeights(pg());
+  if (values.length === 1) return "";
+  return values
+    .slice(0, values.length === 2 ? 1 : 3)
+    .map((v, i) =>
+      range(
+        ["Höhe oben", "Höhe Mitte", "Höhe unten"][i],
+        "height" + i,
+        Math.round(v),
+        12,
+        100 - (values.length - 1) * 12,
+        " %",
+      ),
+    )
+    .join("");
+}
+function changeHeight(index, value, original) {
+  const min = 12;
+  const next = clamp(value, min, 100 - min * (original.length - 1));
+  if (original.length === 2) pg().split = next;
+  else {
+    // Distribute the remaining space proportionally, protecting both smaller rows.
+    const a = (index + 1) % 3,
+      b = (index + 2) % 3,
+      rest = 100 - next;
+    let heights = original.slice();
+    heights[index] = next;
+    heights[a] = clamp(
+      (rest * original[a]) / (original[a] + original[b]),
+      min,
+      rest - min,
+    );
+    heights[b] = rest - heights[a];
+    pg().heights = heights;
+  }
+  rowHeights(pg()).forEach((v, i) => {
+    const el = $("#height" + i);
+    if (el) {
+      el.value = Math.round(v);
+      el.previousElementSibling.querySelector("output").textContent =
+        el.value + " %";
+    }
+  });
+}
+function rowGrips() {
+  const rows = layouts[pg().layout],
+    frames = rects();
+  let first = 0;
+  return rows.slice(0, -1).map(([n], i) => {
+    const [, y, , h] = frames[first];
+    first += n;
+    return {
+      x: 500,
+      y: y + h + pg().gap / 2,
+      index: i === 0 ? 0 : 2,
+      vertical: true,
+    };
+  });
+}
 function dividerUI() {
-  return dividers()
+  return [...dividers(), ...rowGrips()]
     .map(
       (d) =>
         '<g transform="translate(' +
         d.x +
         " " +
-        (d.y + d.h / 2) +
+        (d.vertical ? d.y : d.y + d.h / 2) +
+        (d.vertical ? ") rotate(90" : "") +
         ')"><rect x="-24" y="-39" width="48" height="78" rx="20" fill="#ffda42" stroke="#181c20" stroke-width="4"/><path d="M-5 -14v28 M5 -14v28" stroke="#181c20" stroke-width="4" stroke-linecap="round"/></g>',
     )
     .join("");
@@ -1510,6 +1597,7 @@ function flipLayout(vertical) {
   });
   if (vertical) {
     groups.reverse();
+    if (rows.length === 3 && p.heights) p.heights = p.heights.slice().reverse();
     if (rows.length === 2) p.split = 100 - p.split;
     if (p.layout === 0 || p.layout === 3) p.layout = 3 - p.layout;
   }

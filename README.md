@@ -38,3 +38,9 @@ Der aktive Zeichenbereich verarbeitet zusätzliche Stiftpunkte aus Pointer Event
 Auf der Arbeitsfläche mit zwei Fingern zoomen und verschieben. Im Zeichen- und Radiermodus verschiebt ein Finger standardmäßig die vergrößerte Seite. Wer mit dem Finger zeichnen möchte, kann „Nur Stift und Maus zum Zeichnen“ ausschalten. Diese Wahl wird lokal gespeichert. Beim Wechsel auf 0.2.2 wird die Stiftoption einmalig aktiviert.
 
 `python3 tests/gestures.py` prüft Mehrfingergesten, Zoom und Stiftdruck nach dem Verschieben in Chromium.
+
+## 0.2.3 · Zoom und Panelhöhen
+
+Beim Zoomen mit zwei Fingern wird die gesamte Seite als Vorschau skaliert. Beim Loslassen übernimmt die App die neue Seitengröße und Scrollposition.
+
+Unter Panels lassen sich die gelben Griffe zwischen den Reihen hoch und runter ziehen. Bei drei Reihen teilen sich die beiden anderen die verbleibende Höhe im bisherigen Verhältnis, solange die Mindesthöhe eingehalten wird. Die Spaltenbreiten bleiben erhalten.

@@ -21,10 +21,17 @@ with sync_playwright() as pw:
     def pinch(cx,cy,first,last):
         touch('Start',(cx-first,cy))
         touch('Start',(cx-first,cy),(cx+first,cy))
+        layout = '[$("#paper").clientWidth, $("#paper").clientHeight, $("#view").scrollLeft, $("#view").scrollTop]'
+        initial = ev(layout)
         for n in range(1,6):
             dx = first+(last-first)*n/5
             touch('Move',(cx-dx,cy),(cx+dx,cy))
+        p.wait_for_function('!!$("#paper").style.transform')
+        assert ev(layout)==initial
+        scale=ev('canvas.getBoundingClientRect().width / canvas.clientWidth')
+        assert abs(scale-last/first)<.03,scale
         touch('End')
+        assert not ev('$("#paper").style.transform')
 
     def content():
         return ev("JSON.stringify([doc,past.length,future.length])")
@@ -74,5 +81,15 @@ with sync_playwright() as pw:
             x=r['x']+r['width']*(.45+.05*i), y=r['y']+r['width']*.50))
     assert ev('Math.abs(active().ink.at(-1).points[0][0]*transform(active(),rects()[pi])[2]+transform(active(),rects()[pi])[0]-450)<3')
     assert ev('active().ink.at(-1).points[0][2]<active().ink.at(-1).points[1][2]')
+    p.locator('#zoom [data-act="fit"]').first.tap()
+    p.locator('[data-act="add"]').first.tap()
+    p.locator('[data-act="layout:5"]').first.tap()
+    r=p.locator('#paper').bounding_box()
+    x=r['x']+r['width']/2
+    y=r['y']+r['width']*ev('rowGrips()[0].y')/1000
+    touch('Start',(x,y))
+    touch('Move',(x,y+45))
+    touch('End')
+    assert ev('rowHeights(pg())[0]>39'),ev('rowHeights(pg())')
     assert not errors,errors
     print('Touch pan, pinch, cancellation, optional finger drawing and selection passed')
