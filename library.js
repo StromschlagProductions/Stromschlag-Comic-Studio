@@ -67,6 +67,7 @@ async function resume() {
     for (let [k, src] of Object.entries(data.images))
       assets[k] = await loadImage(src);
     ({ doc, page, profiles, styles, defaults, uiScale } = data);
+    defaults = { ...base, ...defaults };
     pencilOnly = data.gestureVersion === 1 ? data.pencilOnly : true;
     order = data.order ?? [];
     recent = data.recent ?? [];
@@ -145,7 +146,9 @@ function validateProject(data) {
       )
         throw Error();
       for (let [k, v] of Object.entries({ ...base, ...b })) {
-        if (["fill", "color", "border"].includes(k)) {
+        if (k === "lettering") {
+          if (typeof v !== "boolean") throw Error();
+        } else if (["fill", "color", "border"].includes(k)) {
           if (!/^#[a-f0-9]{6}$/i.test(v)) throw Error();
         } else if (
           !["text", "bold", "italic"].includes(k) &&

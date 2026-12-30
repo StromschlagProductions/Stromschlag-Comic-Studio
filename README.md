@@ -44,3 +44,11 @@ Auf der Arbeitsfläche mit zwei Fingern zoomen und verschieben. Im Zeichen- und 
 Beim Zoomen mit zwei Fingern wird die gesamte Seite als Vorschau skaliert. Beim Loslassen übernimmt die App die neue Seitengröße und Scrollposition.
 
 Unter Panels lassen sich die gelben Griffe zwischen den Reihen hoch und runter ziehen. Seit Version 0.2.4 ändern sich dabei nur die beiden angrenzenden Reihen. Die andere Trennlinie und die Spaltenbreiten bleiben stehen. Der Regler „Höhe Mitte“ verschiebt die untere Kante der mittleren Reihe. Jede Reihe behält mindestens 12 % der verfügbaren Höhe.
+
+## 0.2.5 · Comic-Lettering
+
+Bei neuen Blasen ist „Comic-Lettering“ unter „Typografie & Abstände“ aktiv. Bestehende Blasen behalten ihre bisherige Aufteilung, bis du die Option einschaltest. 110 % entsprechen als Richtwert etwas mehr als der Höhe eines Großbuchstabens, gemessen ab der Innenseite der Kontur. Bei großen aufgezogenen Blasen kann mehr Platz bleiben. Ohne Unterstützung für die CSS-Einheit `cap` schätzt das Studio die Versalhöhe auf 70 % der Schriftgröße.
+
+Nach der Eingabe verteilt das Studio zentrierten Dialog in ovalen, gezackten und Gedankenblasen möglichst breit in der Mitte. Es bevorzugt Umbrüche an Satzzeichen und lässt lange Wörter ganz. Bei Bedarf wächst die Blase über die gewählte Breite hinaus. Enter bleibt ein fester Umbruch. Absätze mit mehr als 48 Wörtern verwenden aus Leistungsgründen den einfachen Wortumbruch. Den Zeilenabstand kannst du pro Schriftprofil einstellen.
+
+Die Faustregeln stammen aus [Blambot, Better Letterer Nr. 5, 7 und 14](https://blambot.com/pages/lettering-tips) und [Comicraft, Word Arrangement](https://balloontales.com/word-arrangement/). Die genaue Prozentzahl ist eine Voreinstellung des Studios. Beim Platzieren selbst auf klare Leserichtung, freie Gesichter und kurze, sich nicht kreuzende Schweife achten. [Blambot erklärt auch, warum sich Konturen nicht knapp berühren sollten](https://blambot.com/pages/comic-book-grammar-tradition#tangents).

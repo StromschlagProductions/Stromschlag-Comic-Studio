@@ -77,6 +77,8 @@ const base = {
   tracking: 0,
   words: 0,
   padding: 28,
+  lettering: true,
+  marginPct: 110,
   radius: 34,
   align: 1,
   bold: false,
@@ -342,6 +344,18 @@ const seg = (key, v, list) =>
     .map((k, i) => btn(key + ":" + i, k, "", v === i ? "on" : "", k))
     .join("") +
   "</div>";
+function letterSpacingControls(b) {
+  return b.lettering
+    ? range(
+        "Rand relativ zur Versalhöhe",
+        "marginPct",
+        b.marginPct ?? 110,
+        30,
+        200,
+        " %",
+      )
+    : range("Innenabstand", "padding", b.padding, 5, 90);
+}
 function panelUI() {
   let b = item(),
     p = active(),
@@ -417,7 +431,14 @@ function panelUI() {
         range("Zeilenabstand", "leading", b.leading, 60, 200, " %") +
           range("Zeichenabstand", "tracking", b.tracking, -5, 15) +
           range("Wortabstand", "words", b.words, -10, 25) +
-          range("Innenabstand", "padding", b.padding, 5, 90),
+          (b.shape === 4
+            ? ""
+            : '<label class="pencilOnly"><input type="checkbox" data-key="lettering" ' +
+              (b.lettering ? "checked" : "") +
+              "> Comic-Lettering</label>" +
+              '<div id="letterSpacingControls">' +
+              letterSpacingControls(b) +
+              "</div>"),
       ) +
       "</details>";
     if ([0, 1, 3].includes(b.shape))
@@ -692,8 +713,9 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.2.4",
+      "Comic Studio · 0.2.5",
       "<p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
+        "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
   mode = t;
@@ -817,7 +839,8 @@ document.addEventListener("click", (e) => {
   if (a === "font") $("#fontFile").click();
   if (a === "open") $("#projectFile").click();
   if (a === "defaults") {
-    for (let k in base) defaults[k] = b[k];
+    for (let k in base)
+      defaults[k] = b[k] ?? (k === "lettering" ? false : base[k]);
     persist();
     toast("Als Standard festgelegt");
   }
@@ -886,12 +909,15 @@ document.addEventListener("input", (e) => {
       ? el.checked
       : typeof target[k] === "number" ||
           k === "angle" ||
+          k === "marginPct" ||
           (k.startsWith("col") && k !== "color")
         ? +el.value
         : el.value;
   if (k === "font") rememberFont(target.font);
   if (k === "width" && target.minW) target.minW = target.width;
   persist();
+  if (k === "lettering")
+    $("#letterSpacingControls").innerHTML = letterSpacingControls(target);
   if (el.type === "range")
     el.previousElementSibling.querySelector("output").textContent =
       el.value + el.dataset.unit;
@@ -1236,7 +1262,8 @@ canvas.onpointermove = (e) => {
       const { rect, sx, sy } = d;
       const w = clamp(rect.w + sx * dx, 60, 1500),
         h = clamp(rect.h + sy * dy, 40, H);
-      // Preserve the chosen type size where possible. Reduce whitespace before shrinking type.
+      // Keep relative margins when scaling dialogue. Legacy bubbles give up whitespace first.
+      const relativeMargin = b.lettering && b.shape !== 4;
       b.minW = w;
       b.minH = h;
       b.width = w;
@@ -1248,14 +1275,20 @@ canvas.onpointermove = (e) => {
           high = 1;
         for (let i = 0; i < 10; i++) {
           let factor = (low + high) / 2;
-          b.padding = d.padding * Math.min(1, factor * factor);
-          b.size = Math.max(8, d.size * Math.min(1, factor * 1.35));
+          if (!relativeMargin) b.padding = d.padding * factor * factor;
+          b.size = Math.max(
+            8,
+            d.size * (relativeMargin ? factor : Math.min(1, factor * 1.35)),
+          );
           r = measure(b);
           if (r.w <= w + 0.1 && r.h <= h + 0.1) low = factor;
           else high = factor;
         }
-        b.padding = d.padding * low * low;
-        b.size = Math.max(8, d.size * Math.min(1, low * 1.35));
+        if (!relativeMargin) b.padding = d.padding * low * low;
+        b.size = Math.max(
+          8,
+          d.size * (relativeMargin ? low : Math.min(1, low * 1.35)),
+        );
         r = measure(b);
       }
       b.x = rect.x + (sx * (r.w - rect.w)) / 2;

@@ -39,7 +39,79 @@ probe.style.cssText =
   "position:fixed;visibility:hidden;white-space:pre;top:0;left:0;";
 document.body.append(probe);
 const widths = new Map();
-function measure(b) {
+// Score whole-word breaks against an oval silhouette, preserving hard returns.
+function stackDialogue(text, width, limit, fallback) {
+  const words = text.split(" ");
+  const count = fallback.length;
+  if (count < 2 || words.length > 48 || words.includes("")) return fallback;
+  const total = width(text) - (count - 1) * width(" ");
+  let best = Infinity,
+    result = fallback;
+  for (let rows = count; rows <= Math.min(count + 1, words.length); rows++) {
+    const weights = Array.from({ length: rows }, (_, i) =>
+      Math.sqrt(1 - ((2 * i + 1 - rows) / rows) ** 2),
+    );
+    const unit = total / weights.reduce((a, b) => a + b);
+    let paths = new Map([[0, { cost: 0, lines: [] }]]);
+    for (let i = 0; i < rows; i++) {
+      const next = new Map();
+      for (const [start, path] of paths) {
+        for (let end = start + 1; end <= words.length - (rows - i - 1); end++) {
+          const line = words.slice(start, end).join(" ");
+          const w = width(line);
+          if (w > limit) break;
+          const pause = /[.,!?…:;]$/.test(line) && end < words.length;
+          // Full-width outer lines force a wider balloon and hide extra art.
+          const outer = Math.max(0, w / limit - weights[i]);
+          const cost =
+            path.cost +
+            3 * outer ** 2 +
+            ((w - unit * weights[i]) / limit) ** 2 -
+            (pause ? 0.015 : 0);
+          if (cost < (next.get(end)?.cost ?? Infinity))
+            next.set(end, { cost, lines: [...path.lines, line] });
+        }
+      }
+      paths = next;
+    }
+    const candidate = paths.get(words.length);
+    if (!candidate) continue;
+    const score = candidate.cost + (rows - count) * 0.045;
+    if (score < best) {
+      best = score;
+      result = candidate.lines;
+    }
+  }
+  return result;
+}
+
+// Fit the ink rectangles plus a rounded margin, including the sloped sides.
+function fitOval(lines, width, b, size, lh, pad, tw, th) {
+  const corners = lines.map((s, i) => [
+    (b.align === 1 ? width(s) : tw) / 2,
+    Math.abs(i - (lines.length - 1) / 2) * lh + size / 2,
+  ]);
+  let best = Infinity,
+    fit;
+  const minimum = Math.max(b.minH || 0, th + 2 * pad);
+  for (let step = 0; step <= 10; step++) {
+    const h = Math.max(minimum, (th + 2 * pad) * (1.01 + step * 0.05));
+    let w = Math.max(b.minW || 0, tw + 2 * pad);
+    for (const [x, y] of corners) {
+      for (let j = 0; j <= 8; j++) {
+        const a = (j * Math.PI) / 16;
+        const dy = (2 * (y + pad * Math.sin(a))) / h;
+        w = Math.max(w, (2 * (x + pad * Math.cos(a))) / Math.sqrt(1 - dy * dy));
+      }
+    }
+    if (w * h < best) {
+      best = w * h;
+      fit = { w, h };
+    }
+  }
+  return fit;
+}
+function measure(b, editingText = false) {
   let { css, lh, size } = typeStyle(b);
   probe.style.cssText =
     "position:fixed;visibility:hidden;white-space:pre;top:0;left:0;" + css;
@@ -52,11 +124,30 @@ function measure(b) {
     }
     return widths.get(key);
   }
+  const auto = b.lettering && b.shape !== 4;
+  const round = [0, 2, 3].includes(b.shape);
   let plain = b.shape === 4,
     pad = plain ? 5 : (b.padding ?? 28),
     limit = Math.max(size, b.width - 2 * pad),
     lines = [];
+  if (auto) {
+    // CSS cap uses the chosen font's capital height, including profile scaling.
+    const key = "cap:" + css;
+    if (!widths.has(key)) {
+      probe.style.height = "1cap";
+      widths.set(
+        key,
+        probe.style.height ? probe.getBoundingClientRect().height : size * 0.7,
+      );
+    }
+    const cap = widths.get(key) || size * 0.7;
+    pad = (cap * (b.marginPct ?? 110)) / 100 + b.outline / 2;
+    limit = Math.max(size, b.width - 2 * pad);
+    for (const word of b.text.split(/[ \n]/))
+      limit = Math.max(limit, width(word));
+  }
   for (let paragraph of b.text.split("\n")) {
+    const start = lines.length;
     let line = "";
     for (let word of paragraph.split(" ")) {
       if (line && width(line + " " + word) > limit) {
@@ -75,14 +166,20 @@ function measure(b) {
         }
     }
     lines.push(line);
+    if (auto && round && b.align === 1 && !editingText) {
+      const fallback = lines.splice(start);
+      lines.push(...stackDialogue(paragraph, width, limit, fallback));
+    }
   }
   let tw = Math.max(24, ...lines.map(width)),
     th = size + (lines.length - 1) * lh;
-  let round = [0, 2, 3].includes(b.shape);
+
   let h = Math.max(b.minH || 0, th + 2 * pad + (round ? th * 0.19 : 0));
   let w = Math.max(b.minW || 0, tw + 2 * pad);
   // Leave space for the corners of long lines near the top and bottom of the ellipse.
-  if (round)
+  if (auto && round)
+    ({ w, h } = fitOval(lines, width, b, size, lh, pad, tw, th));
+  else if (round)
     lines.forEach((s, j) => {
       let f = (Math.abs(j - (lines.length - 1) / 2) * lh + size * 0.7) / h;
       w = Math.max(w, (width(s) + pad) / Math.sqrt(1 - f * f));
@@ -155,7 +252,7 @@ function shape(b, r) {
   return '<path d="' + d + 'Z"/>';
 }
 function svgItem(b, i, clean) {
-  let r = measure(b),
+  let r = measure(b, !clean && i === selected && !inline.hidden),
     { x, y, lines, lh, css, tw, size } = r;
   boxes[i] = r;
   let result = "";
