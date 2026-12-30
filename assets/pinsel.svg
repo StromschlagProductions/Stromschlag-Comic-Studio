@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+ <title>Stromschlag Comic Studio</title>
+ <g fill="none" stroke="#fff">
+  <circle cx="64" cy="64" r="59" stroke-width="4" stroke-dasharray="101 10 180 9 71"/>
+  <circle cx="64" cy="64" r="54.5" stroke-width="1.6" stroke-dasharray="92 11 163 13 64"/>
+ </g>
+ <g fill="#fff">
+  <path d="M62 15 88 8 68 47 91 42 68 84 Q61 80 54 81 L66 56 41 62Z"/>
+  <path d="M54 83 Q62 82 68 87 L66 92 Q58 88 52 89Z"/>
+  <path d="M52 91 Q60 90 65 94 C68 108 55 113 48 124 C45 114 40 99 52 91Z"/>
+ </g>
+ <path d="M48 116 Q43 101 54 94 Q47 103 48 116" fill="#22272e"/>
+</svg>

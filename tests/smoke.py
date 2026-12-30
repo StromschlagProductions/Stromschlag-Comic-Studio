@@ -1,0 +1,87 @@
+from playwright.sync_api import sync_playwright
+import sys
+from tempfile import TemporaryDirectory
+from pathlib import Path
+with TemporaryDirectory() as folder, sync_playwright() as pw:
+    b = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+    p = b.new_page(viewport={'width': 1180, 'height': 820}, has_touch=True)
+    errors = []
+    p.on('pageerror', lambda e: errors.append(e))
+    p.set_default_timeout(15000)
+    p.goto(sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:3000')
+    p.wait_for_selector('#content')
+
+    def click(action):
+        p.locator('[data-act="' + action + '"]:visible').last.tap()
+
+    def drag(x, y, u, v):
+        r = p.locator('canvas').bounding_box()
+
+        def pt(x, y):
+            return (r['x'] + x * r['width'] / 1000, r['y'] + y * r['width'] / 1000)
+        p.mouse.move(*pt(x, y))
+        p.mouse.down()
+        p.mouse.move(*pt(u, v), steps=6)
+        p.mouse.up()
+    ev = p.evaluate
+    drag(496, 175, 450, 225)
+    assert ev('item().x<470&&item().tx===785')
+    x, y = ev('curve(item(),boxes[0]).mid')
+    drag(x, y, x, y - 50)
+    assert ev('item().bend<0')
+    drag(785, 202, 179, 1255)
+    assert ev('!!linked(item())')
+    click('shape:3')
+    p.fill('#content', 'Hallo Welt!')
+    click('defaults')
+    click('add')
+    click('layout:2')
+    click('tool:Bilder')
+    p.set_input_files('#imageFile', 'assets/orion.png')
+    p.wait_for_function('!!active().img')
+    p.select_option('[data-key=fit]', '1')
+    drag(170, 170, 205, 180)
+    assert ev('active().dx>0')
+    click('tool:Zeichnen')
+    drag(110, 110, 320, 350)
+    assert ev('active().ink.length===1')
+    click('tool:Radierer')
+    drag(110, 110, 320, 350)
+    p.click('#undo')
+    assert ev('active().ink.length===1')
+    p.click('#redo')
+    assert ev('active().ink.length===2')
+    click('tool:Sprechblase')
+    drag(180, 240, 480, 390)
+    assert ev('item().shape===3')
+    p.fill('#content', 'Und los!')
+    p.set_input_files('#fontFile', ['assets/Comic.ttf', 'assets/DM.ttf'])
+    p.wait_for_selector('.picked')
+    print('fonts', ev('fonts.length'))
+    click('fav:6')
+    click('compare:6')
+    p.select_option('#filter', 'Vergleich')
+    p.click('#settings summary')
+    p.check('[data-feature=salt]')
+    click('useFont')
+    assert ev('item().font===6&&profile(6).features.salt')
+    p.wait_for_timeout(900)
+    p.reload()
+    p.wait_for_selector('#content')
+    assert ev('page===1&&item().font===6')
+    p.click('#export')
+    with p.expect_download() as save:
+        click('save')
+    save.value.save_as(Path(folder) / 'test.comic')
+    click('add')
+    p.set_input_files('#projectFile', Path(folder) / 'test.comic')
+    p.wait_for_function('doc.pages.length===2')
+    click('next')
+    assert ev('pg().items[0].text==="Und los!"&&active().ink.length===2')
+    p.click('#export')
+    with p.expect_download() as png:
+        click('png')
+    png.value.save_as(Path(folder) / 'page.png')
+    assert (Path(folder) / 'page.png').read_bytes()[16:24] == bytes.fromhex('000009b000000db4')
+    print(png.value.suggested_filename, errors)
+    assert not errors

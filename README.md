@@ -10,3 +10,7 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Kein PDF/X. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
 Die Lizenzen für DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
+
+## Testen
+
+Bei laufendem lokalem Server im Projektordner `python3 tests/smoke.py` ausführen. Erfordert Python Playwright und Chromium unter `/usr/bin/chromium`. Der Test verwendet einen neuen Browserkontext und temporäre Projektdateien.

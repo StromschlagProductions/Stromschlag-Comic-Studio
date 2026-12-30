@@ -213,7 +213,7 @@ ink.height = canvas.height;
 function paintInk(p, X, Y, z) {
   ic.resetTransform();
   ic.clearRect(0, 0, ink.width, ink.height);
-  ic.scale(1.6, 1.6);
+  ic.scale(canvas.width / 1000, canvas.height / H);
   ic.translate(X, Y);
   ic.scale(z, z);
   ic.lineCap = "round";
@@ -508,9 +508,9 @@ function panelUI() {
       group(
         "<p>" +
           (["Text", "Sprechblase"].includes(mode)
-            ? "Ziehe oder tippe auf die Seite, um " +
-              (mode === "Text" ? "Text" : "eine Sprechblase") +
-              " einzufügen."
+            ? mode === "Text"
+              ? "Für einen Text auf die Seite tippen."
+              : "Zieh mit dem Stift oder der Maus eine Blase auf und schreib direkt los."
             : mode === "Hand"
               ? "Zieh die vergrößerte Seite mit der Hand."
               : "Wähle ein Bild oder eine Sprechblase auf der Seite aus.") +
@@ -862,17 +862,9 @@ canvas.onpointerdown = (e) => {
   }
   if (mode === "Text") {
     save();
-    let plain = mode === "Text";
     selected =
       pg().items.push(
-        balloon(
-          x,
-          y,
-          plain ? "Text" : "Hallo!",
-          plain
-            ? { shape: 4, outline: 0, font: 1, size: 60 }
-            : { tx: clamp(x + 110, 15, 985), ty: clamp(y + 140, 15, H - 15) },
-        ),
+        balloon(x, y, "Text", { shape: 4, outline: 0, font: 1, size: 60 }),
       ) - 1;
     mode = "Auswahl";
     ui();
@@ -1075,10 +1067,11 @@ async function addFont(name, src) {
   let i = customFonts.findIndex((f) => f.src === src);
   if (i >= 0) return i + 6;
   if (!/^data:[^,]*;base64,[a-z0-9+/=]+$/i.test(src)) throw Error();
+  if (!/^data:[a-z0-9.+/-]*;base64,/i.test(src)) throw Error();
   let font = new FontFace("custom" + fonts.length, "url(" + src + ")");
   await font.load();
   document.fonts.add(font);
-  customFonts.push({ name, src });
+  customFonts.push({ name, src, tags: readTags(src) });
   return fonts.push(name) - 1;
 }
 function download(href, name) {
@@ -1087,11 +1080,16 @@ function download(href, name) {
   a.download = name;
   a.click();
 }
+function outputResolution(print) {
+  canvas.width = ink.width = print ? 2480 : 1600;
+  canvas.height = ink.height = print ? 3508 : 2263;
+}
 async function printPages() {
   let root = document.createElement("div"),
     start = page;
   root.id = "print";
   document.body.append(root);
+  outputResolution(true);
   try {
     for (page = 0; page < doc.pages.length; page++) {
       draw(true);
@@ -1102,6 +1100,7 @@ async function printPages() {
       root.append(sheet);
     }
     page = start;
+    outputResolution(false);
     draw();
     await Promise.all(
       [...root.querySelectorAll("img")].map((im) => im.decode()),
@@ -1109,6 +1108,7 @@ async function printPages() {
     window.print();
   } finally {
     page = start;
+    if (canvas.width !== 1600) outputResolution(false);
     root.remove();
     draw();
   }

@@ -127,6 +127,7 @@ function validateProject(data) {
   return data;
 }
 async function exportPNG() {
+  outputResolution(true);
   draw(true);
   let svg = $("#vector").cloneNode(true),
     copy = document.createElement("canvas");
@@ -137,6 +138,7 @@ async function exportPNG() {
   let ids = [...new Set(pg().items.map((b) => b.font))];
   svg.setAttribute("width", copy.width);
   svg.setAttribute("height", copy.height);
+  outputResolution(false);
   draw();
   try {
     let css = "";
@@ -144,7 +146,18 @@ async function exportPNG() {
       let src =
         i < 3
           ? await read(
-              await (await fetch("assets/" + family(i) + ".ttf")).blob(),
+              await (
+                await fetch(
+                  [...document.styleSheets[0].cssRules]
+                    .find(
+                      (r) =>
+                        r.style?.fontFamily === family(i) &&
+                        r.type === CSSRule.FONT_FACE_RULE,
+                    )
+                    .style.getPropertyValue("src")
+                    .match(/url\(["']?([^"')]+)/)[1],
+                )
+              ).blob(),
             )
           : customFonts[i - 6]?.src;
       if (src)
@@ -289,7 +302,8 @@ function choose(i) {
   previewFont = i;
   draw();
   refreshSamples();
-  let p = profile(i);
+  let p = profile(i),
+    tags = customFonts[i - 6]?.tags || [];
   $("#calibrate").innerHTML = group(
     "<strong>" +
       esc(fonts[i]) +
@@ -329,7 +343,19 @@ function choose(i) {
         )
         .join("") +
       '<div class="features">' +
-      Object.entries(features)
+      (tags.length
+        ? '<p style="grid-column:1/-1">Im Font erkannt · ' +
+          tags.join(", ") +
+          "</p>"
+        : "") +
+      Object.entries({
+        ...features,
+        ...Object.fromEntries(
+          tags
+            .filter((t) => /^cv[0-9]{2}$/.test(t))
+            .map((t) => [t, "Variante " + t]),
+        ),
+      })
         .map(
           ([k, t]) =>
             '<label><input type="checkbox" data-feature="' +
@@ -567,4 +593,31 @@ function setupChrome() {
     btn("library", "book-open", "Schriften") +
     btn("toggle", "settings-2", "", "", "Eigenschaften");
   $("#scale").onchange = (e) => setScale(e.target.value);
+}
+// Read the advertised feature records of raw SFNT fonts. Shaping stays with the browser.
+function readTags(src) {
+  try {
+    const raw = atob(src.split(",")[1]),
+      bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0)),
+      v = new DataView(bytes.buffer);
+    if (!["OTTO", "true", "\u0000\u0001\u0000\u0000"].includes(raw.slice(0, 4)))
+      return [];
+    const tags = new Set();
+    for (let n = 0; n < v.getUint16(4); n++) {
+      let at = 12 + n * 16,
+        table = raw.slice(at, at + 4);
+      if (table === "kern") tags.add("kern");
+      if (!["GSUB", "GPOS"].includes(table)) continue;
+      let start = v.getUint32(at + 8),
+        list = start + v.getUint16(start + 6);
+      for (let j = 0; j < v.getUint16(list); j++) {
+        let i = list + 2 + j * 6,
+          tag = raw.slice(i, i + 4);
+        if (/^[a-z0-9]{4}$/.test(tag)) tags.add(tag);
+      }
+    }
+    return [...tags].sort();
+  } catch {
+    return [];
+  }
 }

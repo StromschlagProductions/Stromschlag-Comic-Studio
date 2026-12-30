@@ -304,7 +304,7 @@ function handles() {
   return html;
 }
 function draw(clean = false) {
-  ctx.setTransform(1.6, 0, 0, 1.6, 0, 0);
+  ctx.setTransform(canvas.width / 1000, 0, 0, canvas.height / H, 0, 0);
   ctx.fillStyle = "white";
   ctx.fillRect(0, 0, 1000, H);
   let frames = "";
