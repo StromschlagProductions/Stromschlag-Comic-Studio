@@ -53,12 +53,16 @@ with sync_playwright() as pw:
     assert ev('rects()[2][2]<350')
     widths=ev('rects().map(r=>r[2])')
     y=ev('rowGrips()[0].y')
+    lower=ev('rowGrips()[1].y')
     drag(500,y,500,y+125)
     heights=ev('rowHeights(pg())')
-    assert heights[0]>41 and heights[1]<31 and heights[2]<31
+    assert heights[0]>41 and heights[1]<31 and heights[2]==100/3
+    assert abs(ev('rowGrips()[1].y')-lower)<1e-6
     assert ev('rects().map(r=>r[2])')==widths
     y=ev('rowGrips()[1].y')
+    upper=ev('rowGrips()[0].y')
     drag(500,y,500,y-95)
+    assert ev('rowGrips()[0].y')==upper
     assert ev('rowHeights(pg())[2]')>heights[2]+6
     p.click('#undo')
     assert ev('rowHeights(pg())')==heights

@@ -88,8 +88,10 @@ with sync_playwright() as pw:
     x=r['x']+r['width']/2
     y=r['y']+r['width']*ev('rowGrips()[0].y')/1000
     touch('Start',(x,y))
-    touch('Move',(x,y+45))
+    lower=ev('rowGrips()[1].y')
+    touch('Move',(x,y-45))
     touch('End')
-    assert ev('rowHeights(pg())[0]>39'),ev('rowHeights(pg())')
+    assert ev('rowHeights(pg())[0]<27 && rowHeights(pg())[1]>39')
+    assert abs(ev('rowGrips()[1].y')-lower)<1e-6
     assert not errors,errors
     print('Touch pan, pinch, cancellation, optional finger drawing and selection passed')

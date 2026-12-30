@@ -692,7 +692,7 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.2.3",
+      "Comic Studio · 0.2.4",
       "<p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
@@ -1527,21 +1527,14 @@ function heightControls() {
 }
 function changeHeight(index, value, original) {
   const min = 12;
-  const next = clamp(value, min, 100 - min * (original.length - 1));
-  if (original.length === 2) pg().split = next;
+  if (original.length === 2) pg().split = clamp(value, min, 100 - min);
   else {
-    // Distribute the remaining space proportionally, protecting both smaller rows.
-    const a = (index + 1) % 3,
-      b = (index + 2) % 3,
-      rest = 100 - next;
-    let heights = original.slice();
-    heights[index] = next;
-    heights[a] = clamp(
-      (rest * original[a]) / (original[a] + original[b]),
-      min,
-      rest - min,
-    );
-    heights[b] = rest - heights[a];
+    // The middle slider moves its lower edge. Each grip moves only its own edge.
+    const neighbor = index === 1 ? 2 : 1;
+    const pair = original[index] + original[neighbor];
+    const heights = original.slice();
+    heights[index] = clamp(value, min, pair - min);
+    heights[neighbor] = pair - heights[index];
     pg().heights = heights;
   }
   rowHeights(pg()).forEach((v, i) => {

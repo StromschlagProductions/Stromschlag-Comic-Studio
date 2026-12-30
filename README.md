@@ -43,4 +43,4 @@ Auf der Arbeitsfläche mit zwei Fingern zoomen und verschieben. Im Zeichen- und 
 
 Beim Zoomen mit zwei Fingern wird die gesamte Seite als Vorschau skaliert. Beim Loslassen übernimmt die App die neue Seitengröße und Scrollposition.
 
-Unter Panels lassen sich die gelben Griffe zwischen den Reihen hoch und runter ziehen. Bei drei Reihen teilen sich die beiden anderen die verbleibende Höhe im bisherigen Verhältnis, solange die Mindesthöhe eingehalten wird. Die Spaltenbreiten bleiben erhalten.
+Unter Panels lassen sich die gelben Griffe zwischen den Reihen hoch und runter ziehen. Seit Version 0.2.4 ändern sich dabei nur die beiden angrenzenden Reihen. Die andere Trennlinie und die Spaltenbreiten bleiben stehen. Der Regler „Höhe Mitte“ verschiebt die untere Kante der mittleren Reihe. Jede Reihe behält mindestens 12 % der verfügbaren Höhe.
