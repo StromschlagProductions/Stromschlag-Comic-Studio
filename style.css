@@ -1029,3 +1029,89 @@ aside [data-act^="flip:"] {
 #paper #content {
   min-width: 0;
 }
+.inkLayer {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  pointer-events: none;
+}
+#paper,
+#paper canvas,
+#vector {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#paper #content {
+  -webkit-user-select: text;
+  touch-action: none;
+}
+#paper {
+  isolation: isolate;
+}
+#vector {
+  z-index: 10000;
+}
+#paper #content {
+  z-index: 10001;
+}
+#layerPanel {
+  width: 44%;
+  font-size: 14px;
+}
+.stack {
+  display: grid;
+  gap: 4px;
+  max-height: 210px;
+  overflow: auto;
+}
+.layerRow {
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #1a1e24;
+}
+.layerRow.chosen {
+  border-color: var(--accent);
+  background: #ffda4212;
+}
+.layerRow .muted {
+  opacity: 0.35;
+  text-decoration: line-through;
+}
+.layerName {
+  flex: 1;
+  justify-content: space-between;
+  font-size: 14px;
+  min-width: 0;
+}
+.layerName span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.layerName small {
+  color: #bac4cc;
+  white-space: nowrap;
+  font-size: 12px;
+  letter-spacing: 0;
+  margin: 0;
+}
+.layerButtons {
+  gap: 1px;
+}
+.layerButtons button {
+  flex: 1;
+  font-size: 21px;
+}
+.pencilOnly {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.pencilOnly input {
+  min-width: 18px;
+  height: 18px;
+}

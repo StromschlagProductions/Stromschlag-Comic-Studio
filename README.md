@@ -24,3 +24,11 @@ Unter Panels lassen sich die gelben Trenner der Reihen unabhängig bewegen. Spie
 In der Schriftbibliothek am Punktgriff ziehen. Die Reihenfolge bleibt auf dem Gerät. Zusätzlich gibt es alphabetische Sortierung und die zuletzt ausgewählten Schriften zuerst. Das Feld für die Schriftgröße akzeptiert Punktwerte.
 
 `python3 tests/editing.py` prüft die direkte Bearbeitung mit Maus und simulierter Touch-Eingabe im lokalen Server.
+
+## 0.2.1 · Stift und Zeichenebenen
+
+Unter Zeichnen und Radierer hat jedes Panel einen eigenen Ebenenstapel. Das Plus legt eine Ebene oberhalb der Auswahl an. Pfeile ändern die Reihenfolge. Das Auge steuert die Sichtbarkeit. Deckkraft und Mischmodus gelten für die gesamte Ebene. Frühere Zeichnungen liegen auf Ebene 1. Bei Bedarf lässt sich die Fingereingabe für Zeichnen und Radieren sperren.
+
+Der aktive Zeichenbereich verarbeitet zusätzliche Stiftpunkte aus Pointer Events direkt auf der betreffenden Ebene. Der Browser mischt die Ebenen über dem Bild. Beim Export werden die sichtbaren Ebenen in Reihenfolge in das Seitenbild gerechnet. Projektdateien erhalten alle Ebenen.
+
+`python3 tests/pencil.py` simuliert Stifteingabe in Chromium und prüft Verschieben, Druckwerte, inkrementelles Zeichnen, Radieren, Ebenen und Wiederöffnen. Physische Stiftlatenz und iPadOS erfordern separate Gerätetests.

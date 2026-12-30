@@ -142,7 +142,27 @@ let doc = { name: "Mission Orion", pages: [demo] },
 const pg = () => doc.pages[page],
   item = () => pg().items[selected],
   active = () => pg().panels[pi];
-const snap = () => structuredClone({ doc, page, pi, selected, mode });
+// Completed strokes are immutable. Share their point arrays between undo states.
+function snap() {
+  return {
+    page,
+    pi,
+    selected,
+    mode,
+    doc: {
+      ...doc,
+      pages: doc.pages.map((p) => ({
+        ...p,
+        items: structuredClone(p.items),
+        panels: p.panels.map((q) => ({
+          ...q,
+          layers: structuredClone(q.layers),
+          ink: q.ink.slice(),
+        })),
+      })),
+    },
+  };
+}
 function save() {
   past.push(snap());
   if (past.length > 45) past.shift();
@@ -207,32 +227,45 @@ function transform(p, [x, y, w, h]) {
     z,
   ];
 }
-const ink = document.createElement("canvas"),
-  ic = ink.getContext("2d");
+const ink = document.createElement("canvas");
 ink.width = canvas.width;
 ink.height = canvas.height;
-function paintInk(p, X, Y, z) {
-  ic.resetTransform();
-  ic.clearRect(0, 0, ink.width, ink.height);
-  ic.scale(canvas.width / 1000, canvas.height / H);
+function beginInk(ic, rect, [X, Y, z]) {
+  ic.save();
+  if (ic.canvas === ink) {
+    ic.setTransform(ink.width / 1000, 0, 0, ink.height / H, 0, 0);
+    ic.beginPath();
+    ic.rect(...rect);
+    ic.clip();
+  } else {
+    ic.setTransform(
+      ic.canvas.width / rect[2],
+      0,
+      0,
+      ic.canvas.height / rect[3],
+      0,
+      0,
+    );
+    ic.translate(-rect[0], -rect[1]);
+  }
   ic.translate(X, Y);
   ic.scale(z, z);
   ic.lineCap = "round";
-  for (let s of p.ink) {
-    ic.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
-    ic.globalAlpha = s.opacity / 100;
-    ic.strokeStyle = s.color;
-    let prev = s.points[0];
-    for (let point of s.points) {
-      ic.lineWidth = point[2];
-      ic.beginPath();
-      ic.moveTo(prev[0], prev[1]);
-      ic.lineTo(point[0] + 0.001, point[1]);
-      ic.stroke();
-      prev = point;
-    }
+}
+function paintSegments(ic, s, start) {
+  ic.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
+  ic.globalAlpha = s.opacity / 100;
+  ic.strokeStyle = s.color;
+  let prev = s.points[Math.max(0, start - 1)];
+  for (let i = start; i < s.points.length; i++) {
+    let point = s.points[i];
+    ic.lineWidth = point[2];
+    ic.beginPath();
+    ic.moveTo(prev[0], prev[1]);
+    ic.lineTo(point[0] + 0.001, point[1]);
+    ic.stroke();
+    prev = point;
   }
-  ctx.drawImage(ink, 0, 0, 1000, H);
 }
 function drawPanel(r, i, clean) {
   let [x, y, w, h] = r,
@@ -245,7 +278,11 @@ function drawPanel(r, i, clean) {
   ctx.clip();
   if (im)
     ctx.drawImage(im.image, ...im.crop, X, Y, im.crop[2] * z, im.crop[3] * z);
-  else if (!clean && !p.ink.length) {
+  else if (
+    !clean &&
+    !p.ink.length &&
+    !["Zeichnen", "Radierer"].includes(mode)
+  ) {
     ctx.fillStyle = "#f7f7f8";
     ctx.fillRect(...r);
     ctx.fillStyle = "#85858b";
@@ -253,7 +290,12 @@ function drawPanel(r, i, clean) {
     ctx.textAlign = "center";
     ctx.fillText("+ Bild einfügen", x + w / 2, y + h / 2);
   }
-  if (p.ink.length) paintInk(p, X, Y, z);
+  paintLayers(
+    p,
+    r,
+    [X, Y, z],
+    !clean && pi === i && ["Zeichnen", "Radierer"].includes(mode),
+  );
   ctx.restore();
 }
 const shapes = [
@@ -521,7 +563,11 @@ function panelUI() {
               (pen.pressure ? "checked" : "") +
               "> Stiftdruck nutzen</label>"),
       ) +
-      "<p>Die Zeichnung liegt über dem Bild. Der Radierer entfernt nur eigene Striche.</p>";
+      '<label class="pencilOnly"><input type="checkbox" id="pencilOnly" ' +
+      (pencilOnly ? "checked" : "") +
+      "> Fingereingabe beim Zeichnen sperren</label>" +
+      layerUI(p) +
+      "<p>Der Radierer wirkt nur auf die gewählte Ebene.</p>";
   } else
     body =
       group(
@@ -598,7 +644,8 @@ function ui() {
         : "default";
   panelUI();
   historyUI();
-  draw();
+  if (drag?.kind === "move" && !liveSurfaces.size) drawVectors();
+  else draw();
 }
 const modal = $("dialog");
 function dialog(title, content) {
@@ -641,7 +688,7 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.2",
+      "Comic Studio · 0.2.1",
       "<p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
@@ -665,6 +712,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (modal.open) modal.close();
+  if (a.startsWith("layer")) return layerAction(a, v, p);
   if (extraAction(a, v)) return;
   if (a === "editText") return editHere();
   if (a === "tool") selectTool(v);
@@ -721,6 +769,7 @@ document.addEventListener("click", (e) => {
   }
   if (a === "pick") {
     mode = "Pipette";
+    draw();
     toast("Farbe auf der Seite antippen");
     return;
   }
@@ -777,6 +826,37 @@ let editing = null;
 document.addEventListener("input", (e) => {
   let el = e.target,
     k = el.dataset.key;
+  if (el.id === "pencilOnly") {
+    pencilOnly = el.checked;
+    persist();
+    return;
+  }
+  if (el.id === "layerPanel") {
+    pi = +el.value;
+    ui();
+    return;
+  }
+  if (el.id === "blend") {
+    save();
+    currentLayer().blend = el.value;
+    draw();
+    return;
+  }
+  if (k === "layerOpacity") {
+    if (editing !== el) {
+      save();
+      editing = el;
+    }
+    const l = currentLayer();
+    l.opacity = +el.value;
+    const surface = liveSurfaces.get(l.id);
+    if (surface) surface.style.opacity = l.opacity / 100;
+    $(".chosen small").textContent = el.value + " %";
+    el.previousElementSibling.querySelector("output").textContent =
+      el.value + " %";
+    persist();
+    return;
+  }
   if (!k) return;
   let target =
     item() ||
@@ -843,16 +923,66 @@ const hitPanel = (x, y) =>
   rects().findIndex(
     ([l, t, w, h]) => x >= l && x <= l + w && y >= t && y <= t + h,
   );
+// Paint only new samples. No layout reads, SVG updates or full-page replay while drawing.
 function addStroke(e) {
-  let [x, y] = point(e),
-    [X, Y, z] = drag.transform;
-  let pressure =
-    e.pointerType === "pen" && pen.pressure ? Math.max(0.09, e.pressure) : 1;
-  let width = mode === "Radierer" ? rubber.size : pen.size * pressure;
-  drag.stroke.points.push([(x - X) / z, (y - Y) / z, width / z]);
+  const { stroke, transform, rect, bounds } = drag;
+  const [X, Y, z] = transform,
+    k = 1000 / bounds.width,
+    start = stroke.points.length;
+  const batch = e.getCoalescedEvents?.();
+  for (const sample of batch?.length ? batch : [e]) {
+    const pressure =
+      sample.pointerType === "pen" && pen.pressure
+        ? Math.max(0.09, sample.pressure)
+        : 1;
+    const width = stroke.erase ? rubber.size : pen.size * pressure;
+    stroke.points.push([
+      ((sample.clientX - bounds.left) * k - X) / z,
+      ((sample.clientY - bounds.top) * k - Y) / z,
+      width / z,
+    ]);
+  }
+  const c = drag.surface.getContext("2d");
+  beginInk(c, rect, transform);
+  paintSegments(c, stroke, start);
+  c.restore();
 }
+function hitLetter(x, y, k) {
+  return boxes.findLastIndex((r, i) => {
+    const a = ((pg().items[i].angle || 0) * Math.PI) / 180;
+    const dx = x - r.x,
+      dy = y - r.y;
+    return (
+      Math.abs(dx * Math.cos(a) + dy * Math.sin(a)) <=
+        Math.max(18 * k, r.w / 2) &&
+      Math.abs(dy * Math.cos(a) - dx * Math.sin(a)) <= Math.max(18 * k, r.h / 2)
+    );
+  });
+}
+function selectLetter(hit, start) {
+  selected = hit;
+  mode = "Auswahl";
+  start("move", { bx: item().x, by: item().y });
+  ui();
+}
+inline.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "pen" && !drag) {
+    e.preventDefault();
+    canvas.onpointerdown(e);
+  }
+});
+canvas.oncontextmenu = (e) => e.preventDefault();
 canvas.onpointerdown = (e) => {
   if (drag || e.button !== 0) return;
+  if (
+    pencilOnly &&
+    e.pointerType === "touch" &&
+    ["Zeichnen", "Radierer"].includes(mode)
+  ) {
+    e.preventDefault();
+    return;
+  }
+  if (e.pointerType === "pen") e.preventDefault();
   if (!inline.hidden) inline.blur();
   let [x, y, k] = point(e),
     i = hitPanel(x, y),
@@ -885,7 +1015,14 @@ canvas.onpointerdown = (e) => {
     pen.color =
       "#" +
       Array.from(
-        ctx.getImageData(x * 1.6, y * 1.6, 1, 1).data.slice(0, 3),
+        ctx
+          .getImageData(
+            (x * canvas.width) / 1000,
+            (y * canvas.height) / H,
+            1,
+            1,
+          )
+          .data.slice(0, 3),
         (v) => v.toString(16).padStart(2, "0"),
       ).join("");
     mode = "Zeichnen";
@@ -893,20 +1030,38 @@ canvas.onpointerdown = (e) => {
   }
   if (["Zeichnen", "Radierer"].includes(mode)) {
     if (i < 0) return;
+    if (pi !== i) {
+      pi = i;
+      panelUI();
+      draw();
+    }
+    const layer = currentLayer();
+    if (!layer.visible || !layer.opacity) {
+      toast("Ebene ist unsichtbar");
+      return;
+    }
     save();
-    pi = i;
     let stroke = {
+      layer: layer.id,
       color: pen.color,
       opacity: mode === "Radierer" ? 100 : pen.opacity,
       erase: mode === "Radierer",
       points: [],
     };
     active().ink.push(stroke);
-    start("stroke", { stroke, transform: transform(active(), rects()[i]) });
-    addStroke(e);
-    return draw();
+    const rect = rects()[i];
+    start("stroke", {
+      stroke,
+      surface: liveSurface(layer, rect),
+      transform: transform(active(), rect),
+      rect,
+      bounds: canvas.getBoundingClientRect(),
+    });
+    return addStroke(e);
   }
   if (mode === "Sprechblase") {
+    const hit = hitLetter(x, y, k);
+    if (hit >= 0) return selectLetter(hit, start);
     start("create");
     return;
   }
@@ -957,18 +1112,13 @@ canvas.onpointerdown = (e) => {
       return;
     }
   }
-  let hit = boxes.findLastIndex(
-    (r) => Math.abs(x - r.x) <= r.w / 2 && Math.abs(y - r.y) <= r.h / 2,
-  );
-  if (hit >= 0 && mode !== "Bilder") {
-    selected = hit;
-    b = item();
-    mode = "Auswahl";
-    start("move", { bx: b.x, by: b.y });
-    ui();
-
-    return;
-  }
+  const hit = hitLetter(x, y, k);
+  if (
+    hit >= 0 &&
+    mode !== "Panels" &&
+    (mode !== "Bilder" || e.pointerType === "pen")
+  )
+    return selectLetter(hit, start);
   selected = -1;
   if (i >= 0 && mode !== "Panels") {
     pi = i;
@@ -984,6 +1134,7 @@ canvas.onpointerdown = (e) => {
 };
 canvas.onpointermove = (e) => {
   if (!drag || drag.id !== e.pointerId) return;
+  if (drag.kind === "stroke") return addStroke(e);
   let d = drag,
     [x, y] = point(e),
     dx = x - d.x,
@@ -1013,12 +1164,14 @@ canvas.onpointermove = (e) => {
       tx: clamp((x + d.x) / 2 + 100, 15, 985),
       ty: clamp(Math.max(y, d.y) + 110, 15, H - 15),
     });
-    return draw();
+    return drawVectors();
   }
-  if (d.kind === "stroke") addStroke(e);
-  else {
+  {
     if (!d.saved) {
-      if (Math.hypot(dx, dy) < 2) return;
+      if (
+        Math.hypot(dx, dy) < (e.pointerType === "mouse" ? 2 : 3 * point(e)[2])
+      )
+        return;
       save();
       d.saved = true;
     }
@@ -1085,41 +1238,66 @@ canvas.onpointermove = (e) => {
       active().dy = d.dy + dy;
     }
   }
-  draw();
+  if (d.kind === "pan" || d.kind === "divider") draw();
+  else drawVectors();
 };
-canvas.onlostpointercapture = (e) => {
-  if (drag?.id === e.pointerId) {
-    if (drag.kind === "move" && !drag.saved && e.type !== "pointercancel")
-      editHere(drag.x, drag.y);
-    if (drag.kind === "create") {
-      if (drag.saved) {
-        mode = "Auswahl";
-        ui();
-        editHere();
-      } else toast("Mit Maus oder Stift eine Blase aufziehen");
-    }
-    if (["resize", "bend"].includes(drag.kind)) panelUI();
-    if (drag.kind === "tail" && drag.saved) {
-      let b = item(),
-        i = boxes.findIndex(
-          (r, i) =>
-            i !== selected &&
-            pg().items[i].shape !== 4 &&
-            Math.abs(b.tx - r.x) < r.w / 2 &&
-            Math.abs(b.ty - r.y) < r.h / 2,
-        );
-      if (i >= 0) {
-        let dest = pg().items[i];
-        dest.id ??= Math.random();
-        b.link = dest.id;
-        toast("Verbunden · Am gelben Punkt wieder lösen");
-        draw();
+canvas.onpointerup =
+  canvas.onpointercancel =
+  canvas.onlostpointercapture =
+    (e) => {
+      if (drag?.id === e.pointerId) {
+        if (drag.kind === "stroke" && e.type === "pointerup") {
+          const {
+            stroke,
+            bounds,
+            transform: [X, Y, z],
+          } = drag;
+          const [x, y, w] = stroke.points.at(-1),
+            k = 1000 / bounds.width;
+          if (
+            Math.hypot(
+              (e.clientX - bounds.left) * k - X - x * z,
+              (e.clientY - bounds.top) * k - Y - y * z,
+            ) > 0.5
+          )
+            addStroke({
+              clientX: e.clientX,
+              clientY: e.clientY,
+              pointerType: e.pointerType,
+              pressure: (w * z) / pen.size,
+            });
+        }
+        if (drag.kind === "move" && !drag.saved && e.type === "pointerup")
+          editHere(drag.x, drag.y);
+        if (drag.kind === "create" && e.type !== "pointercancel") {
+          if (drag.saved) {
+            mode = "Auswahl";
+            ui();
+            editHere();
+          } else toast("Mit Maus oder Stift eine Blase aufziehen");
+        }
+        if (["resize", "bend"].includes(drag.kind)) panelUI();
+        if (drag.kind === "tail" && drag.saved) {
+          let b = item(),
+            i = boxes.findIndex(
+              (r, i) =>
+                i !== selected &&
+                pg().items[i].shape !== 4 &&
+                Math.abs(b.tx - r.x) < r.w / 2 &&
+                Math.abs(b.ty - r.y) < r.h / 2,
+            );
+          if (i >= 0) {
+            let dest = pg().items[i];
+            dest.id ??= Math.random();
+            b.link = dest.id;
+            toast("Verbunden · Am gelben Punkt wieder lösen");
+            draw();
+          }
+        }
+        drag = null;
+        persist();
       }
-    }
-    drag = null;
-    persist();
-  }
-};
+    };
 const read = (file) =>
   new Promise((resolve, reject) => {
     let r = new FileReader();

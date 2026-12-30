@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     def click(action):
         p.locator('[data-act="'+action+'"]:visible').last.tap()
     def point(x, y):
-        r = p.locator('canvas').bounding_box()
+        r = p.locator('#paper > canvas:first-child').bounding_box()
         return (r['x']+x*r['width']/1000, r['y']+y*r['width']/1000)
     def drag(x,y,u,v):
         p.mouse.move(*point(x,y))
@@ -54,7 +54,7 @@ with sync_playwright() as pw:
     click('layout:0')
     click('flip:vertical')
     assert ev('pg().layout===3')
-    p.wait_for_timeout(1000)
+    p.wait_for_timeout(1400)
     p.reload()
     p.wait_for_selector('#status:text("Lokale Sicherung aktiv")')
     assert ev('fontIdsInOrder()[0]===1')

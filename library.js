@@ -1,4 +1,5 @@
-let ready = false,
+let pencilOnly = false,
+  ready = false,
   db,
   timer,
   uiScale = 100;
@@ -6,7 +7,9 @@ function persist() {
   if (!ready || !db) return;
   clearTimeout(timer);
   $("#status").textContent = "Speichert …";
-  timer = setTimeout(storeSession, 550);
+  timer = setTimeout(() => {
+    if (!drag) storeSession();
+  }, 950);
 }
 function storeSession() {
   if (!db || !ready) return;
@@ -27,6 +30,7 @@ function storeSession() {
         styles,
         defaults,
         uiScale,
+        pencilOnly,
         order,
         recent,
         sortMode,
@@ -62,6 +66,7 @@ async function resume() {
     for (let [k, src] of Object.entries(data.images))
       assets[k] = await loadImage(src);
     ({ doc, page, profiles, styles, defaults, uiScale } = data);
+    pencilOnly = data.pencilOnly ?? false;
     order = data.order ?? [];
     recent = data.recent ?? [];
     sortMode = data.sortMode ?? "manual";
@@ -115,7 +120,8 @@ function validateProject(data) {
     for (let q of p.panels) {
       if (
         ![q.dx, q.dy, q.scale, q.fit ?? 0].every(Number.isFinite) ||
-        !Array.isArray(q.ink)
+        !Array.isArray(q.ink) ||
+        !validLayers(q)
       )
         throw Error();
       if (q.img && !/^(sample[012]|image[.0-9e-]+)$/.test(q.img)) throw Error();

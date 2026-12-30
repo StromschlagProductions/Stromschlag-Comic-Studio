@@ -308,9 +308,13 @@ function draw(clean = false) {
   ctx.setTransform(canvas.width / 1000, 0, 0, canvas.height / H, 0, 0);
   ctx.fillStyle = "white";
   ctx.fillRect(0, 0, 1000, H);
+  releaseSurfaces();
+  rects().forEach((r, i) => drawPanel(r, i, clean));
+  drawVectors(clean);
+}
+function drawVectors(clean = false) {
   let frames = "";
   rects().forEach((r, i) => {
-    drawPanel(r, i, clean);
     frames +=
       '<rect x="' +
       r[0] +

@@ -15,7 +15,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
         p.locator('[data-act="' + action + '"]:visible').last.tap()
 
     def drag(x, y, u, v):
-        r = p.locator('canvas').bounding_box()
+        r = p.locator('#paper > canvas:first-child').bounding_box()
 
         def pt(x, y):
             return (r['x'] + x * r['width'] / 1000, r['y'] + y * r['width'] / 1000)
@@ -66,7 +66,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     p.check('[data-feature=salt]')
     click('useFont')
     assert ev('item().font===6&&profile(6).features.salt')
-    p.wait_for_timeout(900)
+    p.wait_for_timeout(1300)
     p.reload()
     p.wait_for_selector('aside [data-act=editText]')
     assert ev('page===1&&item().font===6')
