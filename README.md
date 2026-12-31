@@ -78,3 +78,9 @@ Die vier mittleren Griffe von Sprechblasen ändern nur Breite oder Höhe. Die ge
 Unter **Panels → Panel teilen** waagerecht oder senkrecht durch das gewünschte Panel ziehen. Alternativ im Panelmodus Umschalt beim Ziehen halten. Nur das Panel am Startpunkt wird geteilt. Gelb zeigt die künftige Fuge, Rot einen zu kleinen Teil. Loslassen setzt den Schnitt. Seit Version 0.3.1 bleibt „Panel teilen“ aktiv, bis du mit „Schneiden beenden“ oder Esc zu den gelben Griffen zurückkehrst oder das Werkzeug bzw. die Seite wechselst. Umschalt + Ziehen setzt weiterhin einen einzelnen Schnitt. Zum Laden von Bildern über den Dateidialog wähle „Bilder“.
 
 Das vorhandene Bild und seine Zeichenebenen bleiben links oder oben und werden an den neuen Rahmen angepasst. Rechts oder unten entsteht ein leeres Panel. Sprechblasen bleiben an ihrer Position auf der Seite. Teilungen können wiederholt, verschoben, gespiegelt, rückgängig gemacht und in der Projektdatei gespeichert werden. Projekte mit zusätzlichen Panels benötigen zum Öffnen mindestens Version 0.3.0.
+
+## 0.3.2 · Schnittrichtung und Panelrahmen
+
+Unter **Panels → Panel teilen → Schnittrichtung** folgt „Automatisch“ der Zugrichtung. Bei „Horizontal“ und „Vertikal“ zeigt der Mauszeiger schon vor dem Klick die Position. Klicken oder tippen setzt den Steg. Die Position lässt sich bis zum Loslassen korrigieren. Umschalt + Ziehen bei ausgeschaltetem Werkzeug bleibt automatisch.
+
+Unter **Panels → Rahmenstärke** die Kontur für die aktuelle Seite von 0 bis 20 px einstellen. 0 blendet die Rahmen aus. Der Panelabstand und die Bildausschnitte bleiben dabei unverändert. „Glatt“, „Doppelstrich“, „Verlauf“ und „Ausgefranst“ erscheinen auch im Druck und im PNG. Bestehende Seiten behalten ohne eigene Einstellung den glatten Rahmen mit 6 px.

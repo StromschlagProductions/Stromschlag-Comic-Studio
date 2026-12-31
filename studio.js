@@ -91,6 +91,8 @@ const panel = () => ({ img: null, scale: 100, dx: 0, dy: 0, ink: [] });
 const blank = () => ({
   layout: 0,
   gap: 16,
+  frameWidth: 6,
+  frameStyle: 0,
   split: 52,
   column: 50,
   panels: Array.from({ length: 6 }, panel),
@@ -510,11 +512,19 @@ function panelUI() {
           cutter ? "yellow" : "border",
         ) +
           (cutter
-            ? "<p>Ziehe für jeden Schnitt quer oder hochkant durch ein Panel. Gelb zeigt den Schnitt, Rot zu wenig Platz. Esc beendet das Schneiden.</p>"
+            ? choice("Schnittrichtung", "cutDirection", cutDirection, [
+                "Automatisch",
+                "Horizontal ↔",
+                "Vertikal ↕",
+              ]) +
+              (cutDirection === 0
+                ? "<p>Ziehe in die gewünschte Richtung. Esc beendet das Schneiden.</p>"
+                : "<p>Zum Teilen klicken oder tippen. Beim Ziehen kannst du die Position korrigieren.</p>")
             : "<p>Aktiviere das Werkzeug für mehrere Schnitte. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p>"),
       ) +
       group(
         range("Panelabstand", "gap", pg().gap, 6, 75, " px") +
+          frameControls(pg()) +
           heightControls() +
           dividers()
             .map((d) =>
@@ -774,7 +784,7 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.3.1",
+      "Comic Studio · 0.3.2",
       "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
@@ -849,6 +859,10 @@ document.addEventListener("click", (e) => {
   }
   if (a === "next" || a === "prev") switchPage(page + (a === "next" ? 1 : -1));
   if (["in", "out", "fit"].includes(a)) return zoomView(a);
+  if (a === "frameStyle" && (pg().frameStyle ?? 0) !== +v) {
+    save();
+    pg().frameStyle = +v;
+  }
   if (a === "cutPanel") cutter = !cutter;
   if (a === "flip") flipLayout(v === "vertical");
   if (a === "layout") {
@@ -921,6 +935,10 @@ let editing = null;
 document.addEventListener("input", (e) => {
   let el = e.target,
     k = el.dataset.key;
+  if (k === "cutDirection") {
+    cutDirection = +el.value;
+    return ui();
+  }
   if (el.id === "pencilOnly") {
     pencilOnly = el.checked;
     persist();
@@ -976,6 +994,7 @@ document.addEventListener("input", (e) => {
     el.type === "checkbox"
       ? el.checked
       : typeof target[k] === "number" ||
+          k === "frameWidth" ||
           k === "angle" ||
           k === "marginPct" ||
           (k.startsWith("col") && k !== "color")
@@ -989,7 +1008,8 @@ document.addEventListener("input", (e) => {
   if (el.type === "range")
     el.previousElementSibling.querySelector("output").textContent =
       el.value + el.dataset.unit;
-  draw();
+  if (k === "frameWidth") drawVectors();
+  else draw();
 });
 document.addEventListener("change", (e) => {
   editing = null;
@@ -1104,7 +1124,12 @@ canvas.onpointerdown = (e) => {
   if (mode === "Panels") {
     if (cutter || e.shiftKey) {
       if (i >= 0)
-        start("cut", { index: i, frame: rects()[i], threshold: 5 * k });
+        start("cut", {
+          index: i,
+          frame: rects()[i],
+          threshold: 5 * k,
+          direction: cutter ? cutDirection : 0,
+        });
       return;
     }
     const { grips } = panelGeometry();
@@ -1293,7 +1318,21 @@ function resizeSide(b, { rect, sx, sy, original }, w, h) {
   delete b.minH;
   Object.assign(b, result || original);
 }
+canvas.onpointerleave = clearCutHover;
 canvas.onpointermove = (e) => {
+  if (!drag && mode === "Panels" && cutter && cutDirection) {
+    const [x, y] = point(e);
+    const i = hitPanel(x, y);
+    clearCutHover();
+    if (i >= 0)
+      $("#vector").insertAdjacentHTML(
+        "beforeend",
+        cutPreview(
+          planCut({ frame: rects()[i], direction: cutDirection }, x, y),
+        ),
+      );
+    return;
+  }
   if (!drag || drag.id !== e.pointerId) return;
   if (drag.kind === "stroke") return addStroke(e);
   let d = drag,

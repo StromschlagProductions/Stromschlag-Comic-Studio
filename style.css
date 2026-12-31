@@ -1135,3 +1135,20 @@ aside [data-act^="flip:"] {
 #paper.pixelView canvas {
   image-rendering: pixelated;
 }
+.frameStyles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.frameStyles button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  font-size: 13px;
+  padding: 8px 4px;
+}
+.frameStyles svg {
+  width: 90%;
+  height: 16px;
+  overflow: hidden;
+}

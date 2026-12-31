@@ -447,21 +447,7 @@ function draw(clean = false) {
   drawVectors(clean);
 }
 function drawVectors(clean = false) {
-  let frames = "";
-  rects().forEach((r, i) => {
-    frames +=
-      '<rect x="' +
-      r[0] +
-      '" y="' +
-      r[1] +
-      '" width="' +
-      r[2] +
-      '" height="' +
-      r[3] +
-      '" fill="none" stroke="' +
-      (!clean && mode === "Bilder" && pi === i ? "#ffcd38" : "#101014") +
-      '" stroke-width="6"/>';
-  });
+  const frames = panelFrames(clean);
   boxes = [];
   let content =
     pg().items.map(bridge).join("") +

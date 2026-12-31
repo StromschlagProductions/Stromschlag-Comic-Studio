@@ -121,6 +121,10 @@ function validateProject(data) {
 
     if (
       !Number.isInteger(p.layout) ||
+      ![0, 1, 2, 3].includes(p.frameStyle ?? 0) ||
+      !Number.isFinite(p.frameWidth ?? 6) ||
+      p.frameWidth < 0 ||
+      p.frameWidth > 20 ||
       ![
         p.gap,
         p.column,

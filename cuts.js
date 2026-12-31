@@ -1,6 +1,7 @@
 // Each template slot can hold a split tree. Panel content follows the leaves
 // from left to right or top to bottom, including currently hidden template slots.
-let cutter = false;
+let cutter = false,
+  cutDirection = 0;
 function leafCount(node) {
   return node ? leafCount(node.a) + leafCount(node.b) : 1;
 }
@@ -70,10 +71,14 @@ function rects(p = pg()) {
   return panelGeometry(p).frames;
 }
 function planCut(d, x, y) {
-  const dx = Math.abs(x - d.x),
-    dy = Math.abs(y - d.y);
-  if (Math.max(dx, dy) < d.threshold) return null;
-  const axis = dy > dx ? 0 : 1;
+  let axis;
+  if (d.direction) axis = d.direction === 1 ? 1 : 0;
+  else {
+    const dx = Math.abs(x - d.x),
+      dy = Math.abs(y - d.y);
+    if (Math.max(dx, dy) < d.threshold) return null;
+    axis = dy > dx ? 0 : 1;
+  }
   const rect = d.frame.slice(),
     gap = pg().gap,
     span = rect[axis + 2] - gap;
@@ -83,8 +88,10 @@ function planCut(d, x, y) {
   rect[axis + 2] = Math.min(gap, rect[axis + 2]);
   return { axis, rect, valid, ratio: first / span };
 }
-function cutPreview() {
-  const cut = drag?.kind === "cut" && drag.cut;
+function clearCutHover() {
+  if (!drag) $("#vector .cutPreview")?.remove();
+}
+function cutPreview(cut = drag?.kind === "cut" && drag.cut) {
   if (!cut) return "";
   const [x, y, w, h] = cut.rect,
     color = cut.valid ? "#ffda42" : "#ef5941";
