@@ -820,14 +820,14 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.7.0",
-      "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Tippe auf die Seitenzahl für die Seitenleiste. Am Griff unter einem Vorschaubild kannst du die Seite verschieben. Über „Einzelseiten“ wechselst du zu Doppelseiten. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
+      "Comic Studio · 0.7.1",
+      "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Tippe auf die Seitenzahl für die Seitenleiste. Der Pfeil am Rand blendet die Eigenschaften ein oder aus. Ziehe die Trennlinien, um die Größe zu ändern. Ein Doppelklick setzt sie zurück. Am Griff unter einem Vorschaubild kannst du die Seite verschieben. Über „Einzelseiten“ wechselst du zu Doppelseiten. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
   cutter = false;
   pendingCue = null;
-  if (t === "Skript") document.body.classList.remove("collapsed");
+  if (t === "Skript") toggleProperties(true);
   mode = t;
   selected = -1;
   $("aside").scrollTop = 0;
@@ -1703,11 +1703,17 @@ async function init() {
     (crop, i) => (assets["sample" + i] = { image: sample.image, crop }),
   );
   await resume();
+  setupDocks();
   ready = true;
   ui();
   fit();
   installGestures($("#view"));
-  new ResizeObserver(fit).observe($("#view"));
+  new ResizeObserver(() => {
+    if (resizingDock) {
+      sizePaper();
+      placeEditor();
+    } else fit();
+  }).observe($("#view"));
 }
 setupChrome();
 setupScript();

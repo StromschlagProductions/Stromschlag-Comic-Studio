@@ -640,6 +640,7 @@ function setScale(value) {
   uiScale = +value;
   $("#scale").value = value;
   document.documentElement.style.setProperty("--ui", value / 100);
+  if (ready) layoutDocks();
   persist();
 }
 function updateStatus() {
@@ -695,7 +696,7 @@ function extraAction(a, v) {
     save();
     Object.assign(item(), Object.values(styles)[v]);
   }
-  if (a === "toggle") document.body.classList.toggle("collapsed");
+  if (a === "toggle") toggleProperties();
   if (a === "export") $("#export").click();
   if (a === "undo" || a === "redo") $("#" + a).click();
   return false;

@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.7.0
+# Stromschlag Comic Studio 0.7.1
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -10,6 +10,12 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Kein PDF/X. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
 Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
+
+## Arbeitsfläche einstellen
+
+Die Seitenzahl unten blendet die Seitenleiste ein oder aus. An ihrer Unterkante ziehen, um die Höhe und die Größe der Vorschaubilder zu ändern. Der Pfeil am rechten Rand öffnet oder schließt die Eigenschaften. Ihre Breite lässt sich an der linken Kante einstellen. Auf schmalen Bildschirmen sitzt das Menü unten und hat einen Griff an der Oberkante.
+
+Ein Doppelklick auf einen Griff stellt die Standardgröße wieder her. Mit der Tastatur den Griff per Tab auswählen, mit den Pfeiltasten verschieben oder mit Enter zurücksetzen. Der Browser merkt sich die Aufteilung lokal und unabhängig von der Comicdatei.
 
 ## Seitenverwaltung
 

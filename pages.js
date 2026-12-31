@@ -84,6 +84,8 @@ function insertPages(count) {
 }
 function toggleStrip() {
   pageStrip.hidden = !pageStrip.hidden;
+  layoutDocks();
+  saveDocks();
   if (pageStrip.hidden) {
     stopStripDrag();
     thumbObserver.disconnect();
@@ -104,8 +106,10 @@ function makeStrip() {
     <div class="pageTools">
     <div>${stripButton("shiftLeft", "chevron-left", "", "Nach links verschieben")}${stripButton("shiftRight", "chevron-right", "", "Nach rechts verschieben")}</div>
     ${stripButton("hideStrip", "x", "Zu", "Seitenleiste schließen")}</div>`;
+  pageStrip.append(stripGrip);
   $("#pairMode").onclick = () => {
     pairs = !pairs;
+    saveDocks();
     stripPages = [];
     syncStrip();
   };

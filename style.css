@@ -825,12 +825,14 @@ dialog.library:not([open]) {
 }
 @media (min-width: 741px) {
   main {
-    grid-template-columns: calc(100px * var(--ui)) minmax(0, 1fr) calc(
-        320px * var(--ui)
+    --nav-size: calc(100px * var(--ui));
+    grid-template-columns: var(--nav-size) minmax(0, 1fr) var(
+        --side-size,
+        320px
       );
   }
   body.collapsed main {
-    grid-template-columns: calc(100px * var(--ui)) minmax(0, 1fr);
+    grid-template-columns: var(--nav-size) minmax(0, 1fr);
   }
 }
 .collapsed aside {
@@ -846,9 +848,7 @@ dialog.library:not([open]) {
 }
 @media (max-width: 1100px) and (min-width: 741px) {
   main {
-    grid-template-columns: calc(85px * var(--ui)) minmax(0, 1fr) calc(
-        280px * var(--ui)
-      );
+    --nav-size: calc(85px * var(--ui));
   }
 }
 @media (max-width: 980px) {
@@ -1357,8 +1357,9 @@ dialog:has(#spread:not([hidden])) {
 #pageStrip:not([hidden]) {
   display: flex;
   align-items: center;
-  height: 140px;
-  padding: 0 12px;
+  position: relative;
+  height: var(--strip-size, 140px);
+  padding: 0 12px 6px;
   gap: 12px;
   background: #1b2027;
   border-bottom: 1px solid var(--line);
@@ -1366,7 +1367,7 @@ dialog:has(#spread:not([hidden])) {
   -webkit-user-select: none;
 }
 #pageStrip:not([hidden]) + main {
-  height: calc(100dvh - var(--header) - 208px);
+  height: calc(100dvh - var(--header) - 68px - var(--strip-size, 140px));
 }
 .pageTools {
   display: grid;
@@ -1422,12 +1423,12 @@ dialog:has(#spread:not([hidden])) {
   flex-direction: column;
   gap: 4px;
   height: auto;
-  width: 92px;
+  width: max(92px, calc(var(--thumb-size) + 22px));
   border-radius: 4px;
   color: #b9c3cf;
 }
 .pageUnit [data-thumb] {
-  width: 64px;
+  width: var(--thumb-size);
   aspect-ratio: 210/297;
   background: #323944;
   position: relative;
@@ -1519,5 +1520,137 @@ dialog:has(#spread:not([hidden])) {
   #hideStrip svg,
   #pages [data-act="pageOptions"] svg {
     display: none;
+  }
+}
+:root {
+  --thumb-size: calc((var(--strip-size, 140px) - 54px) * 0.70707);
+}
+main {
+  position: relative;
+}
+#sideDivider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: var(--side-size, 320px);
+  width: 0;
+  z-index: 5;
+}
+.collapsed #sideDivider {
+  right: 0;
+}
+.collapsed #sideGrip {
+  display: none;
+}
+#sideToggle {
+  position: absolute;
+  right: 0;
+  top: 12px;
+  min-width: 0;
+  width: 26px;
+  height: 36px;
+  padding: 3px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px 0 0 8px;
+  color: #c3ccd8;
+}
+#sideToggle:hover,
+#sideToggle:focus-visible {
+  color: var(--accent);
+  background: #333c45;
+}
+#sideToggle svg {
+  width: 18px;
+  height: 18px;
+}
+.dockGrip {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#stripGrip {
+  left: 0;
+  right: 0;
+  height: 14px;
+  bottom: -7px;
+  z-index: 6;
+  cursor: row-resize;
+}
+#sideGrip {
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  left: -8px;
+  cursor: col-resize;
+}
+.dockGrip::after {
+  content: "";
+  border-radius: 5px;
+  width: 54px;
+  height: 4px;
+  background: #818c99;
+  box-shadow: 0 0 0 1px #171b20;
+}
+#sideGrip::after {
+  width: 4px;
+  height: 54px;
+}
+.dockGrip:hover::after,
+.dockGrip:focus-visible::after,
+.dockGrip.held::after {
+  background: var(--accent);
+}
+.dockGrip.held,
+.dockGrip:hover {
+  background: #e0aa5a15;
+}
+@media (max-width: 740px) {
+  #properties {
+    flex: none;
+    height: calc(var(--lower-size, 30dvh) / var(--ui));
+  }
+  #sideDivider,
+  .collapsed #sideDivider {
+    position: relative;
+    order: 2;
+    width: 100%;
+    height: 0;
+    flex: none;
+    right: auto;
+    top: auto;
+    bottom: auto;
+  }
+  #sideGrip {
+    left: 0;
+    right: 0;
+    top: -8px;
+    bottom: auto;
+    height: 16px;
+    width: auto;
+    cursor: row-resize;
+  }
+  #sideGrip::after {
+    width: 54px;
+    height: 4px;
+  }
+  #sideToggle {
+    top: 6px;
+    right: 0;
+    height: 28px;
+    width: 30px;
+  }
+  .collapsed #sideToggle {
+    top: -34px;
+  }
+  #sideToggle svg {
+    transform: rotate(90deg);
+  }
+  aside .head {
+    padding-right: 36px;
   }
 }
