@@ -45,8 +45,8 @@ function queueThumb() {
       renderThumb(el);
   }, 240);
 }
-function pageGroup(i) {
-  if (!pairs) return [i, 1];
+function pageGroup(i, double = pairs) {
+  if (!double) return [i, 1];
   const right = pressGeometry(pressOptions(), i).right;
   const start = right ? i - 1 : i;
   return start < 0 ? [0, 1] : [start, Math.min(2, doc.pages.length - start)];

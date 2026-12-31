@@ -1802,3 +1802,397 @@ dialog:has(#releaseHistory) {
 .fxLetters button {
   min-width: 35px;
 }
+
+/* Workspace shortcuts, project shelf and recovery history. */
+#status,
+#workspaceTools button {
+  min-height: 30px;
+  padding: 0 7px;
+  font-size: 12px;
+  gap: 5px;
+}
+#status:before {
+  margin: 0;
+}
+#workspaceTools,
+.shelfTools,
+.bookTools,
+.version,
+#checkpoint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#workspaceTools button[aria-pressed="true"] {
+  color: var(--accent);
+  background: #e0aa5a15;
+}
+@media (min-width: 1200px) {
+  #workspaceTools::before {
+    content: "DIN A4 · 210 × 297 mm";
+    border-right: 1px solid var(--line);
+    padding-right: 14px;
+  }
+}
+#workspaceTools svg {
+  width: 15px;
+  height: 15px;
+}
+dialog:has(#shelf),
+dialog:has(#versions) {
+  width: min(940px, 95vw);
+  max-height: 92dvh;
+  padding: 14px 22px 22px;
+}
+dialog:has(#versions) {
+  width: min(650px, 95vw);
+}
+:is(#shelf, #versions) {
+  display: grid;
+  gap: 15px;
+}
+.shelfTools {
+  flex-wrap: wrap;
+}
+.shelfTools button,
+.bookTools button,
+.version button {
+  width: auto;
+}
+#shelf > .shelfTools:first-child button:last-child {
+  margin-left: auto;
+}
+#shelf > .shelfTools:first-child button {
+  min-height: 42px;
+}
+@media (max-width: 600px) {
+  #shelf > .shelfTools:first-child button {
+    flex: 1 1 43%;
+    padding: 5px;
+    font-size: 13px;
+  }
+}
+#status[data-warning]:before {
+  background: #ff8959;
+}
+body:has(#status[data-warning]) #workspaceTools [data-act="projects"] {
+  color: #ffb482;
+}
+
+.shelfTools label {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+:is(#shelf, #versions) button:not(.bookCover) {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.books {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(188px, 100%), 1fr));
+  max-height: 53dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.book {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #1a1e24;
+  min-width: 0;
+}
+.book.current {
+  border-color: var(--accent);
+}
+.bookCover {
+  background: #121519;
+  width: 100%;
+  height: 197px;
+  padding: 10px;
+}
+.bookCover img {
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  box-shadow: 0 3px 9px #0007;
+}
+.book h3 {
+  margin: 10px 0 2px;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  font-size: 16px;
+}
+.book p,
+.bookTools button {
+  font-size: 13px;
+}
+#shelf .bookTools button {
+  padding: 4px 6px;
+  flex: auto;
+  min-width: 0;
+  font-size: 13px;
+}
+.bookTools {
+  margin-top: auto;
+}
+.book.current p {
+  color: var(--accent);
+}
+#versions h3,
+.version strong {
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+#checkpoint input,
+.version > div {
+  flex: 1;
+  min-width: 0;
+}
+.versionList {
+  max-height: 45dvh;
+  overflow: auto;
+}
+.version {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.version small {
+  color: #b4c0ce;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  #workspaceTools {
+    gap: 0;
+  }
+  #workspaceTools button {
+    font-size: 11px;
+    padding: 0 5px;
+  }
+  @media (min-width: 1200px) {
+    #workspaceTools::before {
+      content: "DIN A4 · 210 × 297 mm";
+      border-right: 1px solid var(--line);
+      padding-right: 14px;
+    }
+  }
+  #workspaceTools svg {
+    display: none;
+  }
+  #bottom label {
+    font-size: 0;
+  }
+  #bottom select {
+    font-size: 12px;
+  }
+  .books {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .bookCover {
+    height: 150px;
+    padding: 5px;
+  }
+  .book {
+    padding: 6px;
+  }
+  .book h3 {
+    font-size: 14px;
+  }
+  #shelf .bookTools button {
+    font-size: 12px;
+    padding: 4px;
+  }
+  .bookTools {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .version > div {
+    flex-basis: 100%;
+  }
+  dialog:has(#shelf),
+  dialog:has(#versions) {
+    padding: 10px;
+  }
+}
+/* The reader uses a separate layer so editor decorations never enter a spread. */
+dialog:has(#reader) {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  width: 100vw;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  background: #0d0f12;
+  overflow: hidden;
+  zoom: 1;
+}
+#reader,
+#readStage,
+.readBar,
+.readSheet :is(canvas, svg) {
+  position: absolute;
+  inset: 0;
+}
+#reader {
+  outline: none;
+  touch-action: pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#readStage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pinch-zoom;
+}
+.readSheet {
+  position: relative;
+  aspect-ratio: 210/297;
+  pointer-events: none;
+}
+.readSheet :is(canvas, svg) {
+  width: 100%;
+  height: 100%;
+}
+.readSheet + .readSheet {
+  box-shadow: -1px 0 #1113;
+}
+.readBar {
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: fit-content;
+  width: fit-content;
+  max-width: 96vw;
+  background: #191e25f5;
+  border: 1px solid #49515b;
+  border-radius: 12px;
+  padding: 5px;
+  box-shadow: 0 3px 18px #0005;
+  transition: opacity 160ms;
+}
+.readTop {
+  top: max(env(safe-area-inset-top), 12px);
+  bottom: auto;
+}
+.readBottom {
+  bottom: max(env(safe-area-inset-bottom), 12px);
+  top: auto;
+}
+.readBar strong {
+  margin-inline: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 42vw;
+}
+.readBar button {
+  min-height: 42px;
+  min-width: 42px;
+  flex-shrink: 0;
+}
+.readBar button[hidden] {
+  display: none;
+}
+#readLabel {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#readPairs,
+#readEdit {
+  background: #343e49;
+  padding-inline: 12px;
+}
+#readPairs[aria-pressed="true"] {
+  color: var(--accent);
+}
+.quiet .readBar {
+  opacity: 0;
+  pointer-events: none;
+}
+.quiet {
+  cursor: none;
+}
+@media (max-width: 570px) {
+  .readBar strong,
+  #readEdit span {
+    display: none;
+  }
+  .readBar {
+    gap: 4px;
+  }
+}
+dialog:has(#alignment) {
+  width: min(490px, 95vw);
+  max-height: 92dvh;
+}
+.guideOptions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px 0;
+}
+.guideOptions label,
+#newGuide,
+#guideList > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.guideOptions input[type="number"] {
+  width: 75px;
+  margin-left: auto;
+}
+#guideList {
+  max-height: 21dvh;
+  overflow: auto;
+  margin-block: 12px;
+}
+#alignment input[type="checkbox"],
+#shelfStart {
+  accent-color: var(--accent);
+  height: 18px;
+  width: 18px;
+  flex-shrink: 0;
+}
+#guideList > div {
+  border-top: 1px solid var(--line);
+  padding-block: 5px;
+}
+#guideList span:first-child,
+#newGuide select {
+  min-width: 0;
+  flex: 1;
+}
+#newGuide input,
+#guideList input {
+  width: 85px;
+}
+#alignment p {
+  font-size: 13px;
+}
+@media (max-width: 405px) {
+  dialog:has(#alignment) {
+    padding: 12px;
+  }
+  .guideOptions {
+    gap: 7px;
+  }
+  .guideOptions label {
+    font-size: 12px;
+  }
+  .guideOptions input[type="number"] {
+    width: 60px;
+  }
+}

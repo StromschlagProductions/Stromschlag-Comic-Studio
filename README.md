@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.8.1
+# Stromschlag Comic Studio 0.9.0
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -6,10 +6,35 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Bilder in Panels ziehen, unter Bilder einpassen und verschieben. Zeichnungen werden mit dem Bild bewegt. Der Radierer wirkt ausschließlich auf die Zeichnung.
 - Sprechblase aufziehen und schreiben. Gelb bewegt die Spitze, Blau biegt den Schweif. Die Spitze in eine zweite Blase ziehen, um sie zu verbinden.
 - In der Schriftbibliothek Dateien importieren, mit Pfeiltasten durchblättern und per Häkchen Kandidaten für den Filter Vergleich auswählen. Schriftprofile ändern alle Verwendungen im Browser. OpenType-Funktionen hängen von Schrift und Browser ab.
-- Die letzte Sitzung bleibt im lokalen Browserspeicher, soweit verfügbar. Über Datei zusätzlich als .comic sichern. Enthält verwendete importierte Schriften und Bilder. Vor Weitergabe Lizenzen prüfen. Keine Synchronisation zwischen Geräten.
+- Die Projekte bleiben im lokalen Browserspeicher, soweit verfügbar. Über Datei zusätzlich als .comic sichern. Enthält verwendete importierte Schriften und Bilder. Vor Weitergabe Lizenzen prüfen. Keine Synchronisation zwischen Geräten.
 - Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Kein PDF/X. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
 Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
+
+## Projektübersicht und Sicherungen
+
+Unten links auf **Projekte** oder auf **Datei → Meine Comics** klicken. Die erste Seite dient als Cover. Auf ein Cover tippen, um das Heft zu öffnen. Die Übersicht kann beim Start erscheinen, wenn **Beim Start zeigen** aktiviert ist. Standardmäßig setzt das Studio die letzte Sitzung fort. Eine bisherige Sitzung aus V0.8.1 übernimmt es beim ersten Start. Beim Wechsel wird der aktuelle Comic lokal gespeichert. Das Öffnen einer .comic-Datei legt ein separates Projekt an. Rückgängig und Wiederholen gelten jeweils für das gerade geöffnete Projekt.
+
+Du kannst Projekte kopieren, das geöffnete Heft umbenennen und andere Hefte in den Papierkorb legen. Dort kannst du sie zurückholen oder mit ihren Sicherungen endgültig löschen.
+
+- Das Studio speichert Änderungen nach einer kurzen Pause automatisch in IndexedDB. Bei längerer Eingabe erfolgt auch zwischendurch eine Sicherung. Ein laufender Stiftstrich wird erst abgeschlossen. Auf **Lokal gesichert** achten, bevor du den Tab schließt.
+- **Sicherungen** zeigt den ersten Stand und später bei Änderungen etwa alle fünf Minuten einen weiteren Stand. Die letzten acht automatischen Stände bleiben erhalten. Benannte Stände werden separat aufbewahrt. **Als Kopie öffnen** erhält das bisherige Projekt. Unveränderte Bilddateien teilen sich innerhalb eines Hefts den Speicherplatz über mehrere Stände. Die Schriftbibliothek und Schriftprofile gelten browserweit.
+- Bearbeite Comics möglichst in einem Tab. Wenn ein anderes Fenster inzwischen gespeichert hat, verhindert das Studio das Überschreiben des neueren Stands. Die Änderungen im älteren Tab als .comic-Datei sichern, dann neu laden.
+- **Wichtig** Die lokalen Sicherungen liegen im selben Browserprofil wie das Projekt. Das Löschen der Websitedaten, Speichermangel oder ein Geräteverlust kann alle lokalen Stände betreffen. Regelmäßig über **Projekte → Aktuellen Comic als Datei sichern** eine unabhängige .comic-Datei speichern. Sie enthält das aktuelle Heft samt Hilfslinien, Bildern und verwendeten importierten Schriften, ohne die Versionshistorie. Zugriff auf einem anderen Gerät erfolgt über diese Datei.
+
+## Lesemodus
+
+**Lesen** unten links oder **R** öffnet die aktuelle Seite ohne Werkzeuge, Hilfslinien oder Auswahlmarkierungen. Mit **D** zwischen Einzel- und Doppelseiten wechseln. Die Einstellung zur ersten linken oder rechten Seite entspricht der Druckausgabe. Blättern per Wischen, Tippen am Rand, Pfeiltasten oder Bild auf/ab. Pos1 und Ende springen an den Anfang und Schluss. In die Mitte tippen, um die Bedienelemente umzuschalten. Vollbild steht in unterstützten Browsern zur Verfügung. Mit **Esc** oder **R** zur bisherigen Bearbeitung zurückkehren. **Bearbeiten** öffnet die aktuelle Leseposition im Editor.
+
+## Raster und Hilfslinien
+
+Unter **Raster** unten links oder **Ansicht → Raster & Hilfslinien** die Hilfen einzeln aktivieren. Außerhalb von Textfeldern stehen folgende Tastenkürzel zur Verfügung.
+
+- **G** zeigt ein Gitter mit einstellbarem Abstand zwischen 2 und 50 mm.
+- **H** zeigt die Seiten- und Panelmitten, Innenränder sowie eigene horizontale und vertikale Linien. Bei schrägen Panels beziehen sich Mitte und Innenrand auf das umschließende Rechteck. Die Linien enden an der Panelform.
+- **M** lässt Sprechblasen und Schriftzüge an Mittelpunkten, Kanten, Innenrändern, anderen Textobjekten sowie sichtbaren Hilfslinien und Rasterpunkten einrasten. Pink markiert das jeweilige Ziel. Halte beim Ziehen **Alt** für freie Bewegung.
+
+Die Position eigener Linien in Millimetern von links bzw. von oben eintragen und auf **+** drücken. Mit der Auswahl an einem freien Abschnitt verschieben oder den Wert in der Liste bearbeiten. **Linien sperren** verhindert versehentliches Verschieben. Eigene Linien gehören zur jeweiligen Seite und unterstützen Rückgängig. Die Anzeigeoptionen bleiben auf dem Gerät. In den Exporten, im Lesemodus und in der Seitenvorschau erscheinen keine Bearbeitungshilfen.
 
 ## Titel und Soundeffekte
 
@@ -156,3 +181,5 @@ Unter **Panels → Rahmenstärke** die Kontur für die aktuelle Seite von 0 bis 
 Die statische App lädt keine externen Skripte. Das mitgelieferte `assets/io.js` enthält opentype.js, svgpath und ag-psd. Die Lizenztexte liegen in `assets/io-licenses.txt`. Bei Bedarf mit `npm ci --prefix tools/io` und `npm run build --prefix tools/io` neu erzeugen. Bei Bibliotheksupdates die Lizenztexte mit aktualisieren. `python3 bundle.py /tmp/studio.html` erzeugt eine einzelne HTML-Datei.
 
 Bei laufendem Server auf Port 3000 prüft `python3 tests/creative.py` die neuen Werkzeuge und das erneute Öffnen eines Projekts. `python3 tests/artwork_export.py` prüft die PSD-Ebenen, Vektorpfade, Transparenz und den Coverbeschnitt. Die Tests verwenden Python mit Playwright, Chromium unter `/usr/bin/chromium`, PyMuPDF und psd-tools.
+
+Die Prüfungen in `tests/projects.py` und `tests/reader_guides.py` decken alte Sitzungen, Sicherungen, Wiederherstellung, parallele Tabs, Hilfslinien, Einrasten und Lesen per Touch oder Tastatur ab.

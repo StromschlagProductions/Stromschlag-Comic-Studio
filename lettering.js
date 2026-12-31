@@ -496,7 +496,9 @@ function drawVectors(clean = false) {
     content +
     (clean
       ? ""
-      : printGuides() + (mode === "Panels" ? dividerUI() : handles()));
+      : printGuides() +
+        alignmentOverlay() +
+        (mode === "Panels" ? dividerUI() : handles()));
   if (!clean && ready) {
     placeEditor();
     updateStatus();

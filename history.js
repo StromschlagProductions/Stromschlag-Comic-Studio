@@ -1,6 +1,14 @@
 // Add the newest entry first. Its version also labels the title, menu bar and help.
 const studioReleases = [
   [
+    "0.9.0",
+    "Meine Comics, Lesemodus und Hilfslinien",
+    "Unter Projekte findest du deine Comics mit Cover und Seitenzahl. Kopiere Projekte oder verschiebe sie in den Papierkorb. Auf Wunsch zeigt das Studio die Übersicht beim Start.",
+    "Das Studio speichert Änderungen lokal. Unter Sicherungen kannst du eigene Stände benennen und frühere Fassungen als Kopie öffnen. Für eine unabhängige Sicherung speichere eine .comic-Datei außerhalb des Browsers.",
+    "Mit R lesen, mit D zwischen Einzel- und Doppelseiten wechseln. Wische, tippe an den Rand oder nutze die Pfeiltasten zum Blättern.",
+    "Unter Raster findest du das Gitter (G), Hilfslinien (H) und Einrasten (M). Setze eigene Linien in Millimetern und verschiebe sie mit dem Auswahlwerkzeug. Alt erlaubt freies Ziehen.",
+  ],
+  [
     "0.8.1",
     "Seitenvorschau per Pfeil",
     "Oben rechts neben den Schriften öffnet und schließt „Seiten“ die Vorschauleiste. Der Pfeil bleibt auch bei geschlossener Leiste sichtbar. Auf kleinen Bildschirmen siehst du das Seitensymbol mit Pfeil.",

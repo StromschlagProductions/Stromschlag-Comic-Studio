@@ -169,6 +169,7 @@ function snap() {
       ...doc,
       pages: doc.pages.map((p) => ({
         ...p,
+        guides: structuredClone(p.guides),
         heights: p.heights?.slice(),
         cuts: structuredClone(p.cuts),
         items: structuredClone(p.items),
@@ -899,6 +900,7 @@ $("#title").onclick = () =>
       esc(doc.name) +
       '">' +
       wide("rename", "check", "Übernehmen", "yellow") +
+      wide("projects", "files", "Meine Comics") +
       wide("new", "file-plus", "Neues Projekt") +
       wide("open", "folder-open", "Projekt öffnen"),
   );
@@ -917,7 +919,7 @@ function selectTool(t) {
     return dialog(
       studioTitle,
       wide("news", "book-open", "Was ist neu?") +
-        "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Der Pfeil bei „Seiten“ oben rechts oder die Seitenzahl unten blendet die Seitenvorschau ein und aus. Mit dem Pfeil am Rand steuerst du die Eigenschaften. Ziehe die Trennlinien, um die Größe zu ändern. Ein Doppelklick setzt sie zurück. Am Griff unter einem Vorschaubild kannst du die Seite verschieben. Über „Einzelseiten“ wechselst du zu Doppelseiten. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
+        "<p>Unten links öffnet „Projekte“ deine Comics und Sicherungen. Mit „Lesen“ (R) kannst du blättern und mit D Doppelseiten ansehen. Tippe in die Mitte für die Bedienelemente, an den Rand zum Blättern. „Raster“ bietet ein Gitter (G), Hilfslinien (H) und Einrasten (M). Beim Verschieben setzt Alt das Einrasten aus.</p><p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Der Pfeil bei „Seiten“ oben rechts oder die Seitenzahl unten blendet die Seitenvorschau ein und aus. Mit dem Pfeil am Rand steuerst du die Eigenschaften. Ziehe die Trennlinien, um die Größe zu ändern. Ein Doppelklick setzt sie zurück. Am Griff unter einem Vorschaubild kannst du die Seite verschieben. Über „Einzelseiten“ wechselst du zu Doppelseiten. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
@@ -945,6 +947,14 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (modal.open) modal.close();
+  if (a === "projects") return openProjects();
+  if (a === "versions")
+    return projectTask(async () => {
+      if (await flushBook()) showVersions();
+      else localError();
+    });
+  if (a === "reader") return openReader();
+  if (a === "guides") return guideDialog();
   if (a === "news") return showReleases();
   if (a.startsWith("layer")) return layerAction(a, v, p);
   if (effectAction(a, v, b)) return;
@@ -965,12 +975,10 @@ document.addEventListener("click", (e) => {
   }
   if (a === "editText") return editHere();
   if (a === "tool") selectTool(v);
-  if (a === "new") {
-    save();
-    doc = { name: "Mein Comic", pages: [blank()] };
-    switchPage(0);
-    mode = "Panels";
-  }
+  if (a === "new")
+    return projectTask(() =>
+      changeBook({ name: "Mein Comic", pages: [blank()] }, 0, null, {}, true),
+    );
   if (a === "rename") {
     save();
     doc.name = $("#name").value.trim() || "Mein Comic";
@@ -1120,7 +1128,7 @@ document.addEventListener("click", (e) => {
   }
   if (a === "image") $("#imageFile").click();
   if (a === "font") $("#fontFile").click();
-  if (a === "open") $("#projectFile").click();
+  if (a === "open") return $("#projectFile").click();
   if (a === "defaults") {
     for (let k in base)
       defaults[k] = b[k] ?? (k === "lettering" ? false : base[k]);
@@ -1263,10 +1271,17 @@ document.addEventListener("keydown", (e) => {
   if (e.target.id === "points" && e.key === "Enter") e.target.blur();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.target.matches("input,textarea,select") || modal.open) return;
+  if (e.target.matches("input,textarea,select") || modal.open || projectBusy)
+    return;
   if ((e.metaKey || e.ctrlKey) && ["y", "z"].includes(e.key.toLowerCase())) {
     e.preventDefault();
     $(e.shiftKey || e.key === "y" ? "#redo" : "#undo").click();
+  }
+  if (!drag && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) {
+    if (e.key.toLowerCase() === "r") return openReader();
+    if (e.key.toLowerCase() === "g") return toggleGuidance("grid");
+    if (e.key.toLowerCase() === "h") return toggleGuidance("show");
+    if (e.key.toLowerCase() === "m") return toggleGuidance("snap");
   }
   if (e.key === "Delete" && item()) $("[data-act=delete]").click();
   if (e.key === "Escape") {
@@ -1479,6 +1494,7 @@ canvas.onpointerdown = (e) => {
     const hit = hitLetter(x, y, k);
     if (hit >= 0) return selectLetter(hit, start);
     start("create");
+    [drag.x, drag.y] = alignPoint(drag, x, y, k, e.altKey);
     return;
   }
   if (mode === "Effekte") {
@@ -1572,6 +1588,8 @@ canvas.onpointerdown = (e) => {
       });
     }
   }
+  const guide = guideHit(x, y, k);
+  if (guide >= 0) return start("guide", { guide });
   const hit = hitLetter(x, y, k);
   if (hit >= 0 && (mode !== "Bilder" || e.pointerType === "pen"))
     return selectLetter(hit, start);
@@ -1653,6 +1671,9 @@ canvas.onpointermove = (e) => {
       d.top + d.y - e.clientY,
     );
   if (d.kind === "create") {
+    [x, y] = alignPoint(d, x, y, point(e)[2], e.altKey);
+    dx = x - d.x;
+    dy = y - d.y;
     let w = Math.max(100, Math.abs(dx)),
       h = Math.max(55, Math.abs(dy));
     if (!d.saved) {
@@ -1684,6 +1705,17 @@ canvas.onpointermove = (e) => {
         return;
       save();
       d.saved = true;
+    }
+    if (d.kind === "guide") {
+      const g = pg().guides[d.guide];
+      g.pos = clamp(
+        Math.round((g.axis ? y : x) * mmUnit * 10) / (10 * mmUnit),
+        0,
+        guideLimit(g.axis),
+      );
+      drawVectors();
+      $("#hint").textContent = guideMM(g.pos) + " mm";
+      return;
     }
     if (d.kind === "glyph") return moveGlyph(d, b, dx, dy);
     if (d.kind === "polygon") {
@@ -1724,8 +1756,14 @@ canvas.onpointermove = (e) => {
       );
     }
     if (d.kind === "move") {
-      b.x = clamp(d.bx + dx, 0, 1000);
-      b.y = clamp(d.by + dy, 0, H);
+      [b.x, b.y] = alignPoint(
+        d,
+        clamp(d.bx + dx, 0, 1000),
+        clamp(d.by + dy, 0, H),
+        point(e)[2],
+        e.altKey,
+        guideBounds(boxes[selected], b.angle),
+      );
     }
     if (d.kind === "tail") {
       delete b.link;
@@ -1780,8 +1818,18 @@ canvas.onpointermove = (e) => {
       b.y = rect.y + (sy * (r.h - rect.h)) / 2;
     }
     if (d.kind === "pan") {
-      active().dx = d.dx + dx;
-      active().dy = d.dy + dy;
+      const r = rects()[pi],
+        midX = r[0] + r[2] / 2,
+        midY = r[1] + r[3] / 2;
+      const [cx, cy] = alignPoint(
+        d,
+        midX + d.dx + dx,
+        midY + d.dy + dy,
+        point(e)[2],
+        e.altKey,
+      );
+      active().dx = cx - midX;
+      active().dy = cy - midY;
     }
   }
   if (d.kind === "height" || d.kind === "pan" || d.kind === "divider") draw();
@@ -1850,7 +1898,9 @@ canvas.onpointerup =
             draw();
           }
         }
+        const refresh = drag.kind === "guide" || drag.matches?.length;
         drag = null;
+        if (refresh) drawVectors();
         persist();
       }
     };
@@ -1869,9 +1919,12 @@ async function loadImage(src) {
 }
 async function insert(file, i = pi) {
   if (!file || i < 0) return;
+  const destination = pg();
   try {
     let im = await loadImage(await read(file)),
       key = "image" + Math.random();
+    if (destination !== pg() || projectBusy)
+      return toast("Seite gewechselt · Bild erneut einsetzen");
     assets[key] = im;
     save();
     pi = i;
@@ -1917,36 +1970,36 @@ $("#projectFile").onchange = async (e) => {
   let f = e.target.files[0];
   if (!f) return;
   e.target.value = "";
-  try {
-    let data = validateProject(JSON.parse(await f.text())),
-      map = {};
-    if (!data.doc?.pages?.length) throw Error();
-    for (let [key, src] of Object.entries(data.images)) {
-      if (!/^data:image\//.test(src)) throw Error();
-      let id = "image" + Math.random();
-      assets[id] = await loadImage(src);
-      map[key] = id;
-    }
-    let fontIds = [];
-    for (let f of data.customFonts) fontIds.push(await restoreFont(f));
-    for (let p of data.doc.pages) {
-      if (!layouts[p.layout] || !validPanelTree(p)) throw Error();
-      for (let panel of p.panels)
-        if (panel.img) panel.img = map[panel.img] || panel.img;
-      for (let [i, b] of p.items.entries()) {
-        if (b.font >= 6) b.font = fontIds[b.font - 6];
-        p.items[i] = { ...base, ...b };
+  await projectTask(async () => {
+    try {
+      let data = validateProject(JSON.parse(await f.text())),
+        map = {};
+      if (!data.doc?.pages?.length) throw Error();
+      for (let [key, src] of Object.entries(data.images)) {
+        if (!/^data:image\//.test(src)) throw Error();
+        let id = "image" + Math.random();
+        assets[id] = await loadImage(src);
+        map[key] = id;
       }
+      let fontIds = [];
+      for (let f of data.customFonts) fontIds.push(await restoreFont(f));
+      for (let p of data.doc.pages) {
+        if (!layouts[p.layout] || !validPanelTree(p)) throw Error();
+        for (let panel of p.panels)
+          if (panel.img) panel.img = map[panel.img] || panel.img;
+        for (let [i, b] of p.items.entries()) {
+          if (b.font >= 6) b.font = fontIds[b.font - 6];
+          p.items[i] = { ...base, ...b };
+        }
+      }
+      for (let [i, p] of Object.entries(data.profiles || {}))
+        profiles[i >= 6 ? fontIds[i - 6] : i] ??= p;
+      await changeBook(data.doc);
+    } catch {
+      if (modal.open) modal.close();
+      toast("Projekt konnte nicht geöffnet werden");
     }
-    save();
-    doc = data.doc;
-    for (let [i, p] of Object.entries(data.profiles || {}))
-      profiles[i >= 6 ? fontIds[i - 6] : i] ??= p;
-    switchPage(0);
-    ui();
-  } catch {
-    toast("Projekt konnte nicht geöffnet werden");
-  }
+  });
 };
 async function init() {
   await Promise.all(
@@ -1964,9 +2017,20 @@ async function init() {
   await resume();
   setupDocks();
   ready = true;
+  if (legacySession && db) await storeSession();
   ui();
   fit();
   installGestures($("#view"));
+  for (const [cmd, symbol] of [
+    ["projects", "files"],
+    ["reader", "book-open"],
+  ]) {
+    $("#workspaceTools [data-act=" + cmd + "]").insertAdjacentHTML(
+      "afterbegin",
+      icon(symbol),
+    );
+  }
+  setupProjects();
   new ResizeObserver(() => {
     if (resizingDock) {
       sizePaper();

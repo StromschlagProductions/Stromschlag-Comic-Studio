@@ -3,88 +3,6 @@ let pencilOnly = true,
   db,
   timer,
   uiScale = 100;
-function persist() {
-  queueThumb();
-  if (!ready || !db) return;
-  clearTimeout(timer);
-  $("#status").textContent = "Speichert …";
-  timer = setTimeout(() => {
-    if (!drag) storeSession();
-  }, 950);
-}
-function storeSession() {
-  if (!db || !ready) return;
-  clearTimeout(timer);
-  try {
-    const tx = db.transaction("session", "readwrite");
-    let images = {};
-    for (let p of doc.pages)
-      for (let { img } of p.panels)
-        if (img?.startsWith("image")) images[img] = assets[img].src;
-    tx.objectStore("session").put(
-      {
-        doc,
-        page,
-        images,
-        fxSaved,
-        customFonts,
-        profiles,
-        styles,
-        defaults,
-        uiScale,
-        pencilOnly,
-        gestureVersion: 1,
-        dialogueVersion: 1,
-        order,
-        recent,
-        sortMode,
-      },
-      "editor",
-    );
-    tx.oncomplete = () => ($("#status").textContent = "Lokal gesichert");
-    tx.onabort = () =>
-      ($("#status").textContent = "Speicher voll · Projekt exportieren");
-  } catch {
-    $("#status").textContent = "Bitte Projekt exportieren";
-  }
-}
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) storeSession();
-});
-async function resume() {
-  try {
-    db = await new Promise((ok, no) => {
-      let req = indexedDB.open("StromschlagComicStudio", 1);
-      req.onupgradeneeded = () => req.result.createObjectStore("session");
-      req.onsuccess = () => ok(req.result);
-      req.onerror = no;
-    });
-    let data = await new Promise((ok, no) => {
-      let req = db.transaction("session").objectStore("session").get("editor");
-      req.onsuccess = () => ok(req.result);
-      req.onerror = no;
-    });
-    $("#status").textContent = "Lokale Sicherung aktiv";
-    if (!data) return;
-    fxSaved = data.fxSaved || [];
-    for (let f of data.customFonts) await restoreFont(f, true);
-    for (let [k, src] of Object.entries(data.images))
-      assets[k] = await loadImage(src);
-    ({ doc, page, profiles, styles, defaults, uiScale } = data);
-    defaults = { ...base, ...defaults };
-    if (defaults.size === 36 && !data.dialogueVersion)
-      defaults.size = base.size;
-    pencilOnly = data.gestureVersion === 1 ? data.pencilOnly : true;
-    order = data.order ?? [];
-    recent = data.recent ?? [];
-    sortMode = data.sortMode ?? "manual";
-    selected = pg().items.length ? 0 : -1;
-    setScale(uiScale);
-  } catch {
-    db = null;
-    $("#status").textContent = "Bitte manuell speichern";
-  }
-}
 function projectData() {
   let images = {},
     used = new Set();
@@ -139,6 +57,20 @@ function validateProject(data) {
         p.col1 ?? 50,
         p.col2 ?? 50,
       ].every(Number.isFinite)
+    )
+      throw Error();
+    if (
+      p.guides !== undefined &&
+      (!Array.isArray(p.guides) ||
+        p.guides.length > 100 ||
+        p.guides.some(
+          (g) =>
+            !g ||
+            ![0, 1].includes(g.axis) ||
+            !Number.isFinite(g.pos) ||
+            g.pos < 0 ||
+            g.pos > (g.axis ? H : 1000),
+        ))
     )
       throw Error();
     for (let q of p.panels) {
@@ -723,6 +655,8 @@ function setupChrome() {
   setupLibrary();
   const menus = {
     Datei: [
+      ["projects", "Meine Comics"],
+      ["versions", "Sicherungen"],
       ["new", "Neues Projekt"],
       ["open", "Projekt öffnen"],
       ["save", "Projekt speichern"],
@@ -734,6 +668,8 @@ function setupChrome() {
       ["pageOptions", "Seiten verwalten"],
     ],
     Ansicht: [
+      ["reader", "Lesemodus (R)"],
+      ["guides", "Raster & Hilfslinien"],
       ["pageOptions", "Seitenleiste ein-/ausblenden"],
       ["toggle", "Eigenschaften ein-/ausblenden"],
       ["fit", "Ganze Seite"],
