@@ -380,9 +380,7 @@ function panelUI() {
           "</div>",
       );
     if (b.fixedFrame && b.shape !== 4)
-      body +=
-        '<div id="overflowNotice" hidden>Text ausgeblendet · Blase vergrößern</div>' +
-        wide("autoFrame", "maximize", "An Text anpassen");
+      body += wide("autoFrame", "maximize", "An Text anpassen");
     body += group(
       row(
         "<label>Schrift</label>" +
@@ -645,13 +643,20 @@ function zoomAnchor(cx, cy) {
     fy: (cy - rect.top) / rect.height,
   };
 }
-function zoomAt(next, cx, cy, { fx, fy } = zoomAnchor(cx, cy)) {
+function zoomAt(
+  next,
+  cx,
+  cy,
+  { fx, fy } = zoomAnchor(cx, cy),
+  preview = false,
+) {
   const view = $("#view");
   zoom = next;
   sizePaper();
   const r = canvas.getBoundingClientRect();
   view.scrollBy(r.left + fx * r.width - cx, r.top + fy * r.height - cy);
-  drawVectors();
+  if (preview) placeEditor();
+  else drawVectors();
 }
 function sizePaper() {
   let v = $("#view"),
@@ -664,7 +669,7 @@ function sizePaper() {
   $("#paper").classList.toggle("pixelView", w >= 2 * canvas.width);
   const display = $('#zoom [data-act="fit"]');
   if (display) {
-    display.textContent = zoom + " %";
+    display.textContent = Math.round(zoom) + " %";
     return;
   }
   $("#zoom").innerHTML =
@@ -754,9 +759,9 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.2.8",
+      "Comic Studio · 0.2.9",
       "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
-        "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Ein rotes Plus zeigt ausgeblendete Wörter an. Vergrößere die Blase oder wähle „An Text anpassen“, um den ganzen Text zu zeigen.</p>" +
+        "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
   mode = t;
@@ -1312,6 +1317,7 @@ canvas.onpointermove = (e) => {
       let r = { w, h };
       if (b.shape !== 4) {
         b.fixedFrame = 1;
+        r = measure(b);
       } else {
         // Free-standing titles retain their existing scale-to-fit behavior.
         b.size = d.size;

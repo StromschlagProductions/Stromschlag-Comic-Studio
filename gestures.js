@@ -16,19 +16,104 @@ function installGestures(view) {
     navigating = false;
 
   // Normalize wheel notches and accumulate fine trackpad deltas before rounding.
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let scrollFrame = 0,
+    scrollTarget = 0,
+    scrollTime = 0;
+  function glide(now) {
+    const delta = scrollTarget - view.scrollTop;
+    const step = 1 - Math.exp(-Math.max(1, now - scrollTime) / 40);
+    scrollTime = now;
+    const before = view.scrollTop;
+    view.scrollTop += delta * step;
+    if (Math.abs(delta) < 1 || view.scrollTop === before) {
+      view.scrollTop = scrollTarget;
+      scrollFrame = 0;
+    } else scrollFrame = requestAnimationFrame(glide);
+  }
+  function stopScroll() {
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = 0;
+  }
   let wheelZoom = 0,
     wheelFrame = 0,
+    previousFrame,
+    wheelStart,
+    lastZoom,
     wheelX,
     wheelY,
     anchor,
     lastWheel = 0;
+  function animateWheel(now) {
+    wheelFrame = 0;
+    if (drag || touches.size || lastZoom !== zoom) {
+      anchor = null;
+      drawVectors();
+      return;
+    }
+    // Keep moving even when wheel events arrive on every animation frame.
+    const elapsed = Math.max(0, now - previousFrame);
+    const remaining = Math.max(1, wheelStart + 150 - previousFrame);
+    const progress = Math.min(1, elapsed / remaining);
+    const eased = 1 - (1 - progress) ** 3;
+    const next =
+      progress === 1
+        ? Math.round(wheelZoom)
+        : zoom * (wheelZoom / zoom) ** eased;
+    zoomAt(next, wheelX, wheelY, anchor, progress < 1);
+    lastZoom = zoom;
+    previousFrame = now;
+    if (progress < 1) wheelFrame = requestAnimationFrame(animateWheel);
+  }
+  function stopWheel() {
+    anchor = null;
+    if (!wheelFrame) return;
+    cancelAnimationFrame(wheelFrame);
+    wheelFrame = 0;
+    zoomAt(Math.round(zoom), wheelX, wheelY);
+  }
+  document.addEventListener("pointerdown", stopWheel, true);
+  document.addEventListener("pointerdown", stopScroll, true);
+  window.addEventListener("blur", stopWheel);
   view.addEventListener(
     "wheel",
     (e) => {
       if (!e.ctrlKey || !e.deltaY) {
-        anchor = null;
+        stopWheel();
+        // Leave small trackpad deltas, text editing and horizontal scrolling native.
+        const delta = e.deltaY * (e.deltaMode === 1 ? 40 : 1);
+        if (
+          !e.cancelable ||
+          e.deltaMode === 2 ||
+          Math.abs(delta) < 80 ||
+          e.deltaX ||
+          e.shiftKey ||
+          e.metaKey ||
+          e.altKey ||
+          e.target === inline ||
+          drag ||
+          touches.size ||
+          reducedMotion.matches ||
+          view.scrollHeight <= view.clientHeight
+        ) {
+          stopScroll();
+          return;
+        }
+        e.preventDefault();
+        if (!scrollFrame || (scrollTarget - view.scrollTop) * delta < 0)
+          scrollTarget = view.scrollTop;
+        scrollTarget = clamp(
+          scrollTarget + delta,
+          0,
+          view.scrollHeight - view.clientHeight,
+        );
+        if (!scrollFrame) {
+          scrollTime = performance.now() - 8;
+          scrollFrame = requestAnimationFrame(glide);
+        }
         return;
       }
+      stopScroll();
       e.preventDefault();
       if (touches.size || drag) return;
       const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 120 : 1;
@@ -50,13 +135,12 @@ function installGestures(view) {
       lastWheel = e.timeStamp;
       wheelX = e.clientX;
       wheelY = e.clientY;
-      if (!wheelFrame)
-        wheelFrame = requestAnimationFrame(() => {
-          wheelFrame = 0;
-          const next = Math.round(wheelZoom);
-          if (!drag && !touches.size && next !== zoom)
-            zoomAt(next, wheelX, wheelY, anchor ?? undefined);
-        });
+      lastZoom = zoom;
+      wheelStart = performance.now() - (reducedMotion.matches ? 160 : 0);
+      if (!wheelFrame) {
+        previousFrame = wheelStart;
+        wheelFrame = requestAnimationFrame(animateWheel);
+      }
     },
     { passive: false },
   );

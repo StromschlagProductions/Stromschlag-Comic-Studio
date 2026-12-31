@@ -27,16 +27,24 @@ with sync_playwright() as pw:
     assert ev('boxes[0].h')>r['h']+95
     assert ev('boxes[0].w')>r['w']+70
     assert abs(ev('boxes[0].x-boxes[0].w/2')-(r['x']-r['w']/2))<1
-    drag(x+80,y+105,x-30,y-20)
-    assert ev('boxes[0].h')<r['h'] and ev('boxes[0].w')<r['w']
-    assert ev('item().size')==initial_size
-    assert ev('boxes[0].overflow') and p.is_visible('#overflowNotice')
+    p.mouse.move(*point(x+80,y+105))
+    p.mouse.down()
+    p.mouse.move(*point(x-55,y-20),steps=7)
+    small=ev('boxes[0]')
+    assert len(small['lines'])>2,small
+    assert ' '.join(small['lines'])==original.replace('\n',' ')
+    assert small['w']<r['w'] and ev('item().size')==initial_size
+    assert abs(small['x']-small['w']/2-(r['x']-r['w']/2))<1
+    assert abs(small['y']-small['h']/2-(r['y']-r['h']/2))<1
+    assert not p.locator('.overflowMark').count()
+    p.mouse.up()
+    assert ev('boxes[0].lines')==small['lines']
     assert ev('item().text')==original
     assert ev('!svgItem(item(),0,true).includes("overflowMark")')
     assert ev('validateProject(projectData()).doc.pages[0].items[0].text')==original
     p.wait_for_selector('#status:text("Lokal gesichert")')
     p.reload()
-    p.wait_for_selector('#overflowNotice:visible')
+    p.wait_for_selector('aside [data-act=autoFrame]')
     assert ev('item().text')==original and ev('item().size')==initial_size
     r2=ev('boxes[0]')
     u,v=r2['x']+r2['w']/2+9,r2['y']+r2['h']/2+9
@@ -44,7 +52,7 @@ with sync_playwright() as pw:
     assert ev('boxes[0].lines')==original.split('\n')
     assert not ev('boxes[0].overflow') and ev('item().size')==initial_size
     p.click('#undo')
-    assert ev('boxes[0].overflow')
+    assert ev('boxes[0].lines')==small['lines']
     p.touchscreen.tap(*point(*ev('[item().x,item().y]')))
     assert ev('inline.value')==original
     p.keyboard.press('Escape')

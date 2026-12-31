@@ -16,13 +16,15 @@ with sync_playwright() as pw:
     def wheel(delta, ctrl=True):
         session.send('Input.dispatchMouseEvent', dict(type='mouseWheel', x=x, y=y,
                      deltaX=0, deltaY=delta, modifiers=2 if ctrl else 0))
-        ev('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
+        p.wait_for_timeout(210)
 
     def point():
         return ev(f'point({{clientX:{x},clientY:{y}}})')[:2]
 
     initial = ev('JSON.stringify([doc,past.length])')
+    ev('window.samples=[]; const originalZoom=zoomAt; zoomAt=(...args)=>{originalZoom(...args); samples.push(zoom)}; void 0')
     wheel(-120)
+    assert ev('samples.some(z=>z>100 && z<125)'),ev('samples')
     assert ev('zoom===125'),ev('zoom')
     wheel(120)
     assert ev('zoom===100')

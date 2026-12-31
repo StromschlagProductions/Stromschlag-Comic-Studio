@@ -43,8 +43,8 @@ with sync_playwright() as pw:
             results=ev("""([shape,lettering]) => [60,130,200,300,550].map(minW=>{
               const text="Eins zwei drei vier fünf sechs sieben acht";
               const r=measure({...base,shape,lettering,text,fixedFrame:1,minW,minH:100,width:minW});
-              return r.lines.join(" ");
+              return r.lines;
             })""",[shape,auto])
-            assert results[0]!=results[-1] and results[-1]=="Eins zwei drei vier fünf sechs sieben acht",results
-            assert all((b+" ").startswith(a+" ") or not a for a,b in zip(results,results[1:])),results
+            assert len(results[0])>len(results[-1])
+            assert all(" ".join(lines)=="Eins zwei drei vier fünf sechs sieben acht" for lines in results),results
     print('Dialogue stacking, margins, manual breaks and legacy controls passed')

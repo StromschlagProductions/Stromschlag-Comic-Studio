@@ -546,13 +546,6 @@ function setScale(value) {
   persist();
 }
 function updateStatus() {
-  const overflow = boxes[selected]?.overflow;
-  const notice = $("#overflowNotice");
-  if (notice) notice.hidden = !overflow;
-  if (overflow) {
-    $("#hint").textContent = "Text ausgeblendet · Blase vergrößern";
-    return;
-  }
   $("#hint").textContent = item()
     ? item().shape === 4
       ? "Text ziehen zum Verschieben"

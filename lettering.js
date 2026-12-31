@@ -104,86 +104,15 @@ function fitOval(lines, width, b, size, lh, pad, tw, th) {
         w = Math.max(w, (2 * (x + pad * Math.cos(a))) / Math.sqrt(1 - dy * dy));
       }
     }
-    if (w * h < best) {
-      best = w * h;
+    // After a manual resize, prefer growing vertically to exceeding the requested width.
+    const extra = b.fixedFrame ? Math.max(0, w - b.minW) : 0;
+    const score = (w + 4 * extra) * h;
+    if (score < best) {
+      best = score;
       fit = { w, h };
     }
   }
   return fit;
-}
-// A manually resized frame shows a prefix of the dialogue. Never edit b.text.
-function framedDialogue(b, width, size, lh, pad) {
-  const w = b.minW,
-    h = b.minH;
-  const tokens = b.text.match(/[^ \n]+|\n/g) || [];
-  const maxRows = Math.min(
-    tokens.length,
-    1 + Math.floor((h - 2 * pad - size) / lh),
-  );
-  let lines = [],
-    shown = 0;
-  function capacity(y) {
-    if (b.shape === 1) {
-      const radius = Math.min(b.radius ?? 34, w / 2, h / 2);
-      const dy = Math.max(0, y + pad - (h / 2 - radius));
-      return (
-        w - 2 * (pad + radius - Math.sqrt(Math.max(0, radius ** 2 - dy ** 2)))
-      );
-    }
-    let half = w / 2;
-    for (let i = 0; i <= 8; i++) {
-      const angle = (i * Math.PI) / 16;
-      const dy = (2 * (y + pad * Math.sin(angle))) / h;
-      half = Math.min(
-        half,
-        (w / 2) * Math.sqrt(Math.max(0, 1 - dy * dy)) - pad * Math.cos(angle),
-      );
-    }
-    return 2 * half;
-  }
-  // With each possible row count, keep the best wrap for every reachable word.
-  for (let rows = 1; rows <= maxRows && shown < tokens.length; rows++) {
-    const limits = Array.from({ length: rows }, (_, i) =>
-      capacity(size / 2 + Math.abs(i - (rows - 1) / 2) * lh),
-    );
-    const narrow = Math.min(...limits);
-    let paths = new Map([[0, { cost: 0, lines: [] }]]);
-    for (let row = 0; row < rows && paths.size; row++) {
-      const limit = b.align === 1 ? limits[row] : narrow;
-      const next = new Map();
-      for (const [start, path] of paths) {
-        let line = "";
-        for (let i = start; i < tokens.length; i++) {
-          const newline = tokens[i] === "\n";
-          if (!newline) line += (line ? " " : "") + tokens[i];
-          const length = width(line);
-          if (length > limit) break;
-          const hard = newline || tokens[i + 1] === "\n";
-          const end = i + 1 + Number(!newline && hard);
-          const cost =
-            path.cost +
-            ((limit - length) / w) ** 2 -
-            (/[.,!?…:;]$/.test(line) ? 0.015 : 0);
-          if (cost < (next.get(end)?.cost ?? Infinity))
-            next.set(end, { cost, lines: [...path.lines, line] });
-          if (hard) break;
-        }
-      }
-      paths = next;
-    }
-    for (const [end, path] of paths)
-      if (end > shown) {
-        shown = end;
-        lines = path.lines;
-      }
-  }
-  return {
-    w,
-    h,
-    lines,
-    tw: Math.max(0, ...lines.map(width)),
-    overflow: shown < tokens.length,
-  };
 }
 function measure(b, editingText = false) {
   let { css, lh, size } = typeStyle(b);
@@ -218,18 +147,8 @@ function measure(b, editingText = false) {
     pad = (cap * (b.marginPct ?? 110)) / 100 + b.outline / 2;
     limit = Math.max(size, b.width - 2 * pad);
   }
-  if (!plain && b.fixedFrame && !editingText) {
-    return {
-      x: b.x,
-      y: b.y,
-      lh,
-      css,
-      size,
-      limit,
-      ...framedDialogue(b, width, size, lh, pad),
-    };
-  }
-  if (auto) {
+  // Keep the entire dialogue when a corner sets a new wrapping width.
+  if (auto || (b.fixedFrame && !plain)) {
     for (const word of b.text.split(/[ \n]/))
       limit = Math.max(limit, width(word));
   }
@@ -264,7 +183,7 @@ function measure(b, editingText = false) {
   let h = Math.max(b.minH || 0, th + 2 * pad + (round ? th * 0.19 : 0));
   let w = Math.max(b.minW || 0, tw + 2 * pad);
   // Leave space for the corners of long lines near the top and bottom of the ellipse.
-  if (auto && round)
+  if ((auto || b.fixedFrame) && round)
     ({ w, h } = fitOval(lines, width, b, size, lh, pad, tw, th));
   else if (round)
     lines.forEach((s, j) => {
@@ -393,9 +312,6 @@ function svgItem(b, i, clean) {
       body +
       tail +
       "</g></g>";
-  }
-  if (!clean && r.overflow) {
-    result += `<g transform="translate(${x + r.w / 2},${y})" class="overflowMark"><title>Text ausgeblendet</title><circle r="13" fill="#c93424" stroke="white" stroke-width="2"/><path d="M-7 0H7M0 -7V7" stroke="white" stroke-width="3"/></g>`;
   }
   if (!clean && i === selected && !inline.hidden) return result;
   let tx = x + ((b.align - 1) * tw) / 2;
