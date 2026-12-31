@@ -6,7 +6,7 @@ let profiles = {},
   styles = {},
   previewFont = null;
 function typeStyle(b) {
-  let p = profiles[b.font] || {},
+  let p = profile(b.font) || {},
     size = (b.size * (p.scale ?? 100)) / 100;
   let features = Object.entries(p.features || {})
     .filter(([k]) => /^[a-z0-9]{4}$/.test(k))
@@ -307,6 +307,7 @@ function svgItem(b, i, clean) {
   let r = measure(b, !clean && i === selected && !inline.hidden),
     { x, y, lines, lh, css, tw, size } = r;
   boxes[i] = r;
+  if (b.hidden || (!clean && artworkOnly)) return "";
   if (r.units != null) return effectSVG(b, r);
   let result = "";
   if (b.shape !== 4) {
@@ -425,7 +426,7 @@ function svgItem(b, i, clean) {
 }
 function bridge(b) {
   let t = linked(b);
-  if (!t) return "";
+  if (!t || b.hidden || t.hidden) return "";
   return [b.border, b.fill]
     .map(
       (c, i) =>
@@ -509,7 +510,7 @@ function drawVectors(clean = false) {
   const frames = panelFrames(clean);
   boxes = [];
   let content =
-    pg().items.map(bridge).join("") +
+    (artworkOnly && !clean ? "" : pg().items.map(bridge).join("")) +
     pg()
       .items.map((b, i) =>
         svgItem(

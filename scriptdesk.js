@@ -274,7 +274,9 @@ function scriptAction(a, v) {
     const id = doc.script[v].id;
     const dest = doc.pages.findIndex((p) => p.items.some((b) => b.cue === id));
     switchPage(dest);
-    selected = pg().items.findIndex((b) => b.cue === id);
+    const i = pg().items.findIndex((b) => b.cue === id);
+    if (editableObject(pg().items[i])) setObjectSelection(withGroups([i]));
+    else toast("Objekt gesperrt oder ausgeblendet");
     ui();
     return true;
   }

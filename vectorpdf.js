@@ -148,7 +148,7 @@ function exportPaths(index) {
         if (
           !font ||
           (b.font < 3 && (b.italic || b.bold)) ||
-          Object.entries(profiles[b.font]?.features || {}).some(
+          Object.entries(profile(b.font)?.features || {}).some(
             ([key, value]) => key !== "kern" && value,
           )
         )

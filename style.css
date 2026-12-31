@@ -2571,3 +2571,41 @@ aside .artBehind input[type="checkbox"] {
 .artTiles button.muted canvas {
   opacity: .4;
 }
+#press details {border-block-start:1px solid var(--line);padding:10px 0}
+#press summary {cursor:pointer;font-weight:650}
+#press details[open] summary {color:var(--accent);margin-bottom:10px}
+#press :is(#spineColor,#iccInput) {width:100%;margin-top:7px}
+#press .artBehind input {flex:none;width:19px;height:19px;margin:0}
+#jacketPreview {margin-top:14px;display:flex;align-items:stretch;container-type:inline-size}
+#jacketPreview svg {position:absolute;inset:0;width:100%;height:100%}
+#proofView {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;text-align:center;font-size:13px}
+#proofView canvas {height:auto}
+.manageTools,.manageRow {display:flex;gap:6px;align-items:center;margin:10px 0}
+.manageTools button:not(:first-child) {width:42px;flex:none}
+.manageRow {border-bottom:1px solid var(--line);padding-bottom:8px}
+.manageRow span {flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.manageRow small {margin-bottom:5px;letter-spacing:1px;color:#b7c3d1}
+.manageRow button[aria-pressed=true] {color:var(--accent);background:#e0aa5a15}
+dialog:has(#objectManager) {width:min(510px,95vw)}
+#objectManager {max-height:53dvh;overflow:auto}
+dialog:has(#reviewList){width:min(580px,95vw)}
+#reviewList{max-height:58dvh;overflow:auto}
+#reviewList button{width:100%;text-align:left;justify-content:flex-start;line-height:1.4;padding:12px;border-bottom:1px solid var(--line);white-space:normal}
+#reviewList b{color:var(--accent);min-width:55px}
+#reviewList span{min-width:0;overflow-wrap:anywhere}
+dialog:has(#bookHelp) {width:min(870px,96vw)}
+#bookHelp {display:grid;grid-template-columns:minmax(178px,29%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:14px;height:min(585px,72dvh)}
+#bookHelp input {grid-column:1/-1}
+#bookHelp .chapters,#bookHelp article {overflow:auto}
+#bookHelp .chapters button {width:100%;text-align:left;justify-content:flex-start;white-space:normal;line-height:1.35;padding:10px 12px}
+#bookHelp button[aria-current=true] {color:var(--accent);background:#edc38619}
+#bookHelp article {padding:0 12px}
+#bookHelp h3 {margin-top:7px}
+#bookHelp article p {font-size:16px;line-height:1.6}
+#bookHelp article b {color:#f9f4e9}
+#bookHelp article svg {width:100%;height:auto;max-height:160px;background:#efe5cf;border-radius:10px}
+@media(max-width:700px){
+ #bookHelp {grid-template-columns:100%;grid-template-rows:auto auto minmax(0,1fr)}
+ #bookHelp .chapters {display:flex}
+ #bookHelp .chapters button {width:auto;flex:none}
+}

@@ -193,6 +193,7 @@ function restore(from, to) {
   if (!from.length) return;
   to.push(snap());
   persist();
+  artworkOnly = false;
   ({ doc, page, pi, selected, moreSelected, pickMany, mode } = from.pop());
   ui();
 }
@@ -353,7 +354,10 @@ function drawPanel(r, i, clean, ctx = canvas.getContext("2d"), scratch = ink) {
   if (im) paintPhoto(ctx, im, matrix);
   else if (
     !clean &&
-    !p.ink.length && !p.tone && !p.lines && mode !== artMode &&
+    !p.ink.length &&
+    !p.tone &&
+    !p.lines &&
+    mode !== artMode &&
     !["Zeichnen", "Radierer"].includes(mode)
   ) {
     ctx.fillStyle = "#f7f7f8";
@@ -815,7 +819,9 @@ function panelUI() {
         "</div>"
       : "") +
     "</div>" +
-    (mode === "Auswahl" ? objectToolbar() : "") +
+    (mode === "Auswahl"
+      ? protectionToolbar() + (artworkOnly ? "" : objectToolbar())
+      : "") +
     body;
   if (mode === artMode) paintArtTiles();
   const chars = a.querySelector('[data-fx-section="glyph"]');
@@ -897,7 +903,12 @@ function ui() {
     .map(
       ([name, k]) =>
         (name === "Zeichnen" ? "<hr>" : "") +
-        btn("tool:" + name, k, name, mode === name || (mode === artMode && name === "Effekte") ? "on" : ""),
+        btn(
+          "tool:" + name,
+          k,
+          name,
+          mode === name || (mode === artMode && name === "Effekte") ? "on" : "",
+        ),
     )
     .join("");
   $("#title").innerHTML =
@@ -952,6 +963,7 @@ $("#export").onclick = () =>
   dialog(
     "Exportieren",
     wide("print", "printer", "Druckausgabe & PDF", "yellow") +
+      wide("review", "check", "Comic prüfen") +
       wide("psd", "layers", "Seite als PSD mit Ebenen") +
       wide("png", "file-image", "Aktuelle Seite als PNG") +
       wide("save", "save", "Projekt speichern (.comic)") +
@@ -971,6 +983,7 @@ $("#title").onclick = () =>
 function switchPage(n) {
   reshape = false;
   cutter = false;
+  artworkOnly = false;
   page = n;
   pi = 0;
   clearObjectSelection();
@@ -982,7 +995,8 @@ function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
       studioTitle,
-      wide("news", "book-open", "Was ist neu?") +
+      wide("manual", "book-open", "Bebildertes Handbuch · F1", "yellow") +
+        wide("news", "book-open", "Was ist neu?") +
         studioWebsite +
         "<p>Unter Effekte oder Bilder öffnet „Raster &amp; Aktionslinien“ die Panel-Effekte. Wähle ein Panel, dann ein Raster und bei Bedarf Linien dazu. Tempo betont Bewegung, Fokus lenkt den Blick nach innen und Explosion strahlt nach außen. Tippe ins Panel, um den Mittelpunkt zu versetzen. Auf undurchsichtigen Bildern bleibt die Option „Hinter das Bild legen“ am besten aus.</p>" +
         "<p>Ziehe eine Sprechblasenspitze so, dass die gestrichelte Verlängerung auf den Mund zeigt. Bei Gedankenblasen ziele auf den Kopf. Vermeide Stellen, an denen sich zwei Umrisse gerade eben berühren.</p>" +
@@ -996,7 +1010,10 @@ function selectTool(t) {
   cutter = false;
   pendingCue = null;
   if (t === "Skript" || t === artMode) toggleProperties(true);
-  if (t === artMode && !active()[artTrack]) artTrack = active().lines ? "lines" : "tone";
+  if (t === artMode && !active()[artTrack])
+    artTrack = active().lines ? "lines" : "tone";
+  if (!["Bilder", "Zeichnen", "Radierer", "Hand", "Panels"].includes(t))
+    artworkOnly = false;
   mode = t;
   clearObjectSelection();
   $("aside").scrollTop = 0;
@@ -1024,6 +1041,11 @@ document.addEventListener("click", (e) => {
     refreshPalette();
     return persist();
   }
+  if (a === "manual") return manualDialog();
+  if (a === "review") return comicReview();
+  if (a === "archive") return projectArchive();
+  if (a === "archiveDownload") return exportProject(true);
+  if (objectViewAction(a)) return;
   if (artAction(a, v, p) || objectAction(a, v)) return;
   if (imageAction(a, v, p)) return;
   if (a === "brushEdit") return openBrushEditor();
@@ -1350,6 +1372,18 @@ document.addEventListener("keydown", (e) => {
   if (e.target.id === "points" && e.key === "Enter") e.target.blur();
 });
 document.addEventListener("keydown", (e) => {
+  // Saving during a text edit must not open the browser's Save Page dialog.
+  if (!modal.open && !drag && !projectBusy) {
+    const saveKey =
+      (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "s";
+    if (saveKey || e.key === "F1") {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (!inline.hidden) inline.blur();
+      if (!saveKey) return manualDialog();
+      return e.shiftKey ? projectArchive() : exportProject();
+    }
+  }
   // With a text selection, keep the browser's native clipboard shortcuts.
   if (
     inline.contains(e.target) &&
@@ -1378,6 +1412,7 @@ document.addEventListener("keydown", (e) => {
     $(e.shiftKey || e.key === "y" ? "#redo" : "#undo").click();
   }
   if (!drag && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) {
+    if (e.key.toLowerCase() === "a") return toggleArtwork();
     if (e.key.toLowerCase() === "r") return openReader();
     if (e.key.toLowerCase() === "g") return toggleGuidance("grid");
     if (e.key.toLowerCase() === "h") return toggleGuidance("show");
@@ -1411,10 +1446,13 @@ function point(e) {
   return [(e.clientX - r.left) * k, (e.clientY - r.top) * k, k];
 }
 const hitPanel = (x, y) => rects().findIndex((r) => inPanel(r, x, y));
-function hitLetter(x, y, k) {
+function hitLetter(x, y, k, includeLocked = false) {
+  if (artworkOnly) return -1;
   // A nearby copy's enlarged touch target must not cover the original.
   let nearby = -1;
   for (let i = boxes.length - 1; i >= 0; i--) {
+    const target = pg().items[i];
+    if (target.hidden || (target.locked && !includeLocked)) continue;
     const r = boxes[i],
       a = ((pg().items[i].angle || 0) * Math.PI) / 180;
     const dx = x - r.x,
@@ -1572,6 +1610,15 @@ canvas.onpointerdown = (e) => {
     startInkPath(drag, pen, e.pointerType, hasInk);
     return updateInkPath(drag, e);
   }
+  if (
+    ["Auswahl", "Sprechblase", "Text", "Effekte", "Caption", "Skript"].includes(
+      mode,
+    ) &&
+    pg().items[hitLetter(x, y, k, true)]?.locked
+  ) {
+    toast("Objekt gesperrt · Ansicht → Textobjekte verwalten");
+    return;
+  }
   if (mode === "Skript") {
     if (pendingCue !== null) placeCue(pendingCue, x, y);
     else {
@@ -1622,7 +1669,10 @@ canvas.onpointerdown = (e) => {
   if (mode === "Text") {
     e.preventDefault();
     const existing = boxes.findLastIndex(
-      (r) => Math.abs(x - r.x) <= r.w / 2 && Math.abs(y - r.y) <= r.h / 2,
+      (r, i) =>
+        editableObject(pg().items[i]) &&
+        Math.abs(x - r.x) <= r.w / 2 &&
+        Math.abs(y - r.y) <= r.h / 2,
     );
     if (existing >= 0) {
       selected = existing;
@@ -1981,6 +2031,7 @@ canvas.onpointerup =
             i = boxes.findIndex(
               (r, i) =>
                 i !== selected &&
+                editableObject(pg().items[i]) &&
                 pg().items[i].shape < 4 &&
                 Math.abs(b.tx - r.x) < r.w / 2 &&
                 Math.abs(b.ty - r.y) < r.h / 2,
@@ -1994,7 +2045,8 @@ canvas.onpointerup =
           }
         }
         drag.cropPreview?.remove();
-        const refresh = ["tail", "bend", "guide"].includes(drag.kind) || drag.matches?.length;
+        const refresh =
+          ["tail", "bend", "guide"].includes(drag.kind) || drag.matches?.length;
         drag = null;
         if (refresh) drawVectors();
         persist();
@@ -2062,8 +2114,8 @@ function outputResolution(print) {
   canvas.width = ink.width = print ? 2480 : 1600;
   canvas.height = ink.height = print ? 3508 : 2263;
 }
-function exportProject() {
-  let data = projectData();
+function exportProject(portable = false) {
+  let data = projectData(portable === true);
   let url = URL.createObjectURL(
     new Blob([JSON.stringify(data)], {
       type: "application/json",
@@ -2098,8 +2150,14 @@ $("#projectFile").onchange = async (e) => {
           p.items[i] = { ...base, ...b };
         }
       }
-      for (let [i, p] of Object.entries(data.profiles || {}))
-        profiles[i >= 6 ? fontIds[i - 6] : i] ??= p;
+      data.doc.fontProfiles = {};
+      for (const [i, p] of Object.entries(data.profiles || {})) {
+        if (!/^\d+$/.test(i) || +i >= 6 + fontIds.length) throw Error();
+        const key = +i >= 6 ? fontIds[+i - 6] : +i;
+        const saved = { ...p, features: { ...p.features } };
+        profiles[key] ??= structuredClone(saved);
+        data.doc.fontProfiles[key] = saved;
+      }
       await changeBook(data.doc);
     } catch {
       if (modal.open) modal.close();

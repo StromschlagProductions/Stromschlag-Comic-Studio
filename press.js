@@ -4,6 +4,7 @@ function pressOptions(p = doc.press) {
   const number = (v, max, fallback) =>
     Number.isFinite(v) ? clamp(v, 0, max) : fallback;
   return {
+    ...productionOptions(p),
     dpi: p?.dpi === 600 ? 600 : 300,
     bleed: number(p?.bleed, 10, 0),
     safe: number(p?.safe, 30, 5),
@@ -67,6 +68,7 @@ function pressCheck(o, indices) {
       if (ppi < o.dpi) notes.push([i, `Panel ${j + 1} · ${ppi} ppi`]);
     });
     sheet.items.forEach((b, j) => {
+      if (b.hidden) return;
       const { x, y, w, h } = measure(b),
         a = ((b.angle || 0) * Math.PI) / 180;
       const dx =
@@ -103,7 +105,7 @@ function pressDialog() {
     "Druckausgabe",
     `<div id="press">
     <div class="pressGrid">
-    <label>Umfang<select id="pressRange"><option>Alle Seiten (${doc.pages.length})</option><option>Seite ${page + 1}</option></select></label>
+    <label>Umfang<select id="pressRange"><option>Alle Seiten (${doc.pages.length})</option><option>Seite ${page + 1}</option>${doc.pages.length > 2 ? "<option>Innenteil ohne Umschlag</option>" : ""}</select></label>
     <label>PDF-Auflösung<select id="pressDpi"><option>300 ppi</option><option ${o.dpi === 600 ? "selected" : ""}>600 ppi</option></select></label>
     ${field("bleed", "Beschnitt (mm)", 10)}${field("safe", "Sicherheitsrand (mm)", 30)}
     ${field("binding", "Bundversatz (mm)", 5)}
@@ -111,17 +113,23 @@ function pressDialog() {
     ${toggle("marks", "Schnittmarken")}${toggle("guides", "Hilfslinien im Editor")}</div>
     <div id="pressInfo"></div>
     <details id="pressNotes"><summary></summary><div></div></details>
+    <button class="wide border" data-act="review">Gesamten Comic prüfen</button>
+    ${productionUI(o)}
     <button class="wide border" id="pressPreview">Doppelseiten ansehen</button>
     <button class="wide yellow" id="pressSave">PDF herunterladen</button>
     <button class="wide border" id="pressVector">PDF mit Vektorpfaden</button>
     <button class="wide border" id="pressPrint">Browserdruck · Vektorlettering</button>
-    <p>Standard-PDF als RGB-Rasterbild. Vektor-PDF mit Schriftpfaden für unterstützte Schriften. Browserdruck mit 300 ppi für Bilder, Maßstab 100 % wählen. Kein PDF/X.</p>
+    <p>Standard-PDF als RGB-Rasterbild. Vektor-PDF mit Schriftpfaden für unterstützte Schriften. Browserdruck mit 300 ppi für Bilder, Maßstab 100 % wählen. Für CMYK oben ein Druckprofil laden.</p>
     </div><div id="spread" hidden></div>`,
   );
+  const all = doc.pages.map((_, i) => i);
   const indices = () =>
-    $("#pressRange").selectedIndex ? [page] : doc.pages.map((_, i) => i);
+    [all, [page], all.slice(1, -1)][$("#pressRange").selectedIndex];
+  let lastCheck = "",
+    findings;
   function update() {
     o = pressOptions({
+      ...getProduction(),
       dpi: $("#pressDpi").selectedIndex ? 600 : 300,
       bleed: +$("#press-bleed").value,
       safe: +$("#press-safe").value,
@@ -131,7 +139,19 @@ function pressDialog() {
       left: !!$("#pressSide").selectedIndex,
     });
     const { w, h, right, shift } = pressGeometry(o, page);
-    const { notes, min } = pressCheck(o, indices());
+    const signature = [
+      o.dpi,
+      o.bleed,
+      o.safe,
+      o.binding,
+      o.left,
+      $("#pressRange").selectedIndex,
+    ].join("/");
+    if (signature !== lastCheck) {
+      findings = pressCheck(o, indices());
+      lastCheck = signature;
+    }
+    const { notes, min } = findings;
     $("#pressInfo").innerHTML =
       `<strong>A4 · 210 × 297 mm</strong> · PDF ${+w.toFixed(2)} × ${+h.toFixed(2)} mm<br>Seite ${page + 1} ${right ? "rechts" : "links"} · ${Math.abs(shift)} mm nach ${right ? "rechts" : "links"}${o.bleed ? "<br>Der Beschnitt verwendet die Seitenfarbe. Beim ungeteilten Cover wird das Bild mit Zeichnungen dafür leicht vergrößert." : ""}${min < Infinity ? "<br>Niedrigste Bildauflösung · " + min + " ppi" : ""}`;
     $("#pressNotes summary").textContent = notes.length
@@ -144,13 +164,21 @@ function pressDialog() {
             `<button data-jump="${i}">S. ${i + 1} · ${msg}</button>`,
         )
         .join("") || "Bildauflösung und Textabstände geprüft.";
-    $("#pressSave").textContent = `PDF herunterladen · ${o.dpi} ppi`;
+    $("#pressSave").textContent = $("#useICC").checked
+      ? "PDF/X-4 · CMYK herunterladen"
+      : `PDF herunterladen · ${o.dpi} ppi`;
+    jacketPreview(o);
   }
   function apply() {
     doc.press = o;
     persist();
     drawVectors();
   }
+  setupProduction(o, () => {
+    update();
+    apply();
+    return o;
+  });
   $("#pressPreview").onclick = () => {
     update();
     apply();
@@ -158,7 +186,13 @@ function pressDialog() {
   };
   $("#press").oninput = update;
   $("#press").onchange = (e) => {
-    if (e.target.type === "number") e.target.value = o[e.target.id.slice(6)];
+    if (e.target.type === "number") {
+      const k =
+        { spine: "spine", folioFrom: "from", folioStart: "number" }[
+          e.target.id
+        ] || e.target.id.slice(6);
+      e.target.value = o[k];
+    }
     apply();
   };
   $("#pressNotes").onclick = (e) => {
@@ -176,7 +210,11 @@ function pressDialog() {
       const pages = indices();
       modal.close();
       runPress(
-        { ...o, vector: id === "pressVector" },
+        {
+          ...o,
+          vector: id === "pressVector",
+          icc: id === "pressSave" && $("#useICC").checked ? printICC : null,
+        },
         pages,
         id !== "pressPrint",
       );
@@ -201,7 +239,15 @@ async function runPress(o, pages, pdf) {
       const href = URL.createObjectURL(file);
       download(
         href,
-        doc.name + (pages.length === 1 ? "-" + (pages[0] + 1) : "") + ".pdf",
+        doc.name +
+          (o.format === "booklet"
+            ? "-Broschüre"
+            : o.format === "jacket"
+              ? "-Umschlag"
+              : "") +
+          (o.icc ? "-CMYK" : "") +
+          (pages.length === 1 ? "-" + (pages[0] + 1) : "") +
+          ".pdf",
       );
       setTimeout(() => URL.revokeObjectURL(href), 60000);
     } else await printPages(o, pages, job);
@@ -211,6 +257,8 @@ async function runPress(o, pages, pdf) {
         toast("Vektorpfade nicht verfügbar. Bitte Browserdruck verwenden.");
         return;
       }
+      if (o.format || o.icc)
+        return toast("Ausgabe fehlgeschlagen · " + error.message);
       console.error(error);
       toast(
         "Ausgabe fehlgeschlagen. Einzelne Seite oder Browserdruck versuchen.",
@@ -271,7 +319,7 @@ function paintStrip(i, target, scratch, width, height, y) {
   return c;
 }
 // Feed a single lossless image per page in strips to avoid a 35 MP canvas at 600 ppi.
-async function imageStream(i, dpi, job, paths, zoom) {
+async function imageStream(i, dpi, job, paths, zoom, icc) {
   const width = Math.round((210 * zoom * dpi) / 25.4),
     height = Math.round((297 * zoom * dpi) / 25.4);
   const target = document.createElement("canvas"),
@@ -306,7 +354,8 @@ async function imageStream(i, dpi, job, paths, zoom) {
         data[b++] = data[a + 1];
         data[b++] = data[a + 2];
       }
-      await writer.write(new Uint8Array(data.buffer, 0, width * h * 3));
+      const rgb = new Uint8Array(data.buffer, 0, width * h * 3);
+      await writer.write(icc ? icc.convert(rgb) : rgb);
     }
   } finally {
     target.width = scratch.width = 0;
@@ -337,61 +386,74 @@ async function buildPDF(o, indices, job) {
   const pt = (mm) => +((mm * 72) / 25.4).toFixed(5);
   append("%PDF-1.6\n%");
   append(new Blob([new Uint8Array([226, 227, 207, 211, 10])]));
-  object(1, "/Type /Catalog /Pages 2 0 R");
-  for (const i of indices) {
-    checkJob(job, i);
-    const { w, h, edge, extra, marks, shift } = pressGeometry(o, i);
-    const zoom = coverZoom(i, o),
-      bleed = zoom > 1 ? o.bleed : 0;
-    const paths = o.vector ? exportPaths(i) : null;
-    const { width, height, bytes } = await imageStream(
-      i,
-      o.dpi,
-      job,
-      paths,
-      zoom,
-    );
+  const trailer = o.icc ? pdfXHeader(o.icc, object) : "";
+  if (!o.icc) object(1, "/Type /Catalog /Pages 2 0 R");
+  for (const sheet of printSheets(o, indices)) {
+    const { w, h, edge, extra, marks } = sheet;
     const id = Math.max(3, offsets.length);
-    const forms = (paths?.forms || [])
-      .map((stream, j) => {
-        const ref = id + 3 + j;
-        object(
-          ref,
-          `/Type /XObject /Subtype /Form /BBox [0 0 1000 ${H}] /Group << /S /Transparency /I true /CS /DeviceRGB >> /Resources << ${paths.resources} >>`,
-          stream,
-        );
-        return `/Bubble${j} ${ref} 0 R`;
-      })
-      .join(" ");
     kids.push(id + " 0 R");
     const box = (n) => `[${pt(n)} ${pt(n)} ${pt(w - n)} ${pt(h - n)}]`;
+    let next = id + 2,
+      content = "",
+      refs = "",
+      resources = "";
+    for (const [j, slot] of sheet.slots.entries()) {
+      const { i, x, y, scale, shift, zoom } = slot;
+      if (i == null) continue;
+      checkJob(job, i);
+      const paths = o.vector ? exportPaths(i) : null;
+      const { width, height, bytes } = await imageStream(
+        i,
+        o.dpi,
+        job,
+        paths,
+        zoom,
+        o.icc,
+      );
+      const im = next++;
+      const name = "Art" + j;
+      object(
+        im,
+        `/Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace ${o.icc ? "/DeviceCMYK" : "/DeviceRGB"} /BitsPerComponent 8 /Filter /FlateDecode`,
+        bytes,
+      );
+      refs += ` /${name} ${im} 0 R`;
+      if (paths) {
+        resources = paths.resources;
+        paths.forms.forEach((stream, k) => {
+          const ref = next++;
+          object(
+            ref,
+            `/Type /XObject /Subtype /Form /BBox [0 0 1000 ${H}] /Group << /S /Transparency /I true /CS /DeviceRGB >> /Resources << ${paths.resources} >>`,
+            stream,
+          );
+          refs += ` /Bubble${k} ${ref} 0 R`;
+        });
+      }
+      const bleed = o.format === "booklet" ? 0 : o.bleed;
+      const l = slot.right ? 0 : bleed,
+        r = slot.left ? 0 : bleed;
+      const inset = zoom > 1 ? bleed : 0;
+      const rect = (a, b, c) =>
+        `${pt(x - a)} ${pt(y - c)} ${pt(210 * scale + a + b)} ${pt(297 * scale + 2 * c)} re`;
+      const paper = pdfColor(doc.pages[i].paperColor || "#ffffff", o.icc);
+      content += `q ${paper} ${rect(l, r, bleed)} f
+${rect(Math.min(l, inset), Math.min(r, inset), inset)} W n
+q ${pt(210 * scale * zoom)} 0 0 ${pt(297 * scale * zoom)} ${pt(x + shift - 105 * (zoom - 1))} ${pt(y - 148.5 * (zoom - 1))} cm /${name} Do Q
+${paths ? `${pt(0.21)} 0 0 -${pt(0.21)} ${pt(x + shift)} ${pt(y + 297)} cm\n${paths.content}` : ""} Q\n`;
+    }
+    content += pdfExtras(o, sheet, pt);
+    content +=
+      (o.icc ? "0 0 0 1 K" : "0 G") +
+      " 0.25 w\n" +
+      marks
+        .map(([x, y, u, v]) => `${pt(x)} ${pt(y)} m ${pt(u)} ${pt(v)} l S`)
+        .join("\n");
     object(
       id,
-      `/Type /Page /Parent 2 0 R /MediaBox ${box(0)} /TrimBox ${box(edge)} /BleedBox ${box(extra)} /Resources << ${paths?.resources || ""} /XObject << /Art ${id + 1} 0 R ${forms} >> >> /Contents ${id + 2} 0 R`,
+      `/Type /Page /Parent 2 0 R /MediaBox ${box(0)} /TrimBox ${box(edge)} /BleedBox ${box(extra)} /Resources << ${resources} /XObject << ${refs} >> >> /Contents ${id + 1} 0 R`,
     );
-    object(
-      id + 1,
-      `/Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode`,
-      bytes,
-    );
-    const rgb = (doc.pages[i].paperColor || "#ffffff")
-      .slice(1)
-      .match(/../g)
-      .map((s) => (parseInt(s, 16) / 255).toFixed(6))
-      .join(" ");
-    const lines = marks
-      .map(([x, y, u, v]) => `${pt(x)} ${pt(y)} m ${pt(u)} ${pt(v)} l S`)
-      .join("\n");
-    object(
-      id + 2,
-      "",
-      `q ${rgb} rg ${pt(extra)} ${pt(extra)} ${pt(w - 2 * extra)} ${pt(h - 2 * extra)} re f
-${pt(edge - bleed)} ${pt(edge - bleed)} ${pt(210 + 2 * bleed)} ${pt(297 + 2 * bleed)} re W n
-q ${pt(210 * zoom)} 0 0 ${pt(297 * zoom)} ${pt(edge + shift - 105 * (zoom - 1))} ${pt(edge - 148.5 * (zoom - 1))} cm /Art Do Q
-${paths ? `${pt(0.21)} 0 0 -${pt(0.21)} ${pt(edge + shift)} ${pt(edge + 297)} cm\n${paths.content}` : ""} Q
-0 G 0.25 w
-${lines}`,
-    );
+    object(id + 1, "", content);
   }
   object(2, `/Type /Pages /Count ${kids.length} /Kids [${kids.join(" ")}]`);
   const start = offset;
@@ -399,7 +461,7 @@ ${lines}`,
   for (const n of offsets.slice(1))
     append(String(n).padStart(10, "0") + " 00000 n \n");
   append(
-    `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF\n`,
+    `trailer\n<< /Size ${offsets.length} /Root 1 0 R${trailer} >>\nstartxref\n${start}\n%%EOF\n`,
   );
   return new Blob(parts, { type: "application/pdf" });
 }
@@ -437,6 +499,11 @@ async function printPages(
       img.style.transform = "scale(" + zoom + ")";
       trim.append(img, svg);
       sheet.append(trim);
+      if (folio(o, i))
+        sheet.insertAdjacentHTML(
+          "beforeend",
+          `<svg viewBox="0 0 210 297" style="position:absolute;left:${edge}mm;top:${edge}mm;width:210mm;height:297mm">${folioSVG(o, i)}</svg>`,
+        );
       root.append(sheet);
       await img.decode();
     }
@@ -480,6 +547,11 @@ function spreadPreview(o) {
       side.style.background = doc.pages[i].paperColor || "#fff";
       side.style.setProperty("--shift", (shift / 210) * 100 + "%");
       canvas.style.transform = "scale(" + coverZoom(i, o) + ")";
+      if (folio(o, i))
+        svg.insertAdjacentHTML(
+          "beforeend",
+          `<g transform="scale(${1 / mmUnit})">${folioSVG(o, i)}</g>`,
+        );
       side.append(canvas, svg);
     }
     scratch.width = 0;

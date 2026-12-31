@@ -33,16 +33,22 @@ function renderThumb(el) {
   const vector = sheetVector(i);
   el.replaceChildren(target, vector);
 }
+// Keep edits made just before a page switch, but do not repaint every
+// other visible page after each stroke. Font calibration affects the whole book.
 let refreshTimer;
-function queueThumb() {
+const dirtyThumbs = new Set();
+function queueThumb(all = false) {
   if (pageStrip.hidden) return;
+  if (all) doc.pages.forEach((_, i) => dirtyThumbs.add(i));
+  else dirtyThumbs.add(page);
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(() => {
-    if (pageStrip.hidden) return;
+    if (pageStrip.hidden) return dirtyThumbs.clear();
     if (drag) return queueThumb();
     syncStrip();
     for (const el of pageStrip.querySelectorAll("[data-thumb]:not(:empty)"))
-      renderThumb(el);
+      if (dirtyThumbs.has(+el.dataset.thumb)) renderThumb(el);
+    dirtyThumbs.clear();
   }, 240);
 }
 function pageGroup(i, double = pairs) {

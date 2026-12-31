@@ -3,7 +3,7 @@ let pencilOnly = true,
   db,
   timer,
   uiScale = 100;
-function projectData() {
+function projectData(portable = false) {
   let images = {},
     used = new Set();
   for (let p of doc.pages) {
@@ -17,9 +17,29 @@ function projectData() {
     ids = {};
   for (let i of used) {
     ids[i] = i < 6 ? i : 5 + fileFonts.push(customFonts[i - 6]);
-    if (profiles[i]) settings[ids[i]] = profiles[i];
+    settings[ids[i]] = structuredClone(profile(i));
   }
-  for (let p of copy.pages) for (let b of p.items) b.font = ids[b.font];
+  delete copy.fontProfiles;
+  const samples = new Map();
+  for (const p of copy.pages) {
+    for (const b of p.items) b.font = ids[b.font];
+    if (portable)
+      for (const q of p.panels) {
+        if (!q.img?.startsWith("sample")) continue;
+        if (!samples.has(q.img)) {
+          const asset = assets[q.img],
+            [, , w, h] = asset.crop;
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          c.getContext("2d").drawImage(asset.image, ...asset.crop, 0, 0, w, h);
+          const id = "image" + Math.random();
+          images[id] = c.toDataURL();
+          samples.set(q.img, id);
+        }
+        q.img = samples.get(q.img);
+      }
+  }
   return {
     version: 2,
     doc: copy,
@@ -97,9 +117,11 @@ function validateProject(data) {
           Number.isFinite,
         ) ||
         !Array.isArray(q.ink) ||
-        !validLayers(q) || !validArt(q)
+        !validLayers(q) ||
+        !validArt(q)
       )
         throw Error();
+      if (q.img?.startsWith("image") && !data.images?.[q.img]) throw Error();
       if (q.img && !/^(sample[012]|image[.0-9e-]+)$/.test(q.img)) throw Error();
     }
     for (let b of p.items) {
@@ -117,7 +139,7 @@ function validateProject(data) {
           if (b.shape !== 4 || !validFX(v)) throw Error();
         } else if (k === "cue") {
           if (typeof v !== "string") throw Error();
-        } else if (k === "lettering") {
+        } else if (["lettering", "hidden", "locked"].includes(k)) {
           if (typeof v !== "boolean") throw Error();
         } else if (["fill", "color", "border"].includes(k)) {
           if (!/^#[a-f0-9]{6}$/i.test(v)) throw Error();
@@ -205,6 +227,7 @@ async function decodeVector(svg) {
 }
 const categories = ["Dialog", "Titel", "Soundwords", "Erzähler", "Standard"];
 function profile(i) {
+  if (doc.fontProfiles?.[i]) return doc.fontProfiles[i];
   return (profiles[i] ??= {
     category: [0, 2, 4, 4, 4, 4][i] ?? 0,
     scale: 100,
@@ -225,7 +248,7 @@ const features = {
 function collections() {
   return [
     ...new Set(
-      Object.values(profiles)
+      Object.values({ ...profiles, ...doc.fontProfiles })
         .map((p) => p.collection)
         .filter((v) => typeof v === "string" && v),
     ),
@@ -494,7 +517,9 @@ function choose(i) {
             "</option>",
         )
         .join("") +
-      "</select></label><p>Profil gilt für diese Schrift im ganzen Studio. Die Nummern 1 bis 6 wählen Alternativen, sofern der Schnitt sie enthält. Kontextvarianten steuern automatische Wechsel. Die Wirkung hängt von Schrift und Browser ab.</p>",
+      "</select></label><p>Profil gilt für diese Schrift " +
+      (doc.fontProfiles?.[i] ? "in diesem Projekt" : "im ganzen Studio") +
+      ". Die Nummern 1 bis 6 wählen Alternativen, sofern der Schnitt sie enthält. Kontextvarianten steuern automatische Wechsel. Die Wirkung hängt von Schrift und Browser ab.</p>",
   );
   $("#collection").onchange = (e) => {
     p.collection = e.target.value.trim();
@@ -527,6 +552,7 @@ function choose(i) {
     refreshSamples();
     draw();
     persist();
+    queueThumb(true);
   };
 }
 function setupLibrary() {
@@ -694,6 +720,8 @@ function setupChrome() {
       ["new", "Neues Projekt"],
       ["open", "Projekt öffnen"],
       ["save", "Projekt speichern"],
+      ["archive", "Projektarchiv"],
+      ["review", "Comic prüfen"],
       ["export", "Exportieren"],
     ],
     Bearbeiten: [
@@ -709,6 +737,8 @@ function setupChrome() {
       ["pageOptions", "Seiten verwalten"],
     ],
     Ansicht: [
+      ["objectManager", "Textobjekte verwalten"],
+      ["artwork", "Nur Artwork (A)"],
       ["reader", "Lesemodus (R)"],
       ["guides", "Raster & Hilfslinien"],
       ["pageOptions", "Seitenleiste ein-/ausblenden"],
@@ -724,7 +754,12 @@ function setupChrome() {
         .slice(0, -1)
         .map((t) => ["tool:" + t, t]),
     ],
-    Hilfe: [["tool:Hilfe", "Bedienung"], ["news", "Was ist neu?"], ["website"]],
+    Hilfe: [
+      ["manual", "Handbuch (F1)"],
+      ["tool:Hilfe", "Bedienung"],
+      ["news", "Was ist neu?"],
+      ["website"],
+    ],
   };
   $("#menus").innerHTML = Object.entries(menus)
     .map(

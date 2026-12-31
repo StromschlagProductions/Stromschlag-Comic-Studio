@@ -139,7 +139,7 @@ const freshLetter = () => ({ x: 0, y: 0, turn: 0, scale: 100 });
 const precise = (n) => Math.round(n * 100) / 100;
 function calcFX(b, r, width) {
   const f = b.fx,
-    font = Object.entries(profiles[b.font]?.features || {}).some(
+    font = Object.entries(profile(b.font)?.features || {}).some(
       ([key, value]) => key !== "kern" && value,
     )
       ? null

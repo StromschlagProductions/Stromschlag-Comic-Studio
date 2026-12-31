@@ -1,6 +1,15 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "0.9.9",
+    "Druckvorbereitung, Comic-Prüfung und Projektarchiv",
+    "Unter Druckausgabe kannst du Seitenzahlen einfügen, eine Broschüre für den Duplexdruck erzeugen oder einen ganzen Umschlag mit Rücken gestalten.",
+    "Ein lokales CMYK-Druckprofil ermöglicht den Farbvergleich und die PDF/X-4-Ausgabe mit eingebettetem Profil. Vor dem Auflagendruck mit der Druckerei prüfen.",
+    "Datei → Comic prüfen sucht im ganzen Heft nach leeren Panels, fehlenden Zeichen, knappen Rändern und möglichen Kollisionen. Ein Klick springt zur Seite.",
+    "Objekte lassen sich sperren und ausblenden. A schaltet die reine Artwork-Ansicht im Editor um.",
+    "Strg+S speichert eine Projektdatei, Strg+Umschalt+S öffnet das Projektarchiv. Importierte Schriftprofile gelten im jeweiligen Projekt. F1 öffnet das Handbuch.",
+  ],
+  [
     "0.9.7",
     "Comic-Raster, Aktionslinien und gleiche Abstände",
     "Unter Effekte oder Bilder öffnet „Raster & Aktionslinien“ sechs Vorschauen. Kombiniere pro Panel Punkte, Schraffur oder Kreuzschraffur mit Tempo, Fokus oder Explosion. Den Mittelpunkt kannst du direkt im Panel setzen.",

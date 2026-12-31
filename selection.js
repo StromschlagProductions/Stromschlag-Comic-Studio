@@ -7,7 +7,9 @@ function selectionIndices() {
   return item() ? [selected, ...moreSelected].sort((a, b) => a - b) : [];
 }
 function setObjectSelection(indices) {
-  [selected = -1, ...moreSelected] = indices;
+  [selected = -1, ...moreSelected] = indices.filter((i) =>
+    editableObject(pg().items[i]),
+  );
 }
 function clearObjectSelection() {
   setObjectSelection([]);
@@ -219,6 +221,7 @@ function pasteObjects(clip) {
 }
 function objectAction(a, v) {
   const indices = selectionIndices();
+  if (a === "multiPick" || a === "selectObjects") artworkOnly = false;
   if (a === "distribute") {
     distributeObjects(indices, v === "vertical");
   } else if (a === "multiPick") {
@@ -232,6 +235,7 @@ function objectAction(a, v) {
     setObjectSelection(pg().items.map((_, i) => i));
     ui();
   } else if (a === "member") {
+    if (!editableObject(pg().items[+v])) return true;
     clearObjectSelection();
     selected = +v;
     ui();
@@ -360,6 +364,7 @@ function selectionPanel() {
     .join("");
   const members = pg()
     .items.map((b, i) => {
+      if (!editableObject(b)) return "";
       const on = indices.includes(i);
       const label = b.fx
         ? "Effekt"

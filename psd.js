@@ -76,8 +76,13 @@ async function exportPSD() {
         for (const [key, names] of Object.entries(artTracks)) {
           const a = p[key];
           if (!a || a.behind !== behind) continue;
-          clipped(() => paintArt(ctx, r, key, { ...a, hidden: false, opacity: 100 }));
-          push(prefix + names[a.kind], region, {visible: !a.hidden, opacity: a.opacity});
+          clipped(() =>
+            paintArt(ctx, r, key, { ...a, hidden: false, opacity: 100 }),
+          );
+          push(prefix + names[a.kind], region, {
+            visible: !a.hidden,
+            opacity: a.opacity,
+          });
         }
       }
       artwork(true);
@@ -110,11 +115,12 @@ async function exportPSD() {
               : "Sprechblase") +
           " · " +
           b.text.slice(0, 30).replace(/\s+/g, " "),
-        svgItem(b, j, true),
+        svgItem({ ...b, hidden: false }, j, true),
         b.font,
+        b.hidden,
       ]),
     ]);
-    for (const [label, body, font] of parts) {
+    for (const [label, body, font, hidden] of parts) {
       if (!body) continue;
       check();
       progress.textContent = label;
@@ -142,7 +148,8 @@ async function exportPSD() {
             y0 = Math.min(y, y0);
             y1 = y;
           }
-      if (x1 >= x0) push(label, [x0, y0, x1 - x0 + 1, y1 - y0 + 1]);
+      if (x1 >= x0)
+        push(label, [x0, y0, x1 - x0 + 1, y1 - y0 + 1], { visible: !hidden });
     }
     check();
     const bytes = StudioIO.writePsd({

@@ -219,7 +219,13 @@ function alignPoint(d, x, y, k, bypass, extent = [0, 0]) {
       for (const edge of edges) any(edge);
     }
     boxes.forEach((box, i) => {
-      if (i === selected || moreSelected.includes(i)) return;
+      if (
+        artworkOnly ||
+        pg().items[i].hidden ||
+        i === selected ||
+        moreSelected.includes(i)
+      )
+        return;
       const center = axis ? box.y : box.x;
       const half = guideBounds(box, pg().items[i].angle)[axis];
       test(center);
@@ -296,7 +302,13 @@ function gapSnap(axis, x, y, extent, tolerance) {
   const before = [],
     after = [];
   boxes.forEach((box, i) => {
-    if (i === selected || moreSelected.includes(i)) return;
+    if (
+      artworkOnly ||
+      pg().items[i].hidden ||
+      i === selected ||
+      moreSelected.includes(i)
+    )
+      return;
     const size = guideBounds(box, pg().items[i].angle);
     if (
       Math.abs((axis ? box.x : box.y) - cross) >=

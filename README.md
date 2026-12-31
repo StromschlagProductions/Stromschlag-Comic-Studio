@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.9.7
+# Stromschlag Comic Studio 0.9.9
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -10,9 +10,17 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - **Schriften** öffnet die Bibliothek. Mit der Titelleiste verschieben, unten rechts die Größe ändern und per Doppelklick auf die Titelleiste maximieren oder wiederherstellen. Der Browser merkt sich die Fensterposition, Größe und Ansicht. Die Übersicht zeigt mehrere Schriftproben nebeneinander, die Liste den vollständigen Text. Rechts steht das Schriftprofil, bei wenig Platz über **Profil** erreichbar.
 - In der Schriftbibliothek Dateien importieren, mit Pfeiltasten durchblättern und per Häkchen Kandidaten für den Filter Vergleich auswählen. Schriftprofile ändern alle Verwendungen im Browser. OpenType-Funktionen hängen von Schrift und Browser ab.
 - Die Projekte bleiben im lokalen Browserspeicher, soweit verfügbar. Über Datei zusätzlich als .comic sichern. Enthält verwendete importierte Schriften und Bilder. Vor Weitergabe Lizenzen prüfen. Keine Synchronisation zwischen Geräten.
-- Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Kein PDF/X. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
+- Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
 Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
+
+## Handbuch, Objektschutz und Archiv
+
+Unter **Hilfe → Handbuch** oder mit **F1** stehen neun durchsuchbare Kapitel mit Zeichnungen bereit. Das Handbuch funktioniert auch offline.
+
+Mit **Objekte** oder **Ansicht → Textobjekte verwalten** lassen sich Sprechblasen, Captions und Schriftzüge sperren und ausblenden. Bei Gruppen gilt das für alle Mitglieder. Gesperrte Objekte lassen sich weiterhin drucken und als Referenz für das Einrasten verwenden. Ausgeblendete Texte fehlen in der Leseansicht, im PDF und im PNG. Die PSD enthält sie als ausgeschaltete Ebenen. Mit **A** wechselst du kurz zur reinen Zeichnung, ohne den Export zu verändern.
+
+**Strg+S** speichert eine .comic-Datei. **Strg+Umschalt+S** oder **Datei → Projektarchiv** zeigt vor dem Download eine Übersicht der benötigten Ressourcen. Das Archiv enthält zusätzlich die benutzten Beispielmotive als eigenständige Bilder. Beim Öffnen in einem anderen Browser bleiben die mitgebrachten Schriftprofile dem importierten Projekt zugeordnet. Andere Projekte behalten ihre Einstellungen. Systemschriften, lokale Sicherungsstände, unbenutzte Schriftfamilien, globale Werkzeugvoreinstellungen und das Druckereiprofil werden nicht mitgegeben. Beim Weitergeben die Lizenz aller enthaltenen Schriftschnitte beachten. Verwende nur vertrauenswürdige Projektdateien und Druckprofile.
 
 ## Objekte auswählen, gruppieren und kopieren
 
@@ -124,11 +132,23 @@ Unter **Exportieren → Druckausgabe & PDF** die aktuelle Seite oder alle Seiten
 - **PDF herunterladen** erzeugt lokal verlustfrei komprimierte RGB-Rasterseiten mit 300 oder 600 ppi. Das A4-Endformat entspricht 2480 × 3508 oder 4961 × 7016 Pixeln. Bei vielen Seiten können große Dateien entstehen. Für den direkten Export braucht der Browser CompressionStream. Der Text ist hier Teil des Bildes.
 - **PDF mit Vektorpfaden** zeichnet Rahmen, Sprechblasen, Effekte und unterstützte Schriftzeichen als Pfade. Fotos und Zeichnungen bleiben Rasterbilder in der gewählten Auflösung. Der Text ist im PDF nicht durchsuchbar. Systemschriften, nachgebildete Schnitte, WOFF2 und spezielle OpenType-Varianten können den Browserdruck oder das Raster-PDF erfordern. Bei komplexer Schriftgestaltung die Ausgabe mit der Vorschau vergleichen.
 - **Browserdruck** nutzt SVG für Lettering und Rahmen über 300-ppi-Bilddaten. Für eine PDF im Druckdialog 100 % Maßstab, keine Ränder und keine Kopf- oder Fußzeilen wählen. Die Vektorerhaltung und die Unterstützung benutzerdefinierter Papiergrößen hängen vom Browser und Druckertreiber ab.
-- **Beschnitt** erweitert das Blatt mit der Seitenfarbe. Beim ungeteilten, unverformten Cover vergrößert das Studio das Bild samt Zeichnung zentriert bis in den Beschnitt. Schrift und Seitenformat bleiben gleich. Für Cover entfällt der Bundversatz. Bei anderen Seiten bleiben die Panelbilder innerhalb der Seite. Das direkte PDF enthält TrimBox und BleedBox. Schnittmarken belegen zusätzlich 6 mm je Seite. Bei 3 mm Beschnitt ergibt sich ohne Marken 216 × 303 mm, mit Marken 228 × 315 mm. Vor der Abgabe die Vorgaben der Druckerei prüfen. Es gibt keine CMYK-Konvertierung oder PDF/X-Zertifizierung.
+- **Beschnitt** erweitert das Blatt mit der Seitenfarbe. Beim ungeteilten, unverformten Cover vergrößert das Studio das Bild samt Zeichnung zentriert bis in den Beschnitt. Schrift und Seitenformat bleiben gleich. Für Cover entfällt der Bundversatz. Bei anderen Seiten bleiben die Panelbilder innerhalb der Seite. Das direkte PDF enthält TrimBox und BleedBox. Schnittmarken belegen zusätzlich 6 mm je Seite. Bei 3 mm Beschnitt ergibt sich ohne Marken 216 × 303 mm, mit Marken 228 × 315 mm. Vor der Abgabe die Vorgaben der Druckerei prüfen.
 - **Bundversatz** verschiebt das Motiv auf rechten Seiten nach rechts und auf linken nach links. Das Motiv behält seine Größe. Am Außenrand kann Inhalt abgeschnitten werden. Die Doppelseitenvorschau zeigt das beschnittene Ergebnis in Lesereihenfolge. Der Export enthält weiterhin Einzelseiten.
 - **Druckprüfung** warnt bei zu geringer effektiver Bildauflösung und bei Textobjekten nahe dem Seitenrand. Auf einen Hinweis klicken, um zur Seite zu springen. Hilfslinien erscheinen nur im Editor. Die Prüfung umfasst keine Schweifspitzen. Hochrechnen erzeugt keine zusätzlichen Bilddetails.
 
 Mit laufendem Server prüft `python3 tests/press.py` mit Playwright und PyMuPDF unter anderem die Seitenmaße, die Auflösung und den Bundversatz der erzeugten PDFs.
+
+## Vom Heft zum Druckbogen
+
+- **Datei → Comic prüfen** durchsucht das ganze Heft. Neben der bisherigen Druckprüfung gibt es Hinweise auf leere Panels, mögliche Textverluste, fehlende Schriftzeichen, fehlende Schnitte, fast berührende Konturen und sich kreuzende Schweife. Ein Klick öffnet die Seite. Gezackte Konturen und gebogene Schweife prüft das Studio näherungsweise. Systemschriften und nicht auslesbare Fonts erfordern eine Sichtprüfung.
+- Unter **Exportieren → Druckausgabe & PDF → Seitenzahlen, Umschlag & Broschüre** kannst du die Seitenzahl unten mittig oder am Außenrand platzieren. Die erste Seite und die erste Nummer sind getrennt einstellbar. Cover bleiben ohne Zahl, zählen aber bei der Nummerierung mit. Die Zahlen erscheinen in der Druckausgabe, nicht in der Projektzeichnung.
+- Für den **Umschlag** liegt die letzte Seite links, die erste rechts. Das Endformat beträgt 420 mm zuzüglich Rückenbreite mal 297 mm. Den Rücken kannst du einfärben und ab 4 mm Breite beschriften. Für ein Bild im Beschnitt wähle auf beiden Seiten das ungeteilte Coverlayout. Für den separaten Buchblock gibt es ab drei Seiten den Umfang „Innenteil ohne Umschlag“.
+- Die **Broschüre** verkleinert alle Seiten auf einen A4-Querbogen mit 5 mm Druckrand, fügt am Ende bei Bedarf Leerseiten ein und sortiert die Blätter für die Mittelfalz. Beidseitig an der kurzen Kante wenden. Keine weitere Broschürenmontage im Treiber wählen. Die Datei enthält RGB-Seiten.
+- Unter **CMYK & PDF/X-4** ein freigegebenes ICC-Ausgabeprofil der Druckerei laden (CMYK, Klasse prtr, v2/v4, maximal 12 MB). Little CMS rechnet die sRGB-Seiten lokal relativ farbmetrisch mit Tiefenkompensation um. Die Simulation nutzt eine Rücktransformation zum Bildschirm ohne Papierweiß und ersetzt keinen verbindlichen Andruck. Das Profil wird nur für diesen Tab geladen. Der aktive Exportknopf nennt CMYK ausdrücklich.
+- Der **PDF/X-4-Export** erstellt PDF 1.6 mit CMYK-Bilddaten, eingebettetem OutputIntent, XMP, TrimBox und BleedBox. Das Lettering der Comicseiten ist hier Teil des Bildes. Schwarze Texte können mehrfarbig aufgebaut sein. Für Pfade im Lettering gibt es weiterhin das separate RGB-Vektor-PDF. Das Studio ist kein PDF/X-Prüfprogramm. Vor der Produktion die Datei extern auf Normkonformität, Farbauszüge, Passer, Gesamtfarbauftrag und Druckereivorgaben prüfen.
+- Der Browser lädt Little CMS 2.16 über lcms-wasm 1.0.5 erst beim Profilimport aus den lokalen Assets. Lizenzen in assets/lcms-license.txt. Die Offline-Ausgabe bettet JS und WebAssembly ein.
+
+`python3 tests/prepress.py` prüft die Anordnung der Seiten und den Umschlag, mit einem lokalen Ghostscript-Profil auch Farbvergleich, CMYK-Daten und Profil-Einbettung. `python3 tests/review.py` prüft die Comic-Prüfung, den Objektschutz und die Archivübernahme in einem frischen Browserkontext.
 
 ## Schriftfamilien
 

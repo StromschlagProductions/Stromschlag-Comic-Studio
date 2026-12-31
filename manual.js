@@ -1,0 +1,139 @@
+// Self-contained help, including the diagrams in the offline edition.
+function manualDialog() {
+  const diagram = (label, content) =>
+    `<svg role="img" aria-label="${label}" viewBox="0 0 360 112" fill="#fffdf7" stroke="#262832" stroke-width="2">${content}</svg>`;
+  const text = (x, y, s) =>
+    `<text x="${x}" y="${y}" text-anchor="middle" fill="#25272f" stroke="none" font-family="DM,sans-serif" font-size="12" font-weight="700">${s}</text>`;
+  const chapters = [
+    [
+      "Die erste Seite",
+      diagram(
+        "Drei Panels mit unterschiedlicher Aufteilung",
+        '<path d="M12 9h146v94H12zM165 9h183v43H165zM165 59h183v44H165z"/><path stroke="#b57e27" stroke-dasharray="4 3" d="M85 9v34m0 22v38"/>' +
+          text(85, 57, "Teilen") +
+          text(257, 34, "Bild hineinziehen") +
+          text(257, 86, "Ausschnitt wählen"),
+      ),
+      "Gehe zu <b>Datei → Neues Projekt</b>. Wähle unter Panels ein Layout. Verschiebe die Griffe zwischen zwei Feldern. Mit <b>Panel teilen</b> kannst du mehrere Schnitte nacheinander ziehen. Esc beendet das Schneiden.",
+      "Ziehe Bilder aus dem Datei-Explorer direkt in die Panels. Auf dem iPad tippe mit dem Bilder-Werkzeug ins Panel. Bei <b>Ausfüllen</b> bleiben die Proportionen erhalten. Ziehe das Motiv, bis der gewünschte Ausschnitt im Rahmen liegt. Mit <b>Einpassen</b> siehst du das ganze Bild. Freie Flächen zeigen die Seitenfarbe.",
+    ],
+    [
+      "Zeichnen und Effekte",
+      "",
+      "Wähle <b>Zeichnen</b> und prüfe unten in den Eigenschaften die Nummer des Panels und die aktive Ebene. Lege mit + eine Ebene für Korrekturen an. Das Auge blendet sie aus. Der Radierer bearbeitet nur die gewählte Ebene. Zeichnungen bewegen sich beim Verschieben des Bildes mit.",
+      "Beim Zeichnen mit Stift lasse „Nur Stift und Maus zum Zeichnen“ aktiv. Zwei Finger zoomen, ein Finger bewegt die Ansicht. Am PC zoomst du mit <b>Strg + Mausrad</b>. Die Prozentzahl passt die ganze Seite wieder ein.",
+      "Unter <b>Effekte → Raster &amp; Aktionslinien</b> kannst du pro Panel ein Raster und Linien übereinanderlegen. Bei Fokus und Explosion versetzt ein Tipp den Mittelpunkt. Nimm bei deckenden Bildern „Hinter das Bild legen“ heraus. Das Auge blendet einen Effekt aus.",
+    ],
+    [
+      "Blasen und Dialog",
+      diagram(
+        "Die gestrichelte Verlängerung des Schweifs zeigt auf den Mund",
+        '<path d="M169 66Q217 94 242 81Q213 75 199 58Z"/><ellipse cx="117" cy="45" rx="98" ry="35"/><circle cx="301" cy="61" r="36" fill="#efbf72"/><path d="M284 55h6m16 0h6M283 74q10 6 22 0"/><path stroke="#b52b72" stroke-dasharray="4 3" d="M243 81L293 76"/><circle cx="242" cy="81" r="5" fill="#ecb050"/>' +
+          text(117, 49, "Alles bereit?"),
+      ),
+      "Ziehe eine Sprechblase von Ecke zu Ecke auf und tippe den Text direkt ein. Die Seitengriffe verändern nur eine Richtung. Ziehe am gelben Punkt die Spitze zum Sprecher. Die Verlängerung soll auf den Mund weisen, bei Gedanken auf den Kopf. Der blaue Griff biegt den Schweif. Zum Verbinden ziehe die Spitze in eine zweite Blase.",
+      "Für Erzählertexte eignet sich <b>Caption</b>, für Soundwords und Titel <b>Effekte</b>. Über <b>Skript</b> kannst du Dialogkarten laden und in eine Blase ziehen. Markiere beim Schreiben einzelne Wörter für Fett, Kursiv oder Farbe.",
+    ],
+    [
+      "Schriften und OpenType",
+      "",
+      "Öffne oben <b>Schriften</b>. Wähle beim Import die Regular-, Bold- und Italic-Dateien gemeinsam aus. Das Studio ordnet zusammengehörige Schnitte nach den Angaben der Schriftfamilie zu. Doppelklick auf die Titelleiste vergrößert die Bibliothek.",
+      "Probiere im Vergleich einen eigenen Satz aus. Prüfe dabei Umlaute und wiederholte Buchstaben. Im Profil regelst du Größe, Laufweite, Zeilenabstand und die von der Schrift angebotenen OpenType-Varianten. Bei importierten Projekten bleiben mitgebrachte Profile projektbezogen.",
+      "Für unterwegs eine .comic-Datei speichern. Systemschriften wie Arial können auf einem anderen Gerät abweichen. Weitergabe importierter Fonts setzt passende Rechte voraus.",
+    ],
+    [
+      "Ausrichten und schützen",
+      diagram(
+        "Drei Objekte mit den gleichen Lücken",
+        [22, 149, 276]
+          .map((x) => `<rect x="${x}" y="22" width="62" height="51" rx="20"/>`)
+          .join("") +
+          '<path stroke="#b52b72" d="M84 87H149M211 87H276M84 80v14M149 80v14M211 80v14M276 80v14"/>' +
+          text(116, 78, "8 mm") +
+          text(243, 78, "8 mm"),
+      ),
+      "Halte <b>Umschalt</b> beim Anklicken mehrerer Texte oder aktiviere <b>Mehrfachauswahl</b> und ziehe einen Rahmen über ihre Mittelpunkte. Ab drei Objekten kannst du gleiche Abstände herstellen. Eine Gruppe zählt dabei als Einheit.",
+      "<b>G</b> zeigt das Raster, <b>H</b> Hilfslinien und <b>M</b> aktiviert Einrasten. Alt setzt es vorübergehend aus. Unter <b>Ansicht → Textobjekte verwalten</b> schützt das Schloss vor Bearbeitung. Das Auge wirkt auch auf PDF und PNG. PSD behält ausgeblendete Texte als unsichtbare Ebenen. <b>A</b> versteckt alle Texte nur im Editor.",
+    ],
+    [
+      "Seiten und Sicherungen",
+      "",
+      "Die Seitenleiste öffnest du über <b>Seiten</b>. Mit + kommt eine leere Seite hinzu. Ziehe am Griff unter der Vorschau, um die Reihenfolge zu ändern. Im Lesemodus wechselst du mit <b>R</b> zurück und mit <b>D</b> zwischen Einzel- und Doppelseiten.",
+      "Die lokale Sicherung gilt nur für diesen Browser auf diesem Gerät. Lege vor größeren Änderungen unter <b>Datei → Sicherungen</b> einen Stand an. Über <b>Meine Comics</b> kommst du zu den gespeicherten Projekten und zum Papierkorb.",
+      "Speichere regelmäßig eine .comic-Datei außerhalb des Browsers. Für den Gerätewechsel zeigt <b>Datei → Projektarchiv</b> die enthaltenen Schriften und Bilder. Öffne die Datei auf dem Zielgerät über <b>Datei → Projekt öffnen</b>. Das erzeugt ein eigenes Projekt. Änderungen werden nicht zwischen Geräten synchronisiert.",
+    ],
+    [
+      "Druck und Farbe",
+      "",
+      "Gehe zuerst zu <b>Datei → Comic prüfen</b>. Tippe Hinweise an, um die Fundstelle anzusehen. Absichtliche Überlagerungen kannst du ignorieren. Prüfe den Lesefluss zusätzlich im Lesemodus.",
+      "Unter <b>Exportieren → Druckausgabe &amp; PDF</b> stellst du Beschnitt, Bundversatz, Sicherheitsabstand und Seitenzahlen ein. Wähle die Werte deiner Druckerei. 300 ppi sind ein typischer Ausgangspunkt. Eine höhere Ausgabeauflösung erzeugt keine verlorenen Bilddetails.",
+      "Das Standard-PDF enthält RGB-Bildseiten. Pfade eignen sich für unterstütztes Lettering im Vektor-PDF. Kontrolliere komplexe Schriften in der PDF-Datei. Für eine einzelne Seite mit Ebenen wähle PSD.",
+      "Für <b>CMYK</b> das ICC-Ausgabeprofil der Druckerei in diesem Tab laden. Vergleiche die aktuelle Seite mit der Simulation. Sie zeigt die angenäherte Farbwiedergabe ohne Papierweiß. Für eine verbindliche Beurteilung braucht es einen kalibrierten Monitor oder einen Andruck.",
+      "Prüfe vor dem Download, dass der Knopf <b>PDF/X-4 · CMYK</b> anzeigt. Diese Ausgabe enthält die Seite einschließlich Lettering als Bild und bettet das Druckprofil ein. Sehr feine schwarze Schrift kann aus mehreren Druckfarben aufgebaut sein. Vor der Auflage PDF/X-Konformität, Farbauftrag und Passer mit der Druckerei prüfen.",
+    ],
+    [
+      "Umschlag und Broschüre",
+      diagram(
+        "Umschlag mit Rückseite links, Buchrücken und Titelseite rechts",
+        '<path d="M38 7H322V105H38Z"/><rect x="171" y="7" width="18" height="98" fill="#efbf72"/>' +
+          text(105, 59, "Rückseite") +
+          text(255, 59, "Titelseite") +
+          '<g transform="translate(176 56) rotate(90)">' +
+          text(0, 0, "Rücken") +
+          "</g>",
+      ),
+      "Gestalte die Vorderseite auf der ersten und die Rückseite auf der letzten Seite mit dem Coverlayout. Für Bilder im Beschnitt nutze ein ungeteiltes Cover. Die Breite des Buchrückens hängt von Papier und Bindung ab. Übernimm sie von der Druckerei. Für eine einfache Falz ohne Rücken wähle 0 mm und lasse den Titel leer.",
+      "Das Umschlag-PDF enthält nur die beiden Außenseiten und den Rücken. Für das Innere wähle den Umfang ohne Umschlag. Der Bundversatz richtet sich nach der eingestellten Seitenlage.",
+      "Für ein kleines Probeheft drucke das Broschüren-PDF auf A4 quer, beidseitig, an der kurzen Kante gewendet. Schalte die Broschürenfunktion des Druckers aus. Das Studio hat die Seiten schon sortiert. Falte die Bögen zusammen in der Mitte.",
+    ],
+    [
+      "Tastenkürzel",
+      "",
+      "<b>Strg + S</b> Projekt speichern · <b>Strg + Umschalt + S</b> Archiv · <b>Strg + Z</b> Rückgängig · <b>Strg + Umschalt + Z</b> Wiederholen",
+      "<b>Strg + A</b> alle bearbeitbaren Texte · <b>Strg + G</b> gruppieren · <b>Strg + Umschalt + G</b> Gruppe lösen · <b>Strg + D</b> duplizieren · <b>Strg + C / X / V</b> kopieren, ausschneiden, einfügen.",
+      "Auf dem Mac geht auch die Befehlstaste. Objektkürzel gelten außerhalb der Texteingabe. Die Zwischenablage für Comic-Objekte gilt innerhalb des aktuellen Tabs. <b>Esc</b> beendet die aktuelle Aktion. <b>F1</b> öffnet dieses Handbuch.",
+    ],
+  ];
+  dialog(
+    "Handbuch",
+    `<div id="bookHelp"><input type="search" aria-label="Handbuch durchsuchen" placeholder="Suchen, z. B. Schrift, Panel, CMYK"><div class="chapters"></div><article></article></div>`,
+  );
+  const links = $("#bookHelp .chapters"),
+    article = $("#bookHelp article");
+  function open(chapter) {
+    article.innerHTML = chapter
+      ? "<h3>" +
+        chapter[0] +
+        "</h3>" +
+        chapter[1] +
+        chapter
+          .slice(2)
+          .map((s) => "<p>" + s + "</p>")
+          .join("")
+      : "<p>Kein Kapitel gefunden.</p>";
+    article.scrollTop = 0;
+    for (const btn of links.children)
+      btn.setAttribute(
+        "aria-current",
+        String(chapter && btn.textContent === chapter[0]),
+      );
+  }
+  function filter(q) {
+    const found = chapters.filter((c) =>
+      [c[0], ...c.slice(2)]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.trim().toLowerCase()),
+    );
+    links.replaceChildren();
+    found.forEach((c) => {
+      const b = document.createElement("button");
+      b.textContent = c[0];
+      b.onclick = () => open(c);
+      links.append(b);
+    });
+    open(found[0]);
+  }
+  $("#bookHelp input").oninput = (e) => filter(e.target.value);
+  filter("");
+}
