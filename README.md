@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.9.12
+# Stromschlag Comic Studio 0.9.13
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -180,7 +180,7 @@ Eine .comic-Datei enthält alle geladenen Schnitte jeder verwendeten Familie. Vo
 
 ## Vom Skript zur Seite
 
-Unter **Skript → Skript laden** eine lokale Stromscript-Datei (Version 1 oder 2) auswählen. Szenen und Rollen gliedern die Liste. Dialoge, Geräusche und Handlungstexte mit dem Präfix `CAPTION:` werden als Klartext übernommen. Die Quelldatei bleibt unverändert. Für spätere Änderungen den manuellen Abgleich im Storyboard verwenden.
+Unter **Skript → Skript laden** eine lokale Stromscript-Datei (Version 1 oder 2) auswählen. Jede **Szene** gliedert die Liste. Ihren Titel kannst du als **Caption** für Ort und Zeit ins Panel ziehen, etwa „EXT. LAGERHALLE – NACHT“. Du entscheidest, ob und wo er erscheint. Auf der Seite kannst du ihn unabhängig vom Skript umformulieren. Auch Szenen ohne Dialog werden übernommen. Ältere Projekte erhalten die neuen Karten beim erneuten Laden des Skripts. Die bisherige Schreibweise `CAPTION:` in Handlungstexten bleibt lesbar. Die Quelldatei bleibt unverändert. Für spätere Änderungen den manuellen Abgleich im Storyboard verwenden.
 
 Eine Karte auf die Seite ziehen oder erst die Karte und dann die gewünschte Stelle antippen. Auf einem vorhandenen Text wird dessen Inhalt ersetzt. Über die Seitenzahl an der Karte zur Platzierung springen. **Caption** erstellt auch ohne Skript einen Erzählkasten. Unter **Panels** lassen sich Seitenfarbe und Rahmenfarbe pro Seite ändern.
 

@@ -27,7 +27,7 @@ function caption(x, y, text) {
 }
 function captionControls() {
   return group(
-    "<label>Vorlagen für Erzählkästen</label>" +
+    "<label>Caption-Vorlagen</label>" +
       row(
         ["Ort & Zeit", "Gedanke", "Off"]
           .map((name, i) => btn("captionStyle:" + i, null, name, "border"))
@@ -35,15 +35,14 @@ function captionControls() {
       ),
   );
 }
-const cueNames = ["Dialog", "Caption", "Soundeffekt"];
+const cueNames = storyKinds.slice(0, 3);
 let pendingCue = null,
   cueDrag = null;
 function readScript(source, format, planning = false) {
   if (!["stromscript", "txt", "fountain"].includes(format)) throw Error();
   const cards = [];
   let documentId = "",
-    sceneId = "",
-    sceneStart = 0;
+    sceneId = "";
   let roleId = "",
     scene = "",
     role = "";
@@ -70,10 +69,6 @@ function readScript(source, format, planning = false) {
     )
       throw Error();
     if (typeof d.documentId === "string") documentId = d.documentId;
-    function emptyScene() {
-      if (planning && scene && cards.length === sceneStart)
-        add(9, scene, sceneId);
-    }
     for (const block of d.blocks) {
       const t = block.runs
         .map((r) => r[0])
@@ -82,10 +77,10 @@ function readScript(source, format, planning = false) {
         .trim();
       switch (block.kind) {
         case 0:
-          emptyScene();
-          sceneId = block.id || "";
-          sceneStart = cards.length;
+          sceneId = block.id || crypto.randomUUID();
           scene = t;
+          // The scene heading doubles as an optional caption, keyed by its block ID.
+          add(1, scene, sceneId);
           roleId = "";
           role = "";
           break;
@@ -109,7 +104,6 @@ function readScript(source, format, planning = false) {
         }
       }
     }
-    emptyScene();
   } else {
     let speaking = false;
     for (let line of source
@@ -198,12 +192,15 @@ function scriptList() {
     .map((c, i) => {
       if (c.kind > 2) return "";
       const dest = placed.get(c.id);
+      const scene = c.sceneId || c.scene;
       const heading =
-        last !== c.scene && c.scene ? "<h3>" + esc(c.scene) + "</h3>" : "";
-      last = c.scene;
+        last !== scene && c.scene && !isSceneCaption(c)
+          ? "<h3>" + esc(c.scene) + "</h3>"
+          : "";
+      last = scene;
       return (
         heading +
-        `<div class="cueRow"><button class="cueCard ${dest ? "placed" : ""}" data-cue="${i}"><strong>${esc(c.role || cueNames[c.kind])}</strong><span>${esc(c.text)}</span></button>${dest ? btn("locateCue:" + i, null, "✓ S. " + (dest[0] + 1), "cuePage", "Zur Platzierung") : ""}</div>`
+        `<div class="cueRow"><button class="cueCard ${dest ? "placed" : ""}" data-cue="${i}"><strong>${esc(c.role || cardLabel(c))}</strong><span>${esc(c.text)}</span></button>${dest ? btn("locateCue:" + i, null, "✓ S. " + (dest[0] + 1), "cuePage", "Zur Platzierung") : ""}</div>`
       );
     })
     .join("");
@@ -217,7 +214,7 @@ function scriptList() {
     ) +
     (cards.length
       ? `<p>${cards.filter((c) => c.kind < 3 && placed.has(c.id)).length} von ${cards.filter((c) => c.kind < 3).length} platziert</p><p>Karte ziehen oder antippen und auf die Seite tippen. Auf einem Text ersetzt sie den Inhalt.</p>${html}`
-      : "<p>Lade dein Skript aus Stromscript oder lege einzelne Texte an. Rollen und Szenen dienen als Orientierung.</p>")
+      : "<p>Lade dein Skript aus Stromscript oder lege einzelne Texte an. Ziehe eine Szene als Caption für Ort und Zeit auf die Seite.</p>")
   );
 }
 function placeCue(index, x, y) {

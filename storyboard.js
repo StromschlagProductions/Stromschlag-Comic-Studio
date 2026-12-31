@@ -550,7 +550,7 @@ function openStoryboard(importFile) {
       storyCards()
         .map((c, k) => {
           if (
-            ![c.scene, c.text, c.role, storyKinds[c.kind]]
+            ![c.scene, c.text, c.role, cardLabel(c)]
               .join(" ")
               .toLowerCase()
               .includes(term)
@@ -558,18 +558,23 @@ function openStoryboard(importFile) {
             return "";
           const dest = used.get(c.id);
           const scene = c.sceneId || c.scene;
+          const titleCard = isSceneCaption(c);
+          const arrows = `<button data-up="${k}" title="Szene nach oben" aria-label="Szene nach oben">↑</button>
+            <button data-down="${k}" title="Szene nach unten" aria-label="Szene nach unten">↓</button>`;
           const header =
-            scene !== last
-              ? `<div class="sceneTitle"><b>${esc(c.scene || "Ohne Szene")}</b>
-      <button data-up="${k}" title="Szene nach oben" aria-label="Szene nach oben">↑</button>
-      <button data-down="${k}" title="Szene nach unten" aria-label="Szene nach unten">↓</button></div>`
+            scene !== last && !titleCard
+              ? `<div class="sceneTitle"><b>${esc(c.scene || "Ohne Szene")}</b>${arrows}</div>`
               : "";
+          const body = titleCard
+            ? `<span class="sceneTitle">${esc(c.text)}</span><b>Szene · Caption für Ort & Zeit</b>`
+            : `<b>${esc(c.role ? c.role + " · " : "")}${storyKinds[c.kind]}</b><span>${esc(c.text)}</span>`;
           last = scene;
           return (
             header +
             `<div class="storyCard" data-card="${k}" aria-current="${armed === c}">
-        <button class="cardBody" title="Ins Panel ziehen oder auswählen"><b>${esc(c.role ? c.role + " · " : "")}${storyKinds[c.kind]}</b><span>${esc(c.text)}</span></button>
-        <div class="row">${dest ? `<button data-locate="${dest.join(",")}">✓ S. ${dest[0] + 1} · P. ${dest[1] + 1}</button>` : "<small>Offen</small>"}
+        <button class="cardBody" title="Ins Panel ziehen oder auswählen">${body}</button>
+        <div class="row">${dest ? `<button data-locate="${dest.join(",")}">✓ S. ${dest[0] + 1} · P. ${dest[1] + 1}</button>` : titleCard ? "<small>Optional</small>" : "<small>Offen</small>"}
+        ${titleCard ? arrows : ""}
         ${!c.source ? '<button class="editCard" title="Karte ändern">' + icon("pen-line") + "</button>" : ""}
         <button class="assignCard" title="In gewähltes Panel einfügen">${icon("plus")}</button></div></div>`
           );
@@ -646,7 +651,7 @@ function openStoryboard(importFile) {
       const edit = card.querySelector(".editCard");
       if (edit) edit.onclick = () => editCard(c);
     }
-    for (const b of cards.querySelectorAll(".sceneTitle button"))
+    for (const b of cards.querySelectorAll("[data-up],[data-down]"))
       b.onclick = () =>
         moveScene(
           +(b.dataset.up ?? b.dataset.down),

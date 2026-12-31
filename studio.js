@@ -792,7 +792,7 @@ function panelUI() {
   } else if (mode === "Effekte") body = artButton() + fxToolbar(null);
   else if (mode === "Caption")
     body = group(
-      "<p>Ziehe einen Erzählkasten auf und schreibe direkt hinein. Wähle anschließend Ort &amp; Zeit, Gedanke oder Off als Vorlage.</p>",
+      "<p>Ziehe eine Caption auf und schreibe direkt hinein. Wähle anschließend Ort &amp; Zeit, Gedanke oder Off als Vorlage.</p>",
     );
   else
     body =

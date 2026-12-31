@@ -668,7 +668,7 @@ function updateStatus() {
   }
   $("#hint").textContent = item()
     ? item().shape === 5
-      ? "Erzählkasten · Zum Bearbeiten antippen"
+      ? "Caption · Zum Bearbeiten antippen"
       : item().shape === 4
         ? "Text ziehen zum Verschieben"
         : "Gelb · Spitze    /    Blau · Krümmung"

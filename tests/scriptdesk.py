@@ -25,14 +25,15 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     p.set_input_files("#scriptFile",dict(name="test.stromscript",mimeType="application/json",buffer=json.dumps(data).encode()))
     cards=p.locator(".cueCard")
     cards.first.wait_for()
-    assert cards.count()==3 and "Mia" in cards.first.text_content()
+    assert cards.count()==4 and "Mia" in cards.nth(1).text_content()
     assert "PRIVATE" not in ev("JSON.stringify(projectData())")
-    cards.first.hover()
+    assert "Szene" in cards.first.text_content() and "Caption" in cards.first.text_content()
+    cards.nth(1).hover()
     p.mouse.down()
     p.mouse.move(*point(300,450),steps=8)
     p.mouse.up()
     assert ev('pg().items.at(-1).text')=="Hallo!"
-    cards.nth(1).tap()
+    cards.nth(2).tap()
     p.touchscreen.tap(*point(600,680))
     p.wait_for_function('pg().items.at(-1).shape===4 && pg().items.at(-1).text==="BOOM"')
     cards.last.click()
@@ -49,7 +50,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     click("writeCue")
     p.fill("#cueText","Hey")
     click("addCue")
-    assert cards.count()==4
+    assert cards.count()==5
     with p.expect_download() as download:
         ev('exportProject()')
     path=Path(tmp)/'script.comic'
@@ -58,8 +59,8 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     click("clearScript")
     assert ev('!doc.script && pg().items.at(-1).text==="Morgen"')
     p.set_input_files('#projectFile',path)
-    p.wait_for_function("doc.script?.length===4")
-    assert ev('pg().items.at(-1).cue===doc.script[2].id && pg().paperColor==="#222222"')
+    p.wait_for_function("doc.script?.length===5")
+    assert ev('pg().items.at(-1).cue===doc.script[3].id && pg().paperColor==="#222222"')
     assert ev(r'readScript(".Mars\n\n@Mia\n\nHallo!\n\n!SFX: KLACK","fountain").length')==2
     assert ev(r'readScript("SZENE: Mars\nMia: Hallo!","txt")[0].role')=="Mia"
     assert not errors,errors

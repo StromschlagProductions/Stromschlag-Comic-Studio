@@ -1,6 +1,12 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "0.9.13",
+    "Stromscript-Szenen als Caption",
+    "Unter Skript und im Storyboard kannst du den Titel einer Szene als Caption für Ort und Zeit ins Panel ziehen. Auch Szenen ohne Dialog haben eine eigene Karte.",
+    "Der Titel bleibt im Skript erhalten. Die Caption auf der Seite kannst du frei kürzen. Beim erneuten Laden des Skripts bleiben deine Textänderungen erhalten.",
+  ],
+  [
     "0.9.12",
     "Storyboard und Seitenplanung",
     "Öffne oben das Storyboard. Ordne Szenen, Seiten und Panelinhalte, skizziere direkt ins Panel und verfolge den Stand mit farbigen Punkten. Doppelseiten zeigen dir den Lesefluss.",

@@ -31,14 +31,14 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     lines = [(0,'Start'), (2,'Mia'), (3,'Hallo Erde!'), (5,'Wind'), (9,'Geheim'),
              (0,'Mars'), (2,'Mia'), (3,'Na?'), (6,'SFX: KRACH')]
     load(lines)
-    assert p.locator('#storyChanges input:checked').count() == 4
+    assert p.locator('#storyChanges input:checked').count() == 6
     p.click('#acceptScript')
-    assert ev('doc.script.length===4 && !JSON.stringify(doc).includes("Geheim")')
+    assert ev('doc.script.length===6 && !JSON.stringify(doc).includes("Geheim")')
     p.click('[data-down="0"]')
     assert ev('doc.script[0].scene==="Mars"')
-    p.locator('.cardBody').nth(2).drag_to(p.locator('[data-slot="0"] polygon'))
+    p.locator('.cardBody').filter(has_text='Hallo Erde!').drag_to(p.locator('[data-slot="0"] polygon'))
     assert ev('pg().items[0]?.text==="Hallo Erde!"')
-    p.locator('.cardBody').nth(3).tap()
+    p.locator('.cardBody').filter(has_text='Wind').tap()
     p.tap('[data-slot="0"] polygon')
     assert ev('active().plan.refs[0]==="3" && pg().items.length===1')
     p.fill('[data-plan=summary]', 'Rakete')
@@ -49,7 +49,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     p.locator('[data-line="0"]').evaluate('e=>e.setSelectionRange(5,5)')
     p.click('[data-split="0"]')
     assert ev('pg().items.length===2 && pg().items[0].link===pg().items[1].id')
-    p.locator('.assignCard').first.click()
+    p.locator('.storyCard').filter(has_text='Na?').locator('.assignCard').click()
     assert ev('pg().items[2].color==="#bb4444"')
     p.click('#sketchPanel')
     r = p.locator('#skCanvas').bounding_box()
@@ -130,7 +130,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     assert 'PRIVATE' not in path.read_text()
     ev('doc.script=[]')
     p.set_input_files('#projectFile', path)
-    p.wait_for_function('doc.script?.length===5')
+    p.wait_for_function('doc.script?.length===7')
     assert ev('doc.pages[2].panels[1].plan.summary==="Rakete" && doc.pages[2].panels[1].ink[0].panelSketch')
     assert not errors, errors
     print('Storyboard, script reconciliation, sketch, touch and project roundtrip passed')

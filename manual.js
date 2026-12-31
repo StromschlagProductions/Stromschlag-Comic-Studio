@@ -38,6 +38,7 @@ function manualDialog() {
       "Storyboard und Seitenplanung",
       "",
       "Öffne oben <b>Storyboard</b>. Wähle <b>Skript laden</b> oder lege über <b>+ Karte</b> eine eigene Idee an. Ziehe eine Karte ins Panel oder tippe erst die Karte und dann das Panel an. Auf schmalen Bildschirmen wechselst du oben zwischen Karten, Seiten und Panel.",
+      "Das Format <b>Szene</b> aus Stromscript gliedert deine Karten. Für Ort und Zeit kannst du den Szenentitel als <b>Caption</b> (Erzählkasten) ins Panel ziehen. Kürze den Text direkt im Comic. Für eine Szene ohne sichtbaren Titel lass die Karte einfach in der Liste.",
       "Dialoge, Captions und Soundeffekte erscheinen im Comic. Hinweise bleiben im Plan. Unter <b>Lettering</b> kannst du den Dialog kürzen oder den Cursor zwischen zwei Wörter setzen und <b>Teilen</b> wählen. Mit <b>Rollenstil</b> wird die Blase zur Stilvorlage für die Figur.",
       "Mit dem Buchsymbol siehst du Doppelseiten. Die Pfeile neben dem Layout verschieben die Seite, die Pfeile neben der Panelnummer tauschen Panelinhalte. Jeder Farbpunkt zeigt den Stand eines Panels.",
       "Über <b>Skizze</b> zeichnest du auf einer eigenen Ebene. Blende sie vor der Ausgabe aus, wenn sie nur als Entwurf dient. <b>Bild</b> fügt eine Illustration hinter der Skizze ein.",

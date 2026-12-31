@@ -2768,6 +2768,8 @@ dialog:has(#panelExport) {
 #board .cardBody {display:block;text-align:left;width:100%;padding:4px;cursor:grab;user-select:none;touch-action:pan-y}
 #board .cardBody b,.planNote b,#storyChanges b {color:#ebc690;display:block;font-size:13px}
 #board .cardBody span,.boardGhost {font-size:15px;line-height:1.45;font-weight:500;white-space:pre-wrap}
+#board .cardBody .sceneTitle {font-weight:700;margin:0 0 4px;overflow-wrap:anywhere}
+#board .storyCard:has(.sceneTitle) {border-top:2px solid var(--accent);margin-top:14px}
 #board .storyCard .row {justify-content:flex-end;gap:2px}
 #board small,#board .storyCard .row button {font-size:13px;color:#c0ccdb}
 #board small,#storyChanges small {text-transform:none;letter-spacing:normal;font-weight:500;line-height:1.45}

@@ -12,6 +12,12 @@ const storyKinds = [
   "Szene",
   "Regiehinweis",
 ];
+function isSceneCaption(c) {
+  return c.kind === 1 && c.id === c.sceneId;
+}
+function cardLabel(c) {
+  return isSceneCaption(c) ? "Szene · Caption" : storyKinds[c.kind];
+}
 const storyStates = [
   "Geplant",
   "Skizziert",
@@ -101,7 +107,9 @@ function storyImport({ source, format }, done) {
         changes.push({ was });
     }
   const caption = (c) =>
-    [c.scene, c.role || storyKinds[c.kind], c.text].filter(Boolean).join(" · ");
+    [!isSceneCaption(c) && c.scene, c.role || cardLabel(c), c.text]
+      .filter(Boolean)
+      .join(" · ");
   const box = storyDialog(
     old.length ? "Skript abgleichen" : "Skript übernehmen",
     `
@@ -159,7 +167,9 @@ function storyImport({ source, format }, done) {
     for (const card of merged.values()) {
       const key = card.sceneId || card.scene;
       if (!scenes.has(key)) scenes.set(key, []);
-      scenes.get(key).push(card);
+      // Projects from 0.9.12 may already have the dialogue but no scene card.
+      if (isSceneCaption(card)) scenes.get(key).unshift(card);
+      else scenes.get(key).push(card);
     }
     doc.script = [...scenes.values()].flat();
     if (sourceId) doc.scriptId = sourceId;
