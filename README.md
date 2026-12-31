@@ -70,3 +70,11 @@ Auf der Arbeitsfläche den Mauszeiger über das gewünschte Detail bewegen und m
 Beim Ziehen einer Ecke bleibt die Schriftgröße erhalten. Die Breite bestimmt den Zeilenumbruch, die Höhe wächst bei Bedarf mit. Feste Umbrüche bleiben bestehen und das längste Wort begrenzt die Mindestbreite. Auch früher ausgeblendeter Text erscheint vollständig. Bei älteren Projekten vor dem Drucken die Position der Blasen prüfen.
 
 Auf der Arbeitsfläche werden größere vertikale Mausradschritte und Strg + Mausrad geglättet. Bei aktivierter Einstellung für reduzierte Bewegung entfallen die zusätzlichen Animationen.
+
+## 0.3.0 · Einzelne Kanten und eigene Panelteilungen
+
+Die vier mittleren Griffe von Sprechblasen ändern nur Breite oder Höhe. Die gegenüberliegende Kante bleibt stehen. Der Rand darf dabei kleiner werden, die Schrift bleibt gleich groß. Wenn der Text sonst keinen Platz mehr hätte, stoppt der Griff. Ziehen an den Ecken erlaubt weiterhin, dass die Blase bei einem neuen Zeilenumbruch höher wird.
+
+Unter **Panels → Panel teilen** waagerecht oder senkrecht durch das gewünschte Panel ziehen. Alternativ im Panelmodus Umschalt beim Ziehen halten. Nur das Panel am Startpunkt wird geteilt. Gelb zeigt die künftige Fuge, Rot einen zu kleinen Teil. Loslassen setzt den Schnitt, Escape bricht ihn ab. Nach einem Schnitt sind die gelben Griffe wieder aktiv.
+
+Das vorhandene Bild und seine Zeichenebenen bleiben links oder oben und werden an den neuen Rahmen angepasst. Rechts oder unten entsteht ein leeres Panel. Sprechblasen bleiben an ihrer Position auf der Seite. Teilungen können wiederholt, verschoben, gespiegelt, rückgängig gemacht und in der Projektdatei gespeichert werden. Projekte mit zusätzlichen Panels benötigen zum Öffnen mindestens Version 0.3.0.

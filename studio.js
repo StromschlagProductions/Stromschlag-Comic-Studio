@@ -154,6 +154,7 @@ function snap() {
       pages: doc.pages.map((p) => ({
         ...p,
         heights: p.heights?.slice(),
+        cuts: structuredClone(p.cuts),
         items: structuredClone(p.items),
         panels: p.panels.map((q) => ({
           ...q,
@@ -190,7 +191,7 @@ const layouts = [
   [[1], [1], [1]],
   [[2], [2], [2]],
 ];
-function rects(p = pg()) {
+function templateRects(p = pg()) {
   const rows = layouts[p.layout],
     g = p.gap,
     w = 932,
@@ -502,6 +503,15 @@ function panelUI() {
           "</div>",
       ) +
       group(
+        wide(
+          "cutPanel",
+          null,
+          cutter ? "Schneiden beenden" : "Panel teilen",
+          cutter ? "yellow" : "border",
+        ) +
+          "<p>Ziehe quer oder hochkant durchs Panel. Alternativ Umschalt gedrückt halten und ziehen. Gelb zeigt den Schnitt, Rot zu wenig Platz.</p>",
+      ) +
+      group(
         range("Panelabstand", "gap", pg().gap, 6, 75, " px") +
           heightControls() +
           dividers()
@@ -708,11 +718,13 @@ function ui() {
   $("[data-act=prev]").disabled = !page;
   $("[data-act=next]").disabled = page === doc.pages.length - 1;
   canvas.style.cursor =
-    mode === "Hand"
-      ? "grab"
-      : ["Zeichnen", "Radierer", "Sprechblase", "Text"].includes(mode)
-        ? "crosshair"
-        : "default";
+    mode === "Panels" && cutter
+      ? "crosshair"
+      : mode === "Hand"
+        ? "grab"
+        : ["Zeichnen", "Radierer", "Sprechblase", "Text"].includes(mode)
+          ? "crosshair"
+          : "default";
   panelUI();
   historyUI();
   if (drag?.kind === "move" && !liveSurfaces.size) drawVectors();
@@ -749,6 +761,7 @@ $("#title").onclick = () =>
       wide("open", "folder-open", "Projekt öffnen"),
   );
 function switchPage(n) {
+  cutter = false;
   page = n;
   pi = 0;
   selected = -1;
@@ -759,11 +772,12 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.2.9",
-      "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
+      "Comic Studio · 0.3.0",
+      "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung. Mit „Panel teilen“ oder Umschalt und Ziehen setzt du einen waagerechten oder senkrechten Steg.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
+  cutter = false;
   mode = t;
   selected = -1;
   $("aside").scrollTop = 0;
@@ -789,6 +803,7 @@ document.addEventListener("click", (e) => {
   if (a === "autoFrame") {
     save();
     delete b.fixedFrame;
+    delete b.sideFrame;
     delete b.minW;
     delete b.minH;
     return ui();
@@ -832,6 +847,7 @@ document.addEventListener("click", (e) => {
   }
   if (a === "next" || a === "prev") switchPage(page + (a === "next" ? 1 : -1));
   if (["in", "out", "fit"].includes(a)) return zoomView(a);
+  if (a === "cutPanel") cutter = !cutter;
   if (a === "flip") flipLayout(v === "vertical");
   if (a === "layout") {
     save();
@@ -996,6 +1012,11 @@ document.addEventListener("keydown", (e) => {
   }
   if (e.key === "Delete" && item()) $("[data-act=delete]").click();
   if (e.key === "Escape") {
+    if (cutter || drag?.kind === "cut") {
+      if (drag?.kind === "cut") drag = null;
+      cutter = false;
+      return ui();
+    }
     selectTool("Auswahl");
     ui();
   }
@@ -1079,6 +1100,18 @@ canvas.onpointerdown = (e) => {
     drag = { id: e.pointerId, x, y, kind, ...data };
   };
   if (mode === "Panels") {
+    if (cutter || e.shiftKey) {
+      if (i >= 0)
+        start("cut", { index: i, frame: rects()[i], threshold: 5 * k });
+      return;
+    }
+    const { grips } = panelGeometry();
+    const grip = grips.find(
+      (g) =>
+        Math.abs(g.x - x) < Math.max(g.vertical ? 39 : 24, 14 * k) &&
+        Math.abs(g.y - y) < Math.max(g.vertical ? 24 : 39, 14 * k),
+    );
+    if (grip) return start("seam", { moveSeam: seamDrag(grip, grips) });
     const vertical = rowGrips().find(
       (g) =>
         Math.abs(g.y - y) < Math.max(28, 16 * k) &&
@@ -1182,28 +1215,33 @@ canvas.onpointerdown = (e) => {
     editHere();
     return;
   }
-  if (b && b.shape !== 4 && Math.hypot(x - tip(b)[0], y - tip(b)[1]) < 20 * k) {
-    start("tail");
-    return;
-  }
-  if (
-    b &&
-    Math.abs(Math.abs(x - b.x) - box.w / 2 - 9) < 15 * k &&
-    Math.abs(Math.abs(y - b.y) - box.h / 2 - 9) < 15 * k
-  ) {
-    start("resize", {
-      rect: box,
-      sx: Math.sign(x - b.x),
-      sy: Math.sign(y - b.y),
-      size: b.size,
-    });
-    return;
-  }
-  if (b && b.shape !== 4 && b.shape !== 2 && !linked(b)) {
-    let [mx, my] = curve(b, box).mid;
-    if (Math.hypot(x - mx, y - my) < 16 * k) {
-      start("bend");
-      return;
+  if (b && box) {
+    const choices = resizePoints(b, box).map((g) => ({
+      ...g,
+      kind: "resize",
+      radius: Math.min(15 * k, Math.hypot(g.x - b.x, g.y - b.y) * 0.6),
+    }));
+    if (b.shape !== 4) {
+      const [tx, ty] = tip(b);
+      choices.push({ x: tx, y: ty, kind: "tail", radius: 20 * k });
+      if (b.shape !== 2 && !linked(b)) {
+        const [mx, my] = curve(b, box).mid;
+        choices.push({ x: mx, y: my, kind: "bend", radius: 16 * k });
+      }
+    }
+    const distance = (g) => Math.hypot(g.x - x, g.y - y);
+    const grip = choices
+      .filter((g) => distance(g) < g.radius)
+      .sort((a, b) => distance(a) - distance(b))[0];
+    if (grip) {
+      if (grip.kind !== "resize") return start(grip.kind);
+      return start("resize", {
+        rect: box,
+        sx: grip.sx,
+        sy: grip.sy,
+        size: b.size,
+        original: { ...b },
+      });
     }
   }
   const hit = hitLetter(x, y, k);
@@ -1226,6 +1264,43 @@ canvas.onpointerdown = (e) => {
   }
   ui();
 };
+function resizeSide(b, { rect, sx, sy, original }, w, h) {
+  // Clamp at the last size that fits without moving either perpendicular edge.
+  function candidate(t) {
+    const minW = sx ? rect.w + (w - rect.w) * t : rect.w,
+      minH = sy ? rect.h + (h - rect.h) * t : rect.h;
+    const trial = {
+      ...original,
+      sideFrame: 1,
+      fixedFrame: 1,
+      minW,
+      minH,
+      width: sx ? minW : original.width,
+      x: rect.x + (sx * (minW - rect.w)) / 2,
+      y: rect.y + (sy * (minH - rect.h)) / 2,
+    };
+    const r = measure(trial);
+    return r.w <= minW + 0.01 && r.h <= minH + 0.01 ? trial : null;
+  }
+  let result = candidate(1);
+  if (!result) {
+    let low = 0,
+      high = 1;
+    for (let i = 0; i < 9; i++) {
+      const mid = (low + high) / 2,
+        trial = candidate(mid);
+      if (trial) {
+        low = mid;
+        result = trial;
+      } else high = mid;
+    }
+  }
+  delete b.sideFrame;
+  delete b.fixedFrame;
+  delete b.minW;
+  delete b.minH;
+  Object.assign(b, result || original);
+}
 canvas.onpointermove = (e) => {
   if (!drag || drag.id !== e.pointerId) return;
   if (drag.kind === "stroke") return addStroke(e);
@@ -1234,6 +1309,10 @@ canvas.onpointermove = (e) => {
     dx = x - d.x,
     dy = y - d.y,
     b = item();
+  if (d.kind === "cut") {
+    d.cut = planCut(d, x, y);
+    return drawVectors();
+  }
   if (d.kind === "hand")
     return $("#view").scrollTo(
       d.left + d.x - e.clientX,
@@ -1268,6 +1347,10 @@ canvas.onpointermove = (e) => {
         return;
       save();
       d.saved = true;
+    }
+    if (d.kind === "seam") {
+      d.moveSeam(dx, dy);
+      return draw();
     }
     if (d.kind === "height") {
       const i = d.vertical.index;
@@ -1311,6 +1394,11 @@ canvas.onpointermove = (e) => {
       const { rect, sx, sy } = d;
       const w = clamp(rect.w + sx * dx, 60, 1500),
         h = clamp(rect.h + sy * dy, 40, H);
+      if (!sx || !sy) {
+        resizeSide(b, d, w, h);
+        return drawVectors();
+      }
+      delete b.sideFrame;
       b.minW = w;
       b.minH = h;
       b.width = w;
@@ -1352,6 +1440,12 @@ canvas.onpointerup =
   canvas.onlostpointercapture =
     (e) => {
       if (drag?.id === e.pointerId) {
+        if (drag.kind === "cut") {
+          const d = drag;
+          drag = null;
+          if (e.type === "pointerup") finishCut(d, e);
+          return ui();
+        }
         if (drag.kind === "stroke" && e.type === "pointerup") {
           const {
             stroke,
@@ -1524,7 +1618,7 @@ $("#projectFile").onchange = async (e) => {
     let fontIds = [];
     for (let f of data.customFonts) fontIds.push(await addFont(f.name, f.src));
     for (let p of data.doc.pages) {
-      if (!layouts[p.layout] || p.panels.length !== 6) throw Error();
+      if (!layouts[p.layout] || !validPanelTree(p)) throw Error();
       for (let panel of p.panels)
         if (panel.img) panel.img = map[panel.img] || panel.img;
       for (let [i, b] of p.items.entries()) {
@@ -1566,7 +1660,7 @@ init();
 
 // Older projects share a single column value. Each row overrides it independently.
 function dividers(p = pg()) {
-  const frames = rects(p),
+  const frames = templateRects(p),
     result = [];
   let first = 0;
   layouts[p.layout].forEach(([n], i) => {
@@ -1629,7 +1723,7 @@ function changeHeight(index, value, original) {
 }
 function rowGrips() {
   const rows = layouts[pg().layout],
-    frames = rects();
+    frames = templateRects();
   let first = 0;
   return rows.slice(0, -1).map(([n], i) => {
     const [, y, , h] = frames[first];
@@ -1643,7 +1737,8 @@ function rowGrips() {
   });
 }
 function dividerUI() {
-  return [...dividers(), ...rowGrips()]
+  if (drag?.kind === "cut" || cutter) return cutPreview();
+  return [...dividers(), ...rowGrips(), ...panelGeometry().grips]
     .map(
       (d) =>
         '<g transform="translate(' +
@@ -1678,9 +1773,13 @@ function flipLayout(vertical) {
   groups.forEach(
     ({ width }, i) => (p["col" + i] = vertical ? width : 100 - width),
   );
-  const order = groups.flatMap((g) => g.ids),
+  const order = flipCuts(
+      p,
+      groups.flatMap((g) => g.ids),
+      vertical ? 1 : 0,
+    ),
     frames = rects();
-  p.panels = [...order.map((i) => p.panels[i]), ...p.panels.slice(start)];
+
   function move(x, y) {
     let id = old.findIndex(
       ([l, t, w, h]) => x >= l && x <= l + w && y >= t && y <= t + h,

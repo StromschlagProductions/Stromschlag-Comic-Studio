@@ -117,5 +117,14 @@ with sync_playwright() as pw:
     p.locator('#zoom [data-act="fit"]').first.tap()
     assert ev('zoom===100 && getComputedStyle(canvas).imageRendering==="auto"')
     assert content()==before
+    p.locator('nav [data-act="tool:Panels"]').tap()
+    p.locator('[data-act=cutPanel]').tap()
+    r=p.locator('#paper').bounding_box()
+    x,y=r['x']+r['width']*.25,r['y']+r['height']*.43
+    touch('Start',(x,y))
+    touch('Move',(x,y+40))
+    assert ev('!!document.querySelector(".cutPreview")')
+    touch('End')
+    assert ev('rects().length===7')
     assert not errors,errors
     print('Touch pan, pinch, cancellation, optional finger drawing and selection passed')

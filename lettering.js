@@ -104,6 +104,8 @@ function fitOval(lines, width, b, size, lh, pad, tw, th) {
         w = Math.max(w, (2 * (x + pad * Math.cos(a))) / Math.sqrt(1 - dy * dy));
       }
     }
+    if (b.sideFrame && w <= b.minW + 0.01 && h <= b.minH + 0.01)
+      return { w: b.minW, h: b.minH };
     // After a manual resize, prefer growing vertically to exceeding the requested width.
     const extra = b.fixedFrame ? Math.max(0, w - b.minW) : 0;
     const score = (w + 4 * extra) * h;
@@ -115,6 +117,17 @@ function fitOval(lines, width, b, size, lh, pad, tw, th) {
   return fit;
 }
 function measure(b, editingText = false) {
+  let r = layoutText(b, editingText, 1);
+  // A side grip can borrow whitespace, but never shrink the type.
+  if (b.sideFrame && !editingText && b.shape !== 4) {
+    for (const factor of [0.8, 0.6, 0.4]) {
+      if (r.w <= b.minW + 0.01 && r.h <= b.minH + 0.01) break;
+      r = layoutText(b, false, factor);
+    }
+  }
+  return r;
+}
+function layoutText(b, editingText, factor) {
   let { css, lh, size } = typeStyle(b);
   probe.style.cssText =
     "position:fixed;visibility:hidden;white-space:pre;top:0;left:0;" + css;
@@ -145,6 +158,10 @@ function measure(b, editingText = false) {
     }
     const cap = widths.get(key) || size * 0.7;
     pad = (cap * (b.marginPct ?? 110)) / 100 + b.outline / 2;
+    limit = Math.max(size, b.width - 2 * pad);
+  }
+  if (factor !== 1) {
+    pad = Math.min(pad, Math.max(b.outline / 2 + 2, pad * factor));
     limit = Math.max(size, b.width - 2 * pad);
   }
   // Keep the entire dialogue when a corner sets a new wrapping width.
@@ -371,6 +388,21 @@ function bridge(b) {
     )
     .join("");
 }
+function resizePoints(b, box) {
+  const signs = [
+    [-1, -1],
+    [-1, 1],
+    [1, -1],
+    [1, 1],
+  ];
+  if (b.shape !== 4) signs.push([-1, 0], [1, 0], [0, -1], [0, 1]);
+  return signs.map(([sx, sy]) => ({
+    sx,
+    sy,
+    x: box.x + sx * (box.w / 2 + 9),
+    y: box.y + sy * (box.h / 2 + 9),
+  }));
+}
 function handles() {
   let b = item(),
     box = boxes[selected];
@@ -397,9 +429,8 @@ function handles() {
     '" height="' +
     (h + 18) +
     '" stroke="#ffcf32" stroke-width="3" stroke-dasharray="9 6" fill="none"/>';
-  for (let s of [-1, 1])
-    for (let t of [-1, 1])
-      html += circle([x + s * (w / 2 + 9), y + t * (h / 2 + 9)], "white");
+  for (const grip of resizePoints(b, box))
+    html += circle([grip.x, grip.y], "white", grip.sx && grip.sy ? 1 : 0.85);
   if (b.shape !== 4) {
     if (!linked(b) && b.shape !== 2)
       html += circle(curve(b, box).mid, "#74ddff");
