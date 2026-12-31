@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.5.0
+# Stromschlag Comic Studio 0.6.0
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -10,6 +10,18 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Kein PDF/X. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
 Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
+
+## Druckausgabe
+
+Unter **Exportieren → Druckausgabe & PDF** die aktuelle Seite oder alle Seiten auswählen. Die Einstellungen bleiben im Projekt. Die Standardeinstellung ist A4 ohne Beschnitt und Marken, mit 5 mm Sicherheitsrand und ohne Bundversatz.
+
+- **PDF herunterladen** erzeugt lokal verlustfrei komprimierte RGB-Rasterseiten mit 300 oder 600 ppi. Das A4-Endformat entspricht 2480 × 3508 oder 4961 × 7016 Pixeln. Bei vielen Seiten können große Dateien entstehen. Für den direkten Export braucht der Browser CompressionStream. Der Text ist hier Teil des Bildes.
+- **Browserdruck** nutzt SVG für Lettering und Rahmen über 300-ppi-Bilddaten. Für eine PDF im Druckdialog 100 % Maßstab, keine Ränder und keine Kopf- oder Fußzeilen wählen. Die Vektorerhaltung und die Unterstützung benutzerdefinierter Papiergrößen hängen vom Browser und Druckertreiber ab.
+- **Beschnitt** erweitert das Blatt mit der Seitenfarbe. Panelbilder bleiben innerhalb der Seite. Das direkte PDF enthält TrimBox und BleedBox. Schnittmarken belegen zusätzlich 6 mm je Seite. Bei 3 mm Beschnitt ergibt sich ohne Marken 216 × 303 mm, mit Marken 228 × 315 mm. Vor der Abgabe die Vorgaben der Druckerei prüfen. Es gibt keine CMYK-Konvertierung oder PDF/X-Zertifizierung.
+- **Bundversatz** verschiebt das Motiv auf rechten Seiten nach rechts und auf linken nach links. Das Motiv behält seine Größe. Am Außenrand kann Inhalt abgeschnitten werden. Die Doppelseitenvorschau zeigt das beschnittene Ergebnis in Lesereihenfolge. Der Export enthält weiterhin Einzelseiten.
+- **Druckprüfung** warnt bei zu geringer effektiver Bildauflösung und bei Textobjekten nahe dem Seitenrand. Auf einen Hinweis klicken, um zur Seite zu springen. Hilfslinien erscheinen nur im Editor. Die Prüfung umfasst keine Schweifspitzen. Hochrechnen erzeugt keine zusätzlichen Bilddetails.
+
+Mit laufendem Server prüft `python3 tests/press.py` mit Playwright und PyMuPDF unter anderem die Seitenmaße, die Auflösung und den Bundversatz der erzeugten PDFs.
 
 ## Schriftfamilien
 

@@ -235,10 +235,11 @@ function transform(p, [x, y, w, h]) {
 const ink = document.createElement("canvas");
 ink.width = canvas.width;
 ink.height = canvas.height;
-function beginInk(ic, rect, [X, Y, z]) {
+function beginInk(ic, rect, [X, Y, z], matrix) {
   ic.save();
-  if (ic.canvas === ink) {
-    ic.setTransform(ink.width / 1000, 0, 0, ink.height / H, 0, 0);
+  if (matrix || ic.canvas === ink) {
+    if (matrix) ic.setTransform(matrix);
+    else ic.setTransform(ink.width / 1000, 0, 0, ink.height / H, 0, 0);
     ic.beginPath();
     ic.rect(...rect);
     ic.clip();
@@ -272,7 +273,7 @@ function paintSegments(ic, s, start) {
     prev = point;
   }
 }
-function drawPanel(r, i, clean) {
+function drawPanel(r, i, clean, ctx = canvas.getContext("2d"), scratch = ink) {
   let [x, y, w, h] = r,
     p = pg().panels[i],
     im = assets[p.img],
@@ -300,6 +301,8 @@ function drawPanel(r, i, clean) {
     r,
     [X, Y, z],
     !clean && pi === i && ["Zeichnen", "Radierer"].includes(mode),
+    ctx,
+    scratch,
   );
   ctx.restore();
 }
@@ -789,8 +792,8 @@ $("#export").innerHTML = icon("download") + "<span>Exportieren</span>";
 $("#export").onclick = () =>
   dialog(
     "Exportieren",
-    wide("png", "file-image", "Aktuelle Seite als PNG", "yellow") +
-      wide("print", "printer", "Drucken / PDF speichern") +
+    wide("print", "printer", "Druckausgabe & PDF", "yellow") +
+      wide("png", "file-image", "Aktuelle Seite als PNG") +
       wide("save", "save", "Projekt speichern (.comic)") +
       wide("open", "folder-open", "Projekt öffnen"),
   );
@@ -816,7 +819,7 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.5.0",
+      "Comic Studio · 0.6.0",
       "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
@@ -972,7 +975,7 @@ document.addEventListener("click", (e) => {
   }
   if (a === "png") exportPNG();
   if (a === "save") exportProject();
-  if (a === "print") printPages();
+  if (a === "print") return pressDialog();
   ui();
 });
 let editing = null;
@@ -1636,35 +1639,6 @@ function download(href, name) {
 function outputResolution(print) {
   canvas.width = ink.width = print ? 2480 : 1600;
   canvas.height = ink.height = print ? 3508 : 2263;
-}
-async function printPages() {
-  let root = document.createElement("div"),
-    start = page;
-  root.id = "print";
-  document.body.append(root);
-  outputResolution(true);
-  try {
-    for (page = 0; page < doc.pages.length; page++) {
-      draw(true);
-      let sheet = document.createElement("div"),
-        img = new Image();
-      img.src = canvas.toDataURL();
-      sheet.append(img, $("#vector").cloneNode(true));
-      root.append(sheet);
-    }
-    page = start;
-    outputResolution(false);
-    draw();
-    await Promise.all(
-      [...root.querySelectorAll("img")].map((im) => im.decode()),
-    );
-    window.print();
-  } finally {
-    page = start;
-    if (canvas.width !== 1600) outputResolution(false);
-    root.remove();
-    draw();
-  }
 }
 function exportProject() {
   let data = projectData();

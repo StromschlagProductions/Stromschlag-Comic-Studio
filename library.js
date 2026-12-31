@@ -194,48 +194,55 @@ async function exportPNG() {
   outputResolution(false);
   draw();
   try {
-    let css = "";
-    for (let i of ids) {
-      if (i >= 6) {
-        for (const face of facesOf(customFonts[i - 6])) {
-          const { weight, style } = cutStyle(face.slot);
-          css += `@font-face{font-family:${family(i)};font-weight:${weight};font-style:${style};src:url(${face.src})}`;
-        }
-        continue;
-      }
-      let src =
-        i < 3
-          ? await read(
-              await (
-                await fetch(
-                  [...document.styleSheets[0].cssRules]
-                    .find(
-                      (r) =>
-                        r.style?.fontFamily === family(i) &&
-                        r.type === CSSRule.FONT_FACE_RULE,
-                    )
-                    .style.getPropertyValue("src")
-                    .match(/url\(["']?([^"')]+)/)[1],
-                )
-              ).blob(),
-            )
-          : null;
-      if (src)
-        css += "@font-face{font-family:" + family(i) + ";src:url(" + src + ")}";
-    }
-    let style = document.createElementNS(svg.namespaceURI, "style");
-    style.textContent = css;
-    svg.prepend(style);
-    let img = new Image();
-    img.src =
-      "data:image/svg+xml;charset=utf-8," +
-      encodeURIComponent(new XMLSerializer().serializeToString(svg));
-    await img.decode();
+    await embedFonts(svg, ids);
+    const img = await decodeVector(svg);
     c.drawImage(img, 0, 0);
     download(copy.toDataURL(), doc.name + "-" + (page + 1) + ".png");
   } catch {
     toast("PNG-Export fehlgeschlagen");
   }
+}
+async function embedFonts(svg, ids) {
+  let css = "";
+  for (let i of ids) {
+    if (i >= 6) {
+      for (const face of facesOf(customFonts[i - 6])) {
+        const { weight, style } = cutStyle(face.slot);
+        css += `@font-face{font-family:${family(i)};font-weight:${weight};font-style:${style};src:url(${face.src})}`;
+      }
+      continue;
+    }
+    let src =
+      i < 3
+        ? await read(
+            await (
+              await fetch(
+                [...document.styleSheets[0].cssRules]
+                  .find(
+                    (r) =>
+                      r.style?.fontFamily === family(i) &&
+                      r.type === CSSRule.FONT_FACE_RULE,
+                  )
+                  .style.getPropertyValue("src")
+                  .match(/url\(["']?([^"')]+)/)[1],
+              )
+            ).blob(),
+          )
+        : null;
+    if (src)
+      css += "@font-face{font-family:" + family(i) + ";src:url(" + src + ")}";
+  }
+  let style = document.createElementNS(svg.namespaceURI, "style");
+  style.textContent = css;
+  svg.prepend(style);
+}
+async function decodeVector(svg) {
+  let img = new Image();
+  img.src =
+    "data:image/svg+xml;charset=utf-8," +
+    encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  await img.decode();
+  return img;
 }
 const categories = ["Dialog", "Titel", "Soundwords", "Erzähler", "Standard"];
 function profile(i) {

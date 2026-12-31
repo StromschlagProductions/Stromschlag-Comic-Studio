@@ -195,7 +195,7 @@ function liveSurface(layer, rect) {
   });
   return surface;
 }
-function paintLayers(p, r, transform, live) {
+function paintLayers(p, r, transform, live, ctx, ink) {
   if (!p.ink.length) return;
   for (let layer of layers(p)) {
     if (!layer.visible) continue;
@@ -204,7 +204,7 @@ function paintLayers(p, r, transform, live) {
     let surface = live ? liveSurface(layer, r) : ink;
     let c = surface.getContext("2d");
     if (!live) c.clearRect(0, 0, ink.width, ink.height);
-    beginInk(c, r, transform);
+    beginInk(c, r, transform, live ? null : ctx.getTransform());
     for (const s of strokes) paintSegments(c, s, 0);
     c.restore();
     if (!live) {
@@ -212,7 +212,8 @@ function paintLayers(p, r, transform, live) {
       ctx.globalAlpha = layer.opacity / 100;
       ctx.globalCompositeOperation =
         layer.blend === "normal" ? "source-over" : layer.blend;
-      ctx.drawImage(ink, 0, 0, 1000, H);
+      ctx.resetTransform();
+      ctx.drawImage(ink, 0, 0);
       ctx.restore();
     }
   }

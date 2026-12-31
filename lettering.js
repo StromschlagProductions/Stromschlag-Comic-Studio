@@ -468,7 +468,9 @@ function drawVectors(clean = false) {
   $("#vector").innerHTML =
     frames +
     content +
-    (clean ? "" : mode === "Panels" ? dividerUI() : handles());
+    (clean
+      ? ""
+      : printGuides() + (mode === "Panels" ? dividerUI() : handles()));
   if (!clean && ready) {
     placeEditor();
     updateStatus();
