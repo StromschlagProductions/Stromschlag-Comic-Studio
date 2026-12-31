@@ -1,0 +1,157 @@
+// Add the newest entry first. Its version also labels the title, menu bar and help.
+const studioReleases = [
+  [
+    "0.7.2",
+    "Was ist neu?",
+    "Die Versionsnummer steht im Browsertab und oben in der Menüleiste. Ein Klick auf die Nummer öffnet diese Chronik.",
+    "Unter Hilfe kannst du die Änderungen durchsuchen und die Entwicklung ab der ersten Version nachlesen.",
+  ],
+  [
+    "0.7.1",
+    "Mehr Platz zum Zeichnen",
+    "Die Höhe der Seitenleiste und die Breite der Eigenschaften lassen sich an den Rändern ändern. Die Miniaturen wachsen mit.",
+    "Beide Bereiche lassen sich einzeln ausblenden. Der Browser merkt sich die Aufteilung. Ein Doppelklick auf den Griff stellt die Standardgröße wieder her.",
+  ],
+  [
+    "0.7.0",
+    "Einzelseiten und Doppelseiten",
+    "Ein Klick auf die Seitenzahl öffnet die Miniaturen. Du kannst Seiten oder ganze Paare verschieben, einfügen, duplizieren und löschen.",
+    "Titel und Rückseite stehen in der Paaransicht einzeln, wenn die Seitenfolge dazu passt. Die erste Seite richtet sich nach der Druckeinstellung.",
+    "Der Blitzbleistift bekam einen goldenen Ring und das Studio den Goldton von Stromscript.",
+  ],
+  [
+    "0.6.0",
+    "Vom Comic zum A4-PDF",
+    "Das Studio exportiert einzelne Seiten oder das ganze Heft als RGB-Raster-PDF mit 300 oder 600 ppi. Der Browserdruck verwendet SVG für Schrift und Rahmen.",
+    "Beschnitt, Schnittmarken, Sicherheitsrand und gespiegelter Bundversatz lassen sich einstellen. Die Druckprüfung meldet niedrige Bildauflösung und Texte am Rand. Die Vorschau zeigt gegenüberliegende Seiten.",
+  ],
+  [
+    "0.5.0",
+    "Vier Schnitte, eine Schriftfamilie",
+    "Beim Import ordnet das Studio Normal, Fett, Kursiv und Fett kursiv anhand der Schriftdaten zu. In der Vorschau kannst du den Schnitt für alle Schriften wechseln.",
+    "Eigene Sammlungen und nummerierte OpenType-Alternativen ergänzen die Schriftprofile. Die Comicdatei speichert die geladenen Schnitte verwendeter Familien.",
+  ],
+  [
+    "0.4.0",
+    "Von Stromscript zur Comicseite",
+    "Dialoge, Erzähltexte und Geräusche aus Stromscript, einfachen Fountain-Skripten und Textdateien lassen sich als Karten auf die Seite ziehen oder per Antippen platzieren.",
+    "Das Werkzeug „Caption“ erstellt Erzählkästen für Ort und Zeit, Gedanken oder Stimmen aus dem Off. Seiten und Panelrahmen bekamen eigene Farben. Der Blitz wurde zum Bleistift.",
+  ],
+  [
+    "0.3.2",
+    "Panelrahmen gestalten",
+    "Die Schnittrichtung lässt sich automatisch bestimmen oder auf horizontal oder vertikal festlegen.",
+    "Die Rahmenstärke ist unabhängig vom Abstand zwischen Panels. Zur Wahl stehen glatte, doppelte, verblassende und ausgefranste Linien.",
+  ],
+  [
+    "0.3.1",
+    "Mehrere Schnitte hintereinander",
+    "Das Schneidewerkzeug bleibt nach einem Schnitt aktiv, bis du es beendest. Ein Klick im Panelmodus öffnet nicht mehr versehentlich den Bildimport.",
+  ],
+  [
+    "0.3.0",
+    "Panels teilen und Blasen gezielt formen",
+    "Ein Panel lässt sich wiederholt unterteilen. Die neuen Stege kannst du anschließend verschieben.",
+    "Zusätzliche Griffe in der Mitte der Blasenkanten ändern nur die Breite oder die Höhe.",
+  ],
+  [
+    "0.2.9",
+    "Der Dialog bleibt beim Ziehen sichtbar",
+    "Beim Verkleinern einer Sprechblase verschwanden Wörter zu früh. Der Text bricht jetzt während des Ziehens neu um. Die Blase wächst bei Bedarf mit.",
+    "Das Zoomen mit dem Mausrad läuft gleichmäßiger.",
+  ],
+  [
+    "0.2.8",
+    "Zoom am Mauszeiger",
+    "Mit Strg und Mausrad kannst du genau die Stelle vergrößern, auf die der Mauszeiger zeigt.",
+  ],
+  [
+    "0.2.7",
+    "Feste Schriftgröße in Sprechblasen",
+    "Beim Verkleinern einer Blase schrumpfte der Text mit. Ab dieser Version blieb die Schriftgröße erhalten. Überzählige Wörter wurden zunächst ausgeblendet. Mit Version 0.2.9 änderte sich der Umbruch erneut.",
+  ],
+  [
+    "0.2.6",
+    "Bis auf den Pixel zoomen",
+    "Der Detailzoom reicht bis 6400 Prozent. Bei hoher Vergrößerung werden einzelne Bildpixel sichtbar.",
+  ],
+  [
+    "0.2.5",
+    "Lettering für ovale Sprechblasen",
+    "Zentrierter Dialog folgt der Form der Blase. Der Abstand zum Rand orientiert sich an der Höhe der Großbuchstaben der gewählten Schrift.",
+  ],
+  [
+    "0.2.4",
+    "Benachbarte Panelreihen ändern",
+    "Beim Verschieben eines horizontalen Stegs änderten sich auch weiter entfernte Reihen. Seit dieser Korrektur bewegen sich nur die beiden angrenzenden Reihen.",
+  ],
+  [
+    "0.2.3",
+    "Ruhigerer Zoom auf dem Tablet",
+    "Beim Zoomen mit zwei Fingern flackerten die Bilder. Die Darstellung während der Geste wurde stabilisiert.",
+    "Mit Griffen zwischen den Panelreihen lässt sich die Höhe direkt auf der Seite ändern.",
+  ],
+  [
+    "0.2.2",
+    "Mit dem Stift zeichnen, mit den Fingern navigieren",
+    "Fingergesten zum Verschieben und Zoomen hinterlassen im Stiftmodus keine Striche mehr. Wer ohne Stift arbeitet, kann das Zeichnen mit dem Finger einschalten.",
+  ],
+  [
+    "0.2.1",
+    "Zeichenebenen pro Panel",
+    "Jedes Panel bekam eigene Zeichenebenen mit Sichtbarkeit, Deckkraft und Mischmodus.",
+    "Beim Zeichnen mit dem Stift ergänzt das Studio nur die neuen Strichabschnitte. Das verringert die Verzögerung bei längeren Linien.",
+  ],
+  [
+    "0.2",
+    "Die Seite wird zum Arbeitsplatz",
+    "Der A4-Editor bekam SVG-Lettering, eine Schriftbibliothek mit OpenType-Erkennung und eine lokale Sitzungssicherung.",
+    "Text ließ sich direkt in der Sprechblase bearbeiten. Die Eckgriffe änderten Breite und Höhe zusammen. Panelreihen und die Reihenfolge der Schriften ließen sich individuell anpassen.",
+    "Das erste eigene Studiozeichen verband Blitz und Pinsel.",
+  ],
+  [
+    "0.1",
+    "Die erste Comicseite",
+    "Der erste Browser-Prototyp konnte schon Bilder in Panels einpassen. Auf einer eigenen Zeichenebene ließen sich Details direkt über dem Bild ergänzen und wieder wegradieren.",
+    "Sprechblasen passten sich ihrem Text an und ließen sich über ihre Spitzen verbinden. Mehrere Seiten konnten zusammen als .comic-Datei gespeichert werden.",
+  ],
+];
+const studioVersion = "V" + studioReleases[0][0];
+const studioTitle = "Stromschlag Comic Studio " + studioVersion;
+document.title = studioTitle;
+const versionButton = document.querySelector("#studioVersion");
+versionButton.querySelector("b").textContent = studioVersion;
+versionButton.title = studioTitle + " · Was ist neu?";
+function showReleases() {
+  dialog(
+    "Was ist neu?",
+    `<div id="releaseHistory">
+    <div class="historyTools">
+      <input id="historySearch" type="search" placeholder="Version oder Stichwort" aria-label="Änderungen durchsuchen">
+      <select aria-label="Reihenfolge" id="historyOrder"><option>Neueste zuerst</option><option>Älteste zuerst</option></select>
+    </div>
+    <div id="historyList" tabindex="0" aria-label="Versionsgeschichte"></div>
+  </div>`,
+  );
+  const list = $("#historyList");
+  function renderHistory() {
+    const term = $("#historySearch").value.trim().toLocaleLowerCase("de");
+    const entries = studioReleases.filter((entry) =>
+      ("V" + entry.join(" ")).toLocaleLowerCase("de").includes(term),
+    );
+    if ($("#historyOrder").selectedIndex) entries.reverse();
+    list.innerHTML =
+      entries
+        .map(
+          ([version, title, ...changes]) =>
+            `<article><h3><span>V${esc(version)}</span>${esc(title)}</h3>
+      <ul>${changes.map((change) => "<li>" + esc(change) + "</li>").join("")}</ul></article>`,
+        )
+        .join("") || "<p>Keine passende Änderung gefunden.</p>";
+    list.scrollTop = 0;
+  }
+  $("#historySearch").oninput = renderHistory;
+  $("#historyOrder").onchange = renderHistory;
+  renderHistory();
+  modal.scrollTop = 0;
+}

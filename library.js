@@ -728,7 +728,10 @@ function setupChrome() {
         .slice(0, -1)
         .map((t) => ["tool:" + t, t]),
     ],
-    Hilfe: [["tool:Hilfe", "Bedienung"]],
+    Hilfe: [
+      ["tool:Hilfe", "Bedienung"],
+      ["news", "Was ist neu?"],
+    ],
   };
   $("#menus").innerHTML = Object.entries(menus)
     .map(

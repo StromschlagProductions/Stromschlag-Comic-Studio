@@ -1654,3 +1654,101 @@ main {
     padding-right: 36px;
   }
 }
+#studioVersion {
+  min-height: 0;
+  height: 30px;
+  padding: 0 6px;
+  gap: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+  color: #e4e9ef;
+  font-weight: 600;
+}
+#studioVersion b,
+#historyList h3 span {
+  color: var(--accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 930px) {
+  #studioVersion span {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  #menus summary {
+    padding-inline: 3px;
+  }
+  #studioVersion {
+    padding-inline: 2px;
+    font-size: 12px;
+  }
+}
+dialog:has(#releaseHistory) {
+  width: min(660px, 94vw);
+  max-height: 93dvh;
+  padding: 18px 22px;
+}
+.historyTools {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+}
+.historyTools input {
+  min-width: 0;
+  flex: 1;
+}
+.historyTools select {
+  width: auto;
+}
+#historyList {
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: min(65dvh, calc(92dvh - 150px));
+  padding-right: 8px;
+  scrollbar-width: thin;
+}
+#historyList article {
+  border-top: 1px solid var(--line);
+  padding: 17px 0;
+}
+#historyList h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 17px;
+  margin: 0;
+}
+#historyList h3 span {
+  background: #e0aa5a15;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#historyList ul {
+  margin: 10px 0 0;
+  padding-left: 22px;
+  color: #d0dae4;
+  line-height: 1.55;
+}
+#historyList li + li {
+  margin-top: 7px;
+}
+#historyList li::marker {
+  color: var(--accent);
+}
+@media (max-width: 500px) {
+  dialog:has(#releaseHistory) {
+    padding: 12px;
+  }
+  .historyTools {
+    flex-direction: column;
+  }
+  .historyTools input {
+    flex: auto;
+  }
+  #historyList {
+    max-height: calc(90dvh - 194px);
+  }
+}
