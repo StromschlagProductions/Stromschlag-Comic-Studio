@@ -38,6 +38,8 @@ function manualDialog() {
       "Schriften und OpenType",
       "",
       "Öffne oben <b>Schriften</b>. Wähle beim Import die Regular-, Bold- und Italic-Dateien gemeinsam aus. Das Studio ordnet zusammengehörige Schnitte nach den Angaben der Schriftfamilie zu. Doppelklick auf die Titelleiste vergrößert die Bibliothek.",
+      "Mit <b>Installierte Schriften</b> kannst du in Chrome oder Edge am Computer nach Freigabe die Geräteschriften durchsuchen. Gib deinen eigenen Satz ein. Das Häkchen neben dem Familiennamen wählt alle Schnitte. Mit <b>Nur Auswahl</b> vergleichst du deine Favoriten vor dem Übernehmen.",
+      "<b>Sicherung</b> speichert alle importierten Schriftdateien und deine Studio-Profile in einer .stromfonts-Datei. Auf dem iPad unter <b>Sicherung → Sicherung öffnen</b> diese Datei auswählen und auf <b>Bibliothek ergänzen</b> tippen. Prüfe vorher die Lizenzen. Die Bibliothek bleibt lokal im jeweiligen Browserprofil.",
       "Probiere im Vergleich einen eigenen Satz aus. Prüfe dabei Umlaute und wiederholte Buchstaben. Im Profil regelst du Größe, Laufweite, Zeilenabstand und die von der Schrift angebotenen OpenType-Varianten. Bei importierten Projekten bleiben mitgebrachte Profile projektbezogen.",
       "Für unterwegs eine .comic-Datei speichern. Systemschriften wie Arial können auf einem anderen Gerät abweichen. Weitergabe importierter Fonts setzt passende Rechte voraus.",
     ],

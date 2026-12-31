@@ -1,6 +1,13 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "0.9.10",
+    "Installierte Schriften und Bibliothek zum Mitnehmen",
+    "Unter Schriften → Installierte Schriften kannst du am Computer in Chrome oder Edge nach der Freigabe mit deinem eigenen Text stöbern. Wähle ganze Schriftfamilien oder einzelne Schnitte aus.",
+    "Schriften → Sicherung speichert die importierten Schriften samt Profilen, Favoriten, Sammlungen und Sortierung als .stromfonts. So kannst du deine Bibliothek auch auf dem iPad ergänzen.",
+    "Schon vorhandene Schriften bleiben erhalten. Du entscheidest, ob du bestehende Studio-Profile, Sortierung und Standardschrift aus der Sicherung übernehmen möchtest.",
+  ],
+  [
     "0.9.9",
     "Druckvorbereitung, Comic-Prüfung und Projektarchiv",
     "Unter Druckausgabe kannst du Seitenzahlen einfügen, eine Broschüre für den Duplexdruck erzeugen oder einen ganzen Umschlag mit Rücken gestalten.",

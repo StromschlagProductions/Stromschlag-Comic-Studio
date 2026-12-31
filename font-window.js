@@ -19,9 +19,12 @@ function openFontWindow() {
   title.lastElementChild.insertAdjacentHTML(
     "beforebegin",
     '<span id="fontCount"></span>' +
-      btn("uploadFonts", "plus", "Importieren", "border") +
+      btn("uploadFonts", "plus", "Dateien importieren", "border") +
+      `<button id="installedFonts" class="border" title="Installierte Schriften">${icon("type")}Installierte Schriften</button>` +
       '<button id="fontMax"></button>',
   );
+  $("#installedFonts").onclick = installedFontPicker;
+  $("#fontBackup").onclick = fontBackupDialog;
   const maximize = $("#fontMax"),
     grip = $("#fontResize"),
     list = $("#fontList");

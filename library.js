@@ -294,6 +294,7 @@ function browse() {
       </div>
     </div>
     <div class="fontActions">
+      <button id="fontBackup" class="border" title="Bibliothek sichern oder wiederherstellen">${icon("save")}Sicherung</button>
       <button id="fontProfileSwitch" class="border" aria-expanded="false" aria-controls="settings">Profil</button>
       ${btn("close", null, "Abbrechen", "border")}
       ${btn("useFont", "check", item() ? "Übernehmen" : "Als Standard", "yellow")}
@@ -599,14 +600,7 @@ function setupLibrary() {
         ids.push(await addFont(f.name, await read(f)));
       } catch {}
     if (!ids.length) return toast("Keine lesbare Schrift gefunden");
-    if (!modal.open) browse();
-    $("#filter").value = filter = "Alle";
-    $("#query").value = "";
-    if (modal.classList.contains("showProfile"))
-      $("#fontProfileSwitch").click();
-    renderFonts();
-    choose(ids[0]);
-    $(".picked")?.scrollIntoView({ block: "nearest" });
+    showImportedFont(ids[0]);
     persist();
     const count = new Set(ids).size;
     $("#query").placeholder = ids.length + "/" + files.length + " geladen";
@@ -614,6 +608,21 @@ function setupLibrary() {
     $("#query").title =
       count === 1 ? "Eine Schriftfamilie" : count + " Schriftfamilien";
   };
+}
+function showImportedFont(id) {
+  if (!modal.open) browse();
+  const select = $("#filter");
+  select
+    .querySelectorAll('option[value^="group:"]')
+    .forEach((el) => el.remove());
+  select.insertAdjacentHTML("beforeend", collectionOptions());
+  select.value = filter = "Alle";
+  $("#sortMode").value = sortMode;
+  $("#query").value = "";
+  if (modal.classList.contains("showProfile")) $("#fontProfileSwitch").click();
+  renderFonts();
+  choose(id);
+  $(".picked")?.scrollIntoView({ block: "nearest" });
 }
 function choice(label, key, value, list) {
   return (
@@ -797,7 +806,7 @@ function setupChrome() {
 function readTags(src) {
   try {
     const raw = atob(src.split(",")[1]),
-      bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0)),
+      bytes = sfntBytes(raw),
       v = new DataView(bytes.buffer);
     if (!["OTTO", "true", "\u0000\u0001\u0000\u0000"].includes(raw.slice(0, 4)))
       return [];

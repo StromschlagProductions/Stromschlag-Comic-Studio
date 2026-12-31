@@ -836,7 +836,7 @@ dialog.library[open] {
   border-radius: 6px;
   white-space: nowrap;
 }
-.fontTitle .border { width: auto; margin-left: auto; padding: 7px 13px; }
+.fontTitle .border { width: auto; margin-left: auto; padding: 7px 9px; font-size: 14px; gap: 6px; }
 .fontBody {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(340px, 30%, 414px);
@@ -2608,4 +2608,79 @@ dialog:has(#bookHelp) {width:min(870px,96vw)}
  #bookHelp {grid-template-columns:100%;grid-template-rows:auto auto minmax(0,1fr)}
  #bookHelp .chapters {display:flex}
  #bookHelp .chapters button {width:auto;flex:none}
+}
+
+/* Import sources stay separate from the user's curated library. */
+#installedFonts {margin-left:0}
+#fontBackup {margin-right:auto}
+@container fontWindow (max-width: 840px) {
+  .fontTitle .border {font-size:0;gap:0;padding:7px}
+}
+@container fontWindow (max-width: 585px) {
+  .fontActions [data-act="close"] {display:none}
+  .fontActions button {padding:6px}
+}
+#fontTransfer {
+  width:min(475px,96vw);
+  max-height:94dvh;
+  zoom: min(1,var(--ui));
+  padding:18px;
+}
+#fontTransfer .head, .systemControls, .systemOptions, .transferActions {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  justify-content:space-between;
+}
+#fontTransfer .head {margin-bottom:10px}
+#fontTransfer [role=status]:empty {display:none}
+#fontTransfer [role=status] {color:var(--accent);overflow-wrap:anywhere}
+#fontTransfer input[type=checkbox] {width:17px;height:17px;flex:none;margin:0;accent-color:var(--accent)}
+#fontTransfer label {display:flex;align-items:center;gap:8px;cursor:pointer;overflow-wrap:anywhere}
+#restorePreview:not(:empty) {border-top:1px solid var(--line);margin-top:16px;padding-top:16px;overflow-wrap:anywhere}
+#restorePreview label {margin:14px 0}
+#fontTransfer.systemPicker[open] {
+  width:min(1050px,96vw);
+  display:flex;
+  flex-direction:column;
+}
+.systemPicker .transferBody {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-height:0;
+}
+.systemControls #systemSearch {flex:0 1 36%}
+.systemOptions {justify-content:start;flex-wrap:wrap;gap:10px 20px}
+.systemOptions span {margin-left:auto;font-size:14px;color:#c5cfdd}
+#systemList {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));
+  gap:10px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding-right:5px;
+  height:62dvh;
+  min-height:105px;
+  align-content:start;
+}
+#systemList section {
+  border-radius:10px;
+  background:#20242b;
+  padding:12px;
+  border:1px solid var(--line);
+  min-width:0;
+}
+#systemList .marked {border-color:var(--accent)}
+.systemFamily {color:#ebc690}
+.systemPreview {margin-block:10px;font-size:24px;line-height:1.28;max-height:2.56em;overflow:hidden;overflow-wrap:anywhere}
+.systemCuts {display:flex;flex-wrap:wrap;gap:6px 12px}
+.systemCuts label {font-weight:500;min-height:26px;color:#cdd7e3}
+.transferActions p {font-size:14px}
+#takeFonts {padding-inline:18px;white-space:nowrap;flex:none}
+@media (max-width:580px) {
+  .transferActions, .systemControls {flex-direction:column;align-items:stretch}
+  .systemControls #systemSearch {flex:auto}
+  .systemOptions span {display:none}
+  #fontTransfer {padding:12px}
 }
