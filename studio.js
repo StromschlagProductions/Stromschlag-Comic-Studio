@@ -509,7 +509,9 @@ function panelUI() {
           cutter ? "Schneiden beenden" : "Panel teilen",
           cutter ? "yellow" : "border",
         ) +
-          "<p>Ziehe quer oder hochkant durchs Panel. Alternativ Umschalt gedrückt halten und ziehen. Gelb zeigt den Schnitt, Rot zu wenig Platz.</p>",
+          (cutter
+            ? "<p>Ziehe für jeden Schnitt quer oder hochkant durch ein Panel. Gelb zeigt den Schnitt, Rot zu wenig Platz. Esc beendet das Schneiden.</p>"
+            : "<p>Aktiviere das Werkzeug für mehrere Schnitte. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p>"),
       ) +
       group(
         range("Panelabstand", "gap", pg().gap, 6, 75, " px") +
@@ -772,8 +774,8 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.3.0",
-      "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung. Mit „Panel teilen“ oder Umschalt und Ziehen setzt du einen waagerechten oder senkrechten Steg.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
+      "Comic Studio · 0.3.1",
+      "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
@@ -1125,10 +1127,8 @@ canvas.onpointerdown = (e) => {
       (d) =>
         Math.abs(x - d.x) < Math.max(24, 16 * k) && y >= d.y && y <= d.y + d.h,
     );
-    if (split) {
-      start("divider", { split });
-      return;
-    }
+    if (split) start("divider", { split });
+    return;
   }
   if (mode === "Hand") {
     start("hand", {
@@ -1245,22 +1245,14 @@ canvas.onpointerdown = (e) => {
     }
   }
   const hit = hitLetter(x, y, k);
-  if (
-    hit >= 0 &&
-    mode !== "Panels" &&
-    (mode !== "Bilder" || e.pointerType === "pen")
-  )
+  if (hit >= 0 && (mode !== "Bilder" || e.pointerType === "pen"))
     return selectLetter(hit, start);
   selected = -1;
-  if (i >= 0 && mode !== "Panels") {
+  if (i >= 0) {
     pi = i;
     mode = "Bilder";
     if (active().img) start("pan", { dx: active().dx, dy: active().dy });
     else $("#imageFile").click();
-  } else if (mode === "Panels" && i >= 0 && !pg().panels[i].img) {
-    pi = i;
-    mode = "Bilder";
-    $("#imageFile").click();
   }
   ui();
 };

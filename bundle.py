@@ -4,7 +4,7 @@ from base64 import b64encode
 import sys
 def embed(name, mime):
     return 'data:' + mime + ';base64,' + b64encode(Path(name).read_bytes()).decode()
-html = Path('index.html').read_text().replace('?v=030','').replace('assets/pinsel.svg',embed('assets/pinsel.svg','image/svg+xml'))
+html = Path('index.html').read_text().replace('?v=031','').replace('assets/pinsel.svg',embed('assets/pinsel.svg','image/svg+xml'))
 css = Path('style.css').read_text()
 for f in Path('assets').glob('*.ttf'):
     css = css.replace(str(f), embed(f, 'font/ttf'))

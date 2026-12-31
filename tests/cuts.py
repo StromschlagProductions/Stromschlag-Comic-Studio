@@ -45,6 +45,8 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
         assert s['size']==r['size'] and ' '.join(s['lines'])==original.replace('\n',' ')
     drag(s['x']+s['w']/2+9,s['y'],s['x']+12,s['y']+30)
     assert ev('boxes[0].h')==s['h'] and ev('boxes[0].w')<s['w']-50
+    dialogs=[]
+    p.on('filechooser',lambda chooser: dialogs.append(chooser))
     click('tool:Panels')
     click('layout:4')
     initial=ev('rects()')
@@ -54,11 +56,22 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     assert len(frames)==4 and frames[0]==initial[0] and frames[-1]==initial[-1],(frames,errors)
     assert abs(frames[2][0]-frames[1][0]-frames[1][2]-16)<.01
     assert ev('pg().panels.slice(0,4).map(q=>q.img)')==['sample0','sample1',None,'sample2']
-    p.keyboard.down('Shift')
+    assert ev('cutter && mode==="Panels"')
+    p.mouse.click(*point(560,640))
+    assert ev('cutter && rects().length===4')
     drag(675,570,675,830,True)
+    assert ev('cutter && rects().length===5')
+    click('cutPanel')
+    p.mouse.click(*point(560,640))
+    assert ev('!cutter && mode==="Panels"')
+    click('cutPanel')
+    p.keyboard.press('Escape')
+    assert ev('!cutter && mode==="Panels"')
+    assert not dialogs
+    p.keyboard.down('Shift')
     drag(390,710,625,710,True)
     p.keyboard.up('Shift')
-    assert ev('rects().length')==6
+    assert ev('!cutter && rects().length===6')
     old=ev('rects()')
     drag(350,707,420,707)
     assert ev('rects()[1][2]')>old[1][2]+60

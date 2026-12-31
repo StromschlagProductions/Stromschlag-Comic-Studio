@@ -95,7 +95,8 @@ function finishCut(d, e) {
     { leaves, roots } = panelGeometry(p);
   const leaf = leaves[d.index];
   const cut = planCut(d, ...point(e));
-  if (!cut?.valid || !leaf || leaf.depth >= 32) {
+  if (!cut) return;
+  if (!cut.valid || !leaf || leaf.depth >= 32) {
     toast("Ziehe eine Linie mit etwas Abstand zum Panelrand.");
     return;
   }
@@ -109,7 +110,6 @@ function finishCut(d, e) {
   };
   p.panels.splice(d.index + 1, 0, panel());
   pi = d.index;
-  cutter = false;
 }
 function flipCuts(p, order, axis) {
   const roots = p.cuts ?? Array(6).fill(null);

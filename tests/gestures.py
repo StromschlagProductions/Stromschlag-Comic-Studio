@@ -125,6 +125,14 @@ with sync_playwright() as pw:
     touch('Move',(x,y+40))
     assert ev('!!document.querySelector(".cutPreview")')
     touch('End')
-    assert ev('rects().length===7')
+    assert ev('cutter && rects().length===7')
+    x+=r['width']*.5
+    touch('Start',(x,y))
+    touch('Move',(x,y+40))
+    touch('End')
+    assert ev('cutter && rects().length===8')
+    p.locator('[data-act=cutPanel]').tap()
+    p.touchscreen.tap(x+25,y)
+    assert ev('!cutter && mode==="Panels"')
     assert not errors,errors
     print('Touch pan, pinch, cancellation, optional finger drawing and selection passed')
