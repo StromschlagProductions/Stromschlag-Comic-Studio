@@ -91,10 +91,11 @@ let defaults = { ...base },
   pen = {
     type: 0,
     smooth: 0,
+    mouseSmooth: 45,
     sensitivity: 100,
     nib: 40,
     color: "#121212",
-    size: 9,
+    size: mouseFirst ? 4 : 9,
     opacity: 100,
     pressure: true,
   },
@@ -274,6 +275,7 @@ function paintSegments(ic, s, start) {
   ic.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
   ic.globalAlpha = s.opacity / 100;
   ic.strokeStyle = s.color;
+  if (s.mouseCurve && s.brush !== 3) return paintMouseCurve(ic, s.points);
   let prev = s.points[Math.max(0, start - 1)];
   for (let i = start; i < s.points.length; i++) {
     let point = s.points[i];
@@ -704,7 +706,15 @@ function panelUI() {
               (pen.type === 3
                 ? range("Federwinkel", "nib", pen.nib, -90, 90, "°")
                 : "") +
-              range("Glättung", "smooth", pen.smooth, 0, 80, " %") +
+              range(
+                "Mausglättung",
+                "mouseSmooth",
+                pen.mouseSmooth,
+                0,
+                100,
+                " %",
+              ) +
+              range("Stiftglättung", "smooth", pen.smooth, 0, 80, " %") +
               range(
                 "Druckkurve",
                 "sensitivity",
@@ -1081,7 +1091,7 @@ document.addEventListener("click", (e) => {
   if (a === "type") {
     pen.type = +v;
     pen.opacity = [100, 55, 85, 100][v];
-    pen.size = [7, 4, 26, 20][v];
+    pen.size = [mouseFirst ? 4 : 7, 4, 26, 20][v];
   }
   if (a === "pick") {
     mode = "Pipette";
@@ -1302,8 +1312,9 @@ function point(e) {
   return [(e.clientX - r.left) * k, (e.clientY - r.top) * k, k];
 }
 const hitPanel = (x, y) => rects().findIndex((r) => inPanel(r, x, y));
-// Paint only new samples. No layout reads, SVG updates or full-page replay while drawing.
+// Update the active ink layer without layout reads, SVG updates or full-page replay.
 function addStroke(e) {
+  if (drag.mouseInk) return updateMouseInk(drag, e);
   const { stroke, transform, rect, bounds } = drag;
   const [X, Y, z] = transform,
     k = 1000 / bounds.width,
@@ -1470,6 +1481,7 @@ canvas.onpointerdown = (e) => {
       erase: mode === "Radierer",
       points: [],
     };
+    const hasInk = liveSurfaces.has(layer.id);
     active().ink.push(stroke);
     const rect = rects()[i];
     start("stroke", {
@@ -1479,6 +1491,8 @@ canvas.onpointerdown = (e) => {
       rect,
       bounds: canvas.getBoundingClientRect(),
     });
+    if (e.pointerType === "mouse")
+      startMouseInk(drag, stroke.erase ? 0 : pen.mouseSmooth, hasInk);
     return addStroke(e);
   }
   if (mode === "Skript") {
@@ -1846,7 +1860,10 @@ canvas.onpointerup =
           if (e.type === "pointerup") finishCut(d, e);
           return ui();
         }
-        if (drag.kind === "stroke" && e.type === "pointerup") {
+        if (drag.mouseInk) {
+          if (e.type === "pointerup") updateMouseInk(drag, e);
+          if (drag.mouseInk.base) drag.mouseInk.base.width = 0;
+        } else if (drag.kind === "stroke" && e.type === "pointerup") {
           const {
             stroke,
             bounds,

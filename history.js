@@ -1,6 +1,13 @@
 // Add the newest entry first. Its version also labels the title, menu bar and help.
 const studioReleases = [
   [
+    "0.9.1",
+    "Ruhigere Linien mit der Maus",
+    "Das Studio glättet neue Mausstriche entlang des Zeichenwegs. Der Anfang und das Ende bleiben am Mauszeiger. Bei engen Richtungswechseln wird weniger geglättet.",
+    "Unter Zeichnen hat die Maus einen eigenen Regler mit 45 % als Startwert. Der Browser merkt sich die Einstellung. Auf klassischen Mausrechnern startet der Fineliner mit 4 px.",
+    "Bei Fineliner, Bleistift und Pinsel gilt die Deckkraft für den gesamten Mausstrich. Alte Zeichnungen und die Drucksteuerung für Stifte bleiben unverändert.",
+  ],
+  [
     "0.9.0",
     "Meine Comics, Lesemodus und Hilfslinien",
     "Unter Projekte findest du deine Comics mit Cover und Seitenzahl. Kopiere Projekte oder verschiebe sie in den Papierkorb. Auf Wunsch zeigt das Studio die Übersicht beim Start.",

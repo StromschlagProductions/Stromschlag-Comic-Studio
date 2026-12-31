@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.9.0
+# Stromschlag Comic Studio 0.9.1
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -48,6 +48,14 @@ Die Position eigener Linien in Millimetern von links bzw. von oben eintragen und
 - Unter **Panel frei formen** die goldenen Ecken bewegen und blaue Mittelpunkte zu weiteren Ecken ziehen. Bis zu 24 Punkte sind möglich. Die Form beschneidet Bild und Zeichnung innerhalb des Panelbereichs. Vor einem weiteren Schnitt in diesem Panel die freie Form zurücksetzen.
 - **Cover · Bild bis zum Rand** verwendet die ganze Seite. Wenn belegte Panels dabei verschwinden würden oder das erste Panel geteilt oder frei geformt ist, fügt das Studio vorher eine leere Seite ein. Bild einsetzen und unter Panels **Covertitel einfügen** wählen.
 - Bei Sprechblasen sind zusätzliche Linienarten, ein Blitzschweif, eine Variante ohne Spitze und die Deckkraft einstellbar. Unter **Zeichnen** gibt es eine Breitfeder mit verstellbarem Winkel, Glättung und eine Druckkurve für Stifte.
+
+### Maus und Stift
+
+Unter **Zeichnen → Mausglättung** stellst du die Stabilisierung von 0 bis 100 % ein. Der Startwert beträgt 45 %. Für kleine Details eignet sich eine niedrigere Einstellung, für weite Bögen eine höhere. Auch bei 0 % verbindet das Studio die Punkte zu einer durchgehenden Kurve. Anfang und Ende folgen der Maus. Zum Zeichnen feiner Details am besten vor dem Strich hineinzoomen. Der Fineliner startet auf Geräten mit präzisem Hauptzeiger ohne Touchscreen bei 4 px.
+
+Die Maus zeichnet mit der gewählten Breite. Die Regler **Stiftglättung** und **Druckkurve** steuern die Stifteingabe unabhängig davon. Die Mausglättung bleibt in diesem Browser gespeichert. Sie gilt für neue Striche. Gespeicherte Zeichnungen behalten ihre Form. Für identische Darstellung neuer Mausstriche beim Öffnen einer .comic-Datei Version 0.9.1 oder neuer verwenden.
+
+`python3 tests/mouse_ink.py` prüft unter anderem stufige Mausbewegungen, unterschiedlich gebündelte Eingaben, Ecken, Deckkraft, Radieren und die Übereinstimmung nach dem erneuten Öffnen.
 
 ## Photoshop
 

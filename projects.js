@@ -38,6 +38,7 @@ function sessionPrefs(id) {
     defaults,
     uiScale,
     pencilOnly,
+    mouseSmooth: pen.mouseSmooth,
     gestureVersion: 1,
     dialogueVersion: 1,
     order,
@@ -237,6 +238,8 @@ async function resume() {
     defaults = { ...base, ...defaults };
     if (defaults.size === 36 && !data.dialogueVersion)
       defaults.size = base.size;
+    if (Number.isFinite(data.mouseSmooth))
+      pen.mouseSmooth = clamp(data.mouseSmooth, 0, 100);
     pencilOnly = data.gestureVersion === 1 ? data.pencilOnly : true;
     order = data.order ?? [];
     recent = data.recent ?? [];
