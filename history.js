@@ -1,6 +1,13 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "0.9.11",
+    "Einzelne Panels als PNG und Photoshop-Datei",
+    "Unter Exportieren kannst du ein Panel in der Vorschau auswählen oder alle Panels der aktuellen Seite als ZIP speichern. PSD erhält die einzelnen Pixelebenen.",
+    "Schalte Lettering und Rahmen unabhängig voneinander ein oder aus. Mit transparentem Hintergrund bleiben freie Flächen und die Ecken schräger Panels durchsichtig.",
+    "PNG-Dateien enthalten jetzt die Auflösungsangabe von 300 ppi für die richtige Größe beim Platzieren im Drucklayout.",
+  ],
+  [
     "0.9.10",
     "Installierte Schriften und Bibliothek zum Mitnehmen",
     "Unter Schriften → Installierte Schriften kannst du am Computer in Chrome oder Edge nach der Freigabe mit deinem eigenen Text stöbern. Wähle ganze Schriftfamilien oder einzelne Schnitte aus.",

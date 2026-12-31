@@ -161,6 +161,7 @@ function validateProject(data) {
   return data;
 }
 async function exportPNG() {
+  const name = doc.name + "-" + (page + 1) + ".png";
   outputResolution(true);
   draw(true);
   let svg = $("#vector").cloneNode(true),
@@ -178,9 +179,11 @@ async function exportPNG() {
     await embedFonts(svg, ids);
     const img = await decodeVector(svg);
     c.drawImage(img, 0, 0);
-    download(copy.toDataURL(), doc.name + "-" + (page + 1) + ".png");
+    downloadArtwork(await png300(copy), name);
   } catch {
     toast("PNG-Export fehlgeschlagen");
+  } finally {
+    copy.width = 0;
   }
 }
 async function embedFonts(svg, ids) {

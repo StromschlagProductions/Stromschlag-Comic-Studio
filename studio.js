@@ -964,8 +964,9 @@ $("#export").onclick = () =>
     "Exportieren",
     wide("print", "printer", "Druckausgabe & PDF", "yellow") +
       wide("review", "check", "Comic prüfen") +
-      wide("psd", "layers", "Seite als PSD mit Ebenen") +
+      wide("psd", "layers", "Aktuelle Seite als PSD mit Ebenen") +
       wide("png", "file-image", "Aktuelle Seite als PNG") +
+      wide("panelExport", "panels-top-left", "Panels als PNG oder PSD …") +
       wide("save", "save", "Projekt speichern (.comic)") +
       wide("open", "folder-open", "Projekt öffnen"),
   );
@@ -1224,6 +1225,7 @@ document.addEventListener("click", (e) => {
     persist();
     toast("Als Standard festgelegt");
   }
+  if (a === "panelExport") return panelExportDialog();
   if (a === "psd") return exportPSD();
   if (a === "png") exportPNG();
   if (a === "save") exportProject();

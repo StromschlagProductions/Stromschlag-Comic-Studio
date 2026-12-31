@@ -2684,3 +2684,61 @@ dialog:has(#bookHelp) {width:min(870px,96vw)}
   .systemOptions span {display:none}
   #fontTransfer {padding:12px}
 }
+
+dialog:has(#panelExport) {
+  width:min(660px,calc(94vw / var(--ui,1)));
+  max-height:calc(94dvh / var(--ui,1));
+  padding:18px;
+}
+#panelExport {display:grid;gap:12px;margin-top:12px}
+#panelExport label:not([hidden]) {display:flex;align-items:center;gap:7px;cursor:pointer;min-height:32px}
+#panelExport input[type=checkbox] {width:18px;height:18px;margin:0;accent-color:var(--accent)}
+#panelTiles {
+  --thumb-h:clamp(74px,15dvh,145px);
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));
+  grid-auto-rows:max-content;
+  gap:9px;
+  max-height:39dvh;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+#panelTiles button {
+  touch-action:pan-y;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  border:2px solid var(--line);
+  padding:6px;
+  gap:3px;
+  background:#21262e;
+}
+#panelTiles button:hover {border-color:#78879c}
+#panelTiles button[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}
+#panelTiles span {
+  width:100%;
+  height:var(--thumb-h);
+  display:grid;
+  place-items:center;
+  background:#14171c;
+  border-radius:4px;
+  overflow:hidden;
+}
+#panelTiles canvas {
+  width:auto;
+  height:auto;
+  touch-action:pan-y;
+  max-width:100%;
+  max-height:var(--thumb-h);
+  background:repeating-conic-gradient(#888 0 25%,#ccc 0 50%) 0/14px 14px;
+}
+#panelTiles small, #panelExport p {font-size:13px;font-weight:500;color:#c5cfdd;margin:0}
+#panelOptions {display:flex;flex-wrap:wrap;gap:0 20px}
+#panelExport .row button {flex:1;min-width:0;padding:9px 5px}
+#panelExport [role=status] {text-align:center;font-size:14px;color:var(--accent);overflow-wrap:anywhere}
+
+@media (max-width:520px) {
+  #panelTiles {--thumb-h:clamp(65px,10dvh,100px)}
+  #panelExport .row button {font-size:14px}
+  #panelExport .row button svg {display:none}
+}

@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.9.10
+# Stromschlag Comic Studio 0.9.11
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -105,9 +105,16 @@ Wähle **Comic-Tusche → Stift einstellen** und zeichne im Testfeld. Die Regler
 
 `python3 tests/mouse_ink.py` prüft unter anderem stufige Mausbewegungen, unterschiedlich gebündelte Eingaben, Ecken, Deckkraft, Radieren und die Übereinstimmung nach dem erneuten Öffnen.
 
-## Photoshop
+## Seiten und Panels exportieren
 
-**Exportieren → Seite als PSD mit Ebenen** erstellt die aktuelle Seite in RGB mit 2480 × 3508 Pixeln und 300 ppi. Bilder, bemalte Zeichenebenen, Panelrahmen und einzelne Schriftobjekte liegen auf Pixelebenen. Die Bilder sind auf die sichtbaren Panelbereiche zugeschnitten. Die .comic-Datei für spätere Textänderungen, Effekte und andere Bildausschnitte aufheben. Große Seiten mit vielen Ebenen benötigen viel Arbeitsspeicher.
+**Exportieren → Aktuelle Seite als PNG** speichert die ausgewählte Seite mit sichtbarem Lettering als flaches Bild. **Aktuelle Seite als PSD mit Ebenen** erstellt die aktuelle Seite in RGB mit 2480 × 3508 Pixeln und 300 ppi. Bilder, bemalte Zeichenebenen, Panelrahmen und einzelne Schriftobjekte liegen auf Pixelebenen. Die Bilder sind auf die sichtbaren Panelbereiche zugeschnitten. Die .comic-Datei für spätere Textänderungen, Effekte und andere Bildausschnitte aufheben. Große Seiten mit vielen Ebenen benötigen viel Arbeitsspeicher.
+
+**Exportieren → Panels als PNG oder PSD** zeigt alle Panels der aktuellen Seite mit Vorschau und Pixelmaßen. Tippe auf ein Panel oder wähle **Alle als ZIP** für eine nummerierte Datei pro Panel. Beide Formate verwenden die Größe des Panels auf der A4-Seite mit 300 ppi.
+
+- **Lettering** umfasst Sprechblasen, Captions, Text und Soundeffekte. Überstehende Teile werden an der Panelkontur beschnitten. Für vollständige panelübergreifende Motive die ganze Seite speichern.
+- **Rahmen** schließt die Außenkante des Rahmens ein. Ohne Rahmen erhältst du nur den Bildausschnitt.
+- **Transparenter Hintergrund** lässt das Papier weg. So bleiben freie Flächen und die Ecken schräger Panels transparent. Die Funktion entfernt keinen Hintergrund aus einer Bilddatei.
+- Die PSD enthält die zugehörigen Pixelebenen einschließlich ausgeblendeter Zeichenebenen. Die PNG zeigt das sichtbare Ergebnis.
 
 ## Versionsgeschichte
 
