@@ -1,6 +1,13 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "0.9.12",
+    "Storyboard und Seitenplanung",
+    "Öffne oben das Storyboard. Ordne Szenen, Seiten und Panelinhalte, skizziere direkt ins Panel und verfolge den Stand mit farbigen Punkten. Doppelseiten zeigen dir den Lesefluss.",
+    "Ziehe Dialoge, Captions und Geräusche auf die Seite. Handlung und Regiehinweise bleiben im Plan. Du kannst Sprechblasen teilen und einer Figur einen eigenen Stil geben.",
+    "Beim erneuten Laden einer Stromscript-Datei kannst du Änderungen einzeln übernehmen. Eigene Textfassungen auf den Comicseiten bleiben erhalten.",
+  ],
+  [
     "0.9.11",
     "Einzelne Panels als PNG und Photoshop-Datei",
     "Unter Exportieren kannst du ein Panel in der Vorschau auswählen oder alle Panels der aktuellen Seite als ZIP speichern. PSD erhält die einzelnen Pixelebenen.",

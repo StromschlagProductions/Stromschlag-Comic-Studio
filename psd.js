@@ -118,7 +118,7 @@ async function makePSD(index, progress, crop = null) {
         clipped(() => {
           applyImageMatrix(ctx, matrix);
           ctx.lineCap = "round";
-          for (const s of strokes) paintSegments(ctx, s, 0);
+          for (const s of strokes) paintStoredStroke(ctx, s, r, matrix);
         });
         push(prefix + layer.name, region, layer);
       }

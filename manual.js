@@ -35,6 +35,15 @@ function manualDialog() {
       "Für Erzählertexte eignet sich <b>Caption</b>, für Soundwords und Titel <b>Effekte</b>. Über <b>Skript</b> kannst du Dialogkarten laden und in eine Blase ziehen. Markiere beim Schreiben einzelne Wörter für Fett, Kursiv oder Farbe.",
     ],
     [
+      "Storyboard und Seitenplanung",
+      "",
+      "Öffne oben <b>Storyboard</b>. Wähle <b>Skript laden</b> oder lege über <b>+ Karte</b> eine eigene Idee an. Ziehe eine Karte ins Panel oder tippe erst die Karte und dann das Panel an. Auf schmalen Bildschirmen wechselst du oben zwischen Karten, Seiten und Panel.",
+      "Dialoge, Captions und Soundeffekte erscheinen im Comic. Hinweise bleiben im Plan. Unter <b>Lettering</b> kannst du den Dialog kürzen oder den Cursor zwischen zwei Wörter setzen und <b>Teilen</b> wählen. Mit <b>Rollenstil</b> wird die Blase zur Stilvorlage für die Figur.",
+      "Mit dem Buchsymbol siehst du Doppelseiten. Die Pfeile neben dem Layout verschieben die Seite, die Pfeile neben der Panelnummer tauschen Panelinhalte. Jeder Farbpunkt zeigt den Stand eines Panels.",
+      "Über <b>Skizze</b> zeichnest du auf einer eigenen Ebene. Blende sie vor der Ausgabe aus, wenn sie nur als Entwurf dient. <b>Bild</b> fügt eine Illustration hinter der Skizze ein.",
+      "Lade dieselbe Stromscript-Datei erneut, um Änderungen anhand der Absatz-IDs einzeln auszuwählen. Bereits umgeschriebene Comictexte bleiben erhalten. Ausgewählte Notizen und ungenutzte Karten werden in der Projektdatei gespeichert.",
+    ],
+    [
       "Schriften und OpenType",
       "",
       "Öffne oben <b>Schriften</b>. Wähle beim Import die Regular-, Bold- und Italic-Dateien gemeinsam aus. Das Studio ordnet zusammengehörige Schnitte nach den Angaben der Schriftfamilie zu. Doppelklick auf die Titelleiste vergrößert die Bibliothek.",

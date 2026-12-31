@@ -1,4 +1,4 @@
-// Script imports are local snapshots. Keep only the text needed for lettering.
+// Script imports are local snapshots. Keep the selected text and source IDs, not the entire project.
 icons.caption = [
   ["rect", { x: 2, y: 4, width: 20, height: 16, rx: 1 }],
   ["path", { d: "M6 9h12M6 14h8" }],
@@ -38,10 +38,14 @@ function captionControls() {
 const cueNames = ["Dialog", "Caption", "Soundeffekt"];
 let pendingCue = null,
   cueDrag = null;
-function readScript(source, format) {
+function readScript(source, format, planning = false) {
   if (!["stromscript", "txt", "fountain"].includes(format)) throw Error();
   const cards = [];
-  let scene = "",
+  let documentId = "",
+    sceneId = "",
+    sceneStart = 0;
+  let roleId = "",
+    scene = "",
     role = "";
   function add(kind, text, id) {
     text = text.trim();
@@ -50,7 +54,10 @@ function readScript(source, format) {
         kind,
         text,
         scene,
-        role: kind === 0 ? role : "",
+        ...(sceneId ? { sceneId } : {}),
+        ...(format === "stromscript" && id ? { source: true, documentId } : {}),
+        role: kind === 0 || kind === 4 ? role : "",
+        ...(roleId && (kind === 0 || kind === 4) ? { roleId } : {}),
         id: id || crypto.randomUUID(),
       });
   }
@@ -62,6 +69,11 @@ function readScript(source, format) {
       !Array.isArray(d.blocks)
     )
       throw Error();
+    if (typeof d.documentId === "string") documentId = d.documentId;
+    function emptyScene() {
+      if (planning && scene && cards.length === sceneStart)
+        add(9, scene, sceneId);
+    }
     for (const block of d.blocks) {
       const t = block.runs
         .map((r) => r[0])
@@ -70,10 +82,15 @@ function readScript(source, format) {
         .trim();
       switch (block.kind) {
         case 0:
+          emptyScene();
+          sceneId = block.id || "";
+          sceneStart = cards.length;
           scene = t;
+          roleId = "";
           role = "";
           break;
         case 2:
+          roleId = typeof block.role === "string" ? block.role : "";
           role = t;
           break;
         case 3:
@@ -84,9 +101,15 @@ function readScript(source, format) {
           break;
         case 1:
           if (/^CAPTION:/i.test(t)) add(1, t.slice(8), block.id);
+          else if (planning) add(3, t, block.id);
           break;
+        default: {
+          const kind = { 4: 4, 5: 5, 7: 6, 8: 7, 9: 8, 10: 10 }[block.kind];
+          if (planning && kind != null) add(kind, t, block.id);
+        }
       }
     }
+    emptyScene();
   } else {
     let speaking = false;
     for (let line of source
@@ -149,7 +172,13 @@ function validScript(cards) {
     cards.every(
       (c) =>
         c &&
-        [0, 1, 2].includes(c.kind) &&
+        Number.isInteger(c.kind) &&
+        c.kind >= 0 &&
+        c.kind < storyKinds.length &&
+        (c.roleId == null || typeof c.roleId === "string") &&
+        (c.sceneId == null || typeof c.sceneId === "string") &&
+        (c.documentId == null || typeof c.documentId === "string") &&
+        (c.source == null || typeof c.source === "boolean") &&
         [c.text, c.id, c.scene, c.role].every((v) => typeof v === "string"),
     ) &&
     new Set(cards.map((c) => c.id)).size === cards.length
@@ -167,6 +196,7 @@ function scriptList() {
   let last = "";
   const html = cards
     .map((c, i) => {
+      if (c.kind > 2) return "";
       const dest = placed.get(c.id);
       const heading =
         last !== c.scene && c.scene ? "<h3>" + esc(c.scene) + "</h3>" : "";
@@ -179,13 +209,14 @@ function scriptList() {
     .join("");
   return (
     group(
-      wide("importScript", "folder-open", "Skript laden", "yellow") +
+      wide("storyboard", "panels-top-left", "Storyboard öffnen", "yellow") +
+        wide("importScript", "folder-open", "Skript laden") +
         "<small>.stromscript · .fountain · .txt</small>" +
         wide("writeCue", "plus", "Text hinzufügen") +
         (cards.length ? wide("clearScript", null, "Liste entfernen") : ""),
     ) +
     (cards.length
-      ? `<p>${cards.filter((c) => placed.has(c.id)).length} von ${cards.length} platziert</p><p>Karte ziehen oder antippen und auf die Seite tippen. Auf einem Text ersetzt sie den Inhalt.</p>${html}`
+      ? `<p>${cards.filter((c) => c.kind < 3 && placed.has(c.id)).length} von ${cards.filter((c) => c.kind < 3).length} platziert</p><p>Karte ziehen oder antippen und auf die Seite tippen. Auf einem Text ersetzt sie den Inhalt.</p>${html}`
       : "<p>Lade dein Skript aus Stromscript oder lege einzelne Texte an. Rollen und Szenen dienen als Orientierung.</p>")
   );
 }
@@ -199,19 +230,7 @@ function placeCue(index, x, y) {
     b.text = c.text;
     delete b.marks;
   } else {
-    b =
-      c.kind === 1
-        ? caption(x, y, c.text)
-        : c.kind === 2
-          ? balloon(x, y, c.text, {
-              shape: 4,
-              font: 1,
-              size: 60,
-              outline: 4,
-              color: "#ffda42",
-              width: 450,
-            })
-          : balloon(x, y, c.text);
+    b = makeCue(c, x, y);
     const r = measure(b);
     b.x = clamp(x, r.w / 2, 1000 - r.w / 2);
     b.y = clamp(y, r.h / 2, H - r.h / 2);
@@ -227,11 +246,19 @@ function scriptAction(a, v) {
   if (a === "clearScript") {
     if (
       confirm(
-        "Textliste aus dem Projekt entfernen? Platzierte Texte bleiben erhalten.",
+        "Alle Skript- und Storyboardkarten entfernen? Platzierte Texte und Panelnotizen bleiben erhalten.",
       )
     ) {
       save();
       delete doc.script;
+      delete doc.scriptId;
+      for (const p of doc.pages) {
+        for (const q of p.panels) if (q.plan) q.plan.refs = [];
+        for (const b of p.items) {
+          delete b.cue;
+          delete b.roleStyle;
+        }
+      }
       ui();
     }
     return true;
@@ -289,20 +316,21 @@ function setupScript() {
     if (!f) return;
     const project = doc;
     try {
-      const cards = readScript(
-        await f.text(),
-        f.name.split(".").pop().toLowerCase(),
-      );
+      const source = await f.text(),
+        format = f.name.split(".").pop().toLowerCase();
       if (doc !== project) return;
       if (
-        doc.script?.length &&
-        !confirm(
-          "Textliste ersetzen? Bereits platzierte Texte bleiben auf der Seite.",
-        )
-      )
-        return;
+        doc.script?.length ||
+        (format === "stromscript" &&
+          readScript(source, format, true).some((c) => c.kind > 2))
+      ) {
+        return openStoryboard({ source, format });
+      }
+      const cards = readScript(source, format);
+      if (doc !== project) return;
       save();
       doc.script = cards;
+      doc.scriptId = storyDocumentId(source, format);
       selectTool("Skript");
       ui();
     } catch {

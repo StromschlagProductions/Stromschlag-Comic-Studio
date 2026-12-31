@@ -53,6 +53,8 @@ function validateProject(data) {
   if (data.doc.palette != null && !validPalette(data.doc.palette))
     throw Error();
   if (data.doc.script && !validScript(data.doc.script)) throw Error();
+  if (data.doc.scriptId != null && typeof data.doc.scriptId !== "string")
+    throw Error();
   for (let p of data.doc.pages) {
     for (const c of [p.paperColor, p.frameColor])
       if (c != null && !/^#[a-f0-9]{6}$/i.test(c)) throw Error();
@@ -117,6 +119,7 @@ function validateProject(data) {
           Number.isFinite,
         ) ||
         !Array.isArray(q.ink) ||
+        !validPlan(q.plan) ||
         !validLayers(q) ||
         !validArt(q)
       )
@@ -761,6 +764,7 @@ function setupChrome() {
     ],
     Werkzeuge: [
       ["tool:" + artMode, "Raster & Aktionslinien"],
+      ["storyboard", "Storyboard"],
       ["library", "Schriftbibliothek"],
       ...Object.keys(tools)
         .slice(0, -1)
@@ -792,6 +796,10 @@ function setupChrome() {
         if (e.target !== m.querySelector("summary")) m.open = false;
     },
     true,
+  );
+  $("#menus").insertAdjacentHTML(
+    "afterend",
+    btn("storyboard", "panels-top-left", "Storyboard", "storyLaunch"),
   );
   $("#quick").innerHTML =
     btn("new", "file-plus", "", "", "Neues Projekt") +

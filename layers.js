@@ -214,7 +214,7 @@ function paintLayers(p, r, transform, live, ctx, ink) {
     let c = surface.getContext("2d");
     if (!live) c.clearRect(0, 0, ink.width, ink.height);
     beginInk(c, r, transform, live ? null : ctx.getTransform());
-    for (const s of strokes) paintSegments(c, s, 0);
+    for (const s of strokes) paintStoredStroke(c, s, r, transform);
     c.restore();
     if (!live) {
       ctx.save();

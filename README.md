@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.9.11
+# Stromschlag Comic Studio 0.9.12
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -167,9 +167,20 @@ Unter **Schriftprofil & OpenType** eine eigene Sammlung eintippen und das Feld v
 
 Eine .comic-Datei enthält alle geladenen Schnitte jeder verwendeten Familie. Vor der Weitergabe die Einbettungs- und Weitergaberechte prüfen.
 
+## Storyboard und Seitenplanung
+
+**Storyboard** öffnet einen verschiebbaren Planer. An der unteren rechten Ecke die Größe verändern oder per Doppelklick auf die Titelleiste maximieren. Auf schmalen Geräten zwischen **Karten**, **Seiten** und **Panel** wechseln.
+
+- Mit **+ Karte** Ideen sammeln oder über **Skript laden** eine lokale Datei auswählen. Szenen mit den Pfeilen sortieren. Eine Karte ins Panel ziehen oder Karte und Ziel nacheinander antippen.
+- Dialoge, Captions und Soundeffekte werden zu editierbaren Textobjekten. Handlung, Atmosphäre, Musik, Übergänge, Anweisungen und ausgewählte Notizblöcke bleiben im Plan. Das separate Idea Lab wird nicht importiert.
+- Unter **Lettering** den Dialog für den Comic kürzen. Zum Teilen einer Sprechblase den Cursor zwischen zwei Wörter setzen und **Teilen** wählen. **Rollenstil** übernimmt die Gestaltung der ausgewählten Blase für ungesperrte Dialoge und künftige Platzierungen derselben Figur. Die Blase dient als Vorlage, solange sie mit der Rolle verknüpft bleibt.
+- Das Buchsymbol zeigt Doppelseiten. Seiten per Ziehen oder mit den Pfeilen neben dem Layout verschieben. Die Pfeile neben der Panelnummer tauschen Inhalte einschließlich der Texte, deren Mittelpunkt im Panel liegt. Rahmen bleiben an ihrer Position.
+- Perspektive, Figuren, Bildbeschreibung und Notizen pro Panel festhalten. Farbpunkte in der Seitenleiste zeigen den Bearbeitungsstand. **Skizze** zeichnet mit Maus oder Stift auf einer eigenen Ebene. Bilder direkt ins Panel ziehen oder über **Bild** einfügen. Sichtbare Skizzen werden mit ausgegeben.
+- Für den Abgleich die .stromscript-Datei erneut laden und Änderungen anhand der Absatz-IDs auswählen. Eigene Comicfassungen und gesperrte Texte bleiben erhalten. Das Entfernen einer entfallenen Karte lässt die platzierten Texte stehen. TXT und Fountain ergänzen neue Karten ohne automatischen Textabgleich.
+
 ## Vom Skript zur Seite
 
-Unter **Skript → Skript laden** eine lokale Stromscript-Datei (Version 1 oder 2) auswählen. Szenen und Rollen gliedern die Liste. Dialoge, Geräusche und Handlungstexte mit dem Präfix `CAPTION:` werden als Klartext übernommen. Die Quelldatei bleibt unverändert. Spätere Änderungen werden nicht synchronisiert.
+Unter **Skript → Skript laden** eine lokale Stromscript-Datei (Version 1 oder 2) auswählen. Szenen und Rollen gliedern die Liste. Dialoge, Geräusche und Handlungstexte mit dem Präfix `CAPTION:` werden als Klartext übernommen. Die Quelldatei bleibt unverändert. Für spätere Änderungen den manuellen Abgleich im Storyboard verwenden.
 
 Eine Karte auf die Seite ziehen oder erst die Karte und dann die gewünschte Stelle antippen. Auf einem vorhandenen Text wird dessen Inhalt ersetzt. Über die Seitenzahl an der Karte zur Platzierung springen. **Caption** erstellt auch ohne Skript einen Erzählkasten. Unter **Panels** lassen sich Seitenfarbe und Rahmenfarbe pro Seite ändern.
 

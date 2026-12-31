@@ -168,6 +168,7 @@ function snap() {
         items: structuredClone(p.items),
         panels: p.panels.map((q) => ({
           ...q,
+          plan: structuredClone(q.plan),
           mask: structuredClone(q.mask),
           tone: structuredClone(q.tone),
           lines: structuredClone(q.lines),
@@ -1042,6 +1043,7 @@ document.addEventListener("click", (e) => {
     refreshPalette();
     return persist();
   }
+  if (a === "storyboard") return openStoryboard();
   if (a === "manual") return manualDialog();
   if (a === "review") return comicReview();
   if (a === "archive") return projectArchive();
@@ -1131,7 +1133,7 @@ document.addEventListener("click", (e) => {
       pg().panels[0].mask ||
       pg()
         .panels.slice(1, rects().length)
-        .some((q) => q.img || q.ink.length || q.tone || q.lines)
+        .some((q) => q.img || q.ink.length || q.tone || q.lines || q.plan)
     ) {
       doc.pages.splice(page, 0, blank());
       switchPage(page);
@@ -2067,30 +2069,33 @@ async function loadImage(src) {
   await image.decode();
   return { image, src, crop: [0, 0, image.width, image.height] };
 }
+function setPanelImage(q, im) {
+  const img = "image" + Math.random();
+  assets[img] = im;
+  Object.assign(q, {
+    img,
+    fit: 0,
+    dx: 0,
+    dy: 0,
+    scale: 100,
+    rotation: 0,
+    mirrorX: false,
+    mirrorY: false,
+  });
+}
 async function insert(file, i = pi) {
   if (!file || i < 0) return;
   const destination = pg();
   if (destination.panels[i]?.locked) return toast("Bild gesperrt");
   try {
-    let im = await loadImage(await read(file)),
-      key = "image" + Math.random();
+    const im = await loadImage(await read(file));
     if (destination !== pg() || destination.panels[i]?.locked || projectBusy)
       return toast("Seite gewechselt · Bild erneut einsetzen");
-    assets[key] = im;
     save();
     pi = i;
     clearObjectSelection();
     mode = "Bilder";
-    Object.assign(active(), {
-      img: key,
-      fit: 0,
-      dx: 0,
-      dy: 0,
-      scale: 100,
-      rotation: 0,
-      mirrorX: false,
-      mirrorY: false,
-    });
+    setPanelImage(active(), im);
     ui();
   } catch {
     toast("Bild konnte nicht geladen werden. Probiere PNG oder JPEG.");

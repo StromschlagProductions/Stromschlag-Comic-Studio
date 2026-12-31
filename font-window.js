@@ -1,33 +1,14 @@
-// Geometry is in viewport pixels, even when the studio's UI scale changes.
-const fontWindowKey = "studio.fontWindow.v1";
-function openFontWindow() {
+function floatingWindow(key, title, maximize, grip) {
   let prefs = {};
   try {
-    prefs = JSON.parse(localStorage.getItem(fontWindowKey)) || {};
+    prefs = JSON.parse(localStorage.getItem(key)) || {};
   } catch {}
   const remember = () => {
     try {
-      localStorage.setItem(fontWindowKey, JSON.stringify(prefs));
+      localStorage.setItem(key, JSON.stringify(prefs));
     } catch {}
   };
 
-  modal.classList.add("library");
-  const title = modal.firstElementChild;
-  title.classList.add("fontTitle");
-  title.querySelector("h2").id = "fontHeading";
-  modal.setAttribute("aria-labelledby", "fontHeading");
-  title.lastElementChild.insertAdjacentHTML(
-    "beforebegin",
-    '<span id="fontCount"></span>' +
-      btn("uploadFonts", "plus", "Dateien importieren", "border") +
-      `<button id="installedFonts" class="border" title="Installierte Schriften">${icon("type")}Installierte Schriften</button>` +
-      '<button id="fontMax"></button>',
-  );
-  $("#installedFonts").onclick = installedFontPicker;
-  $("#fontBackup").onclick = fontBackupDialog;
-  const maximize = $("#fontMax"),
-    grip = $("#fontResize"),
-    list = $("#fontList");
   let frame;
   function place(request = prefs.bounds) {
     const w = innerWidth,
@@ -117,6 +98,35 @@ function openFontWindow() {
     { once: true },
   );
 
+  return { prefs, remember };
+}
+
+// Geometry is in viewport pixels, even when the studio's UI scale changes.
+const fontWindowKey = "studio.fontWindow.v1";
+function openFontWindow() {
+  modal.classList.add("library");
+  const title = modal.firstElementChild;
+  title.classList.add("fontTitle");
+  title.querySelector("h2").id = "fontHeading";
+  modal.setAttribute("aria-labelledby", "fontHeading");
+  title.lastElementChild.insertAdjacentHTML(
+    "beforebegin",
+    '<span id="fontCount"></span>' +
+      btn("uploadFonts", "plus", "Dateien importieren", "border") +
+      `<button id="installedFonts" class="border" title="Installierte Schriften">${icon("type")}Installierte Schriften</button>` +
+      '<button id="fontMax"></button>',
+  );
+  $("#installedFonts").onclick = installedFontPicker;
+  $("#fontBackup").onclick = fontBackupDialog;
+  const maximize = $("#fontMax"),
+    grip = $("#fontResize"),
+    list = $("#fontList");
+  const { prefs, remember } = floatingWindow(
+    fontWindowKey,
+    title,
+    maximize,
+    grip,
+  );
   const switchPane = $("#fontProfileSwitch");
   switchPane.onclick = () => {
     const profile = modal.classList.toggle("showProfile");
