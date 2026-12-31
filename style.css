@@ -1235,3 +1235,32 @@ aside h3 {
   font-size: 15px;
   overflow-wrap: anywhere;
 }
+.fontRow .cuts:not(:empty) {
+  display: block;
+  color: var(--accent);
+  margin: 0 0 6px;
+}
+#previewCut {
+  flex: 0 0 128px;
+}
+#query {
+  min-width: 0;
+  flex: 1;
+}
+.library .row:has(#query) {
+  flex-wrap: wrap;
+}
+.library .row:has(#query) button {
+  flex: 0 0 134px;
+  min-width: 0;
+  padding: 6px;
+}
+@media (max-width: 460px) {
+  #query {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+#collection {
+  width: 100%;
+}

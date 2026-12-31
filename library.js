@@ -64,7 +64,7 @@ async function resume() {
     });
     $("#status").textContent = "Lokale Sicherung aktiv";
     if (!data) return;
-    for (let f of data.customFonts) await addFont(f.name, f.src);
+    for (let f of data.customFonts) await restoreFont(f, true);
     for (let [k, src] of Object.entries(data.images))
       assets[k] = await loadImage(src);
     ({ doc, page, profiles, styles, defaults, uiScale } = data);
@@ -196,6 +196,13 @@ async function exportPNG() {
   try {
     let css = "";
     for (let i of ids) {
+      if (i >= 6) {
+        for (const face of facesOf(customFonts[i - 6])) {
+          const { weight, style } = cutStyle(face.slot);
+          css += `@font-face{font-family:${family(i)};font-weight:${weight};font-style:${style};src:url(${face.src})}`;
+        }
+        continue;
+      }
       let src =
         i < 3
           ? await read(
@@ -212,7 +219,7 @@ async function exportPNG() {
                 )
               ).blob(),
             )
-          : customFonts[i - 6]?.src;
+          : null;
       if (src)
         css += "@font-face{font-family:" + family(i) + ";src:url(" + src + ")}";
     }
@@ -249,24 +256,45 @@ const features = {
   dlig: "Weitere Ligaturen",
   rand: "Zufallsvarianten",
 };
-let chosen = 0,
+function collections() {
+  return [
+    ...new Set(
+      Object.values(profiles)
+        .map((p) => p.collection)
+        .filter((v) => typeof v === "string" && v),
+    ),
+  ].sort((a, b) => a.localeCompare(b, "de"));
+}
+function collectionOptions() {
+  return collections()
+    .map(
+      (t) => '<option value="group:' + esc(t) + '">★ ' + esc(t) + "</option>",
+    )
+    .join("");
+}
+let previewCut = 0,
+  chosen = 0,
   comparison = new Set(),
   filter = "Alle",
   sampleText = "";
 function browse() {
-  chosen = item()?.font ?? 0;
+  chosen = item()?.font ?? defaults.font;
+  previewCut = cutIndex(item() || defaults);
   filter = "Alle";
   sampleText = item()?.text || "MAMMUT! Was ist hier los?!";
   dialog(
     "Schriftbibliothek",
     '<div class="row">' +
       btn("uploadFonts", "plus", "Importieren", "border") +
-      '<input id="query" placeholder="Schrift suchen"></div><textarea id="sample" aria-label="Vorschautext">' +
+      '<input id="query" placeholder="Schrift suchen"><select id="previewCut" aria-label="Schriftschnitt">' +
+      cutNames.map((t) => "<option>" + t + "</option>").join("") +
+      '</select></div><textarea id="sample" aria-label="Vorschautext">' +
       esc(sampleText) +
       '</textarea><div class="row"><select id="sortMode" aria-label="Sortierung"><option value="manual">Eigene Reihenfolge</option><option value="name">Name A–Z</option><option value="recent">Zuletzt benutzt</option></select><select id="filter" aria-label="Sammlung">' +
       ["Alle", "Favoriten", "Vergleich", ...categories]
         .map((t) => "<option>" + t + "</option>")
         .join("") +
+      collectionOptions() +
       '</select></div><div id="fontList"></div><details id="settings"><summary>Schriftprofil & OpenType</summary><div id="calibrate"></div></details>' +
       row(
         btn("close", null, "Abbrechen", "border") +
@@ -279,12 +307,20 @@ function browse() {
       ),
   );
   modal.classList.add("library");
+  $("#previewCut").selectedIndex = previewCut;
+  $("#previewCut").onchange = (e) => {
+    previewCut = e.target.selectedIndex;
+    refreshSamples();
+    draw();
+  };
   $("#sortMode").value = sortMode;
   $("#sortMode").onchange = (e) => {
     sortMode = e.target.value;
     renderFonts();
     persist();
   };
+  $("#settings").ontoggle = () =>
+    $(".picked")?.scrollIntoView({ block: "nearest" });
   dragFonts($("#fontList"));
   $("#query").oninput = renderFonts;
   $("#sample").oninput = (e) => {
@@ -297,6 +333,7 @@ function browse() {
   };
   renderFonts();
   choose(chosen);
+  $(".picked")?.scrollIntoView({ block: "nearest" });
 }
 function renderFonts() {
   let list = $("#fontList"),
@@ -312,7 +349,8 @@ function renderFonts() {
             filter === "Alle" ||
             (filter === "Favoriten" && p.star) ||
             (filter === "Vergleich" && comparison.has(i)) ||
-            filter === categories[p.category]
+            filter === categories[p.category] ||
+            (filter === "group:" + p.collection && !!p.collection)
           )
         )
           return "";
@@ -325,7 +363,7 @@ function renderFonts() {
           i +
           '"><small>' +
           esc(name) +
-          "</small><span></span></button>" +
+          '</small><small class="cuts"></small><span></span></button>' +
           btn("fav:" + i, "star", "", p.star ? "on" : "", "Favorit") +
           btn(
             "compare:" + i,
@@ -359,7 +397,8 @@ function refreshSamples() {
   for (let el of $("#fontList").querySelectorAll("[data-index]")) {
     let i = +el.dataset.index,
       span = el.querySelector("span"),
-      t = typeStyle({ font: i, size: 25 });
+      t = typeStyle({ font: i, size: 25, ...cutFlags(previewCut) });
+    el.querySelector(".cuts").textContent = faceSummary(i, previewCut);
     el.classList.toggle("picked", i === chosen);
     span.style.cssText = t.css + ";line-height:" + t.lh + "px";
     span.textContent = sampleText;
@@ -386,7 +425,13 @@ function choose(i) {
             "</option>",
         )
         .join("") +
-      "</select>" +
+      '</select><label>Eigene Sammlung<input id="collection" list="collectionNames" maxlength="48" placeholder="z. B. Wild & zappelig" value="' +
+      esc(p.collection || "") +
+      '"></label><datalist id="collectionNames">' +
+      collections()
+        .map((t) => '<option value="' + esc(t) + '"></option>')
+        .join("") +
+      "</datalist>" +
       Object.entries({
         scale: ["Größenkorrektur", 60, 150],
         leading: ["Zeilenabstand", 60, 160],
@@ -424,17 +469,34 @@ function choose(i) {
             .map((t) => [t, "Variante " + t]),
         ),
       })
-        .map(
-          ([k, t]) =>
-            '<label><input type="checkbox" data-feature="' +
-            k +
-            '" ' +
-            ((p.features[k] ?? ["kern", "calt", "liga"].includes(k))
-              ? "checked"
-              : "") +
-            ">" +
-            t +
-            "</label>",
+        .map(([k, t]) =>
+          k === "salt" || k.startsWith("cv")
+            ? "<label>" +
+              t +
+              '<select data-feature="' +
+              k +
+              '">' +
+              Array.from(
+                { length: 7 },
+                (_, n) =>
+                  '<option value="' +
+                  n +
+                  '" ' +
+                  (Number(p.features[k] || 0) === n ? "selected" : "") +
+                  ">" +
+                  (n || "Aus") +
+                  "</option>",
+              ).join("") +
+              "</select></label>"
+            : '<label><input type="checkbox" data-feature="' +
+              k +
+              '" ' +
+              ((p.features[k] ?? ["kern", "calt", "liga"].includes(k))
+                ? "checked"
+                : "") +
+              ">" +
+              t +
+              "</label>",
         )
         .join("") +
       '</div><label>Stilsatz<select id="ss"><option>Standard</option>' +
@@ -451,8 +513,20 @@ function choose(i) {
             "</option>",
         )
         .join("") +
-      "</select></label><p>Profil gilt für diese Schrift im ganzen Studio. Funktionen wirken nur bei Unterstützung durch Font und Browser.</p>",
+      "</select></label><p>Profil gilt für diese Schrift im ganzen Studio. Die Nummern 1 bis 6 wählen Alternativen, sofern der Schnitt sie enthält. Kontextvarianten steuern automatische Wechsel. Die Wirkung hängt von Schrift und Browser ab.</p>",
   );
+  $("#collection").onchange = (e) => {
+    p.collection = e.target.value.trim();
+    const select = $("#filter");
+    select
+      .querySelectorAll('option[value^="group:"]')
+      .forEach((el) => el.remove());
+    select.insertAdjacentHTML("beforeend", collectionOptions());
+    select.value = filter;
+    if (select.selectedIndex < 0) select.value = filter = "Alle";
+    renderFonts();
+    persist();
+  };
   $("#calibrate").oninput = (e) => {
     let el = e.target,
       k = el.dataset.profile;
@@ -460,7 +534,9 @@ function choose(i) {
       p[k] = +el.value;
       el.previousElementSibling.textContent = p[k];
     }
-    if (el.dataset.feature) p.features[el.dataset.feature] = el.checked;
+    if (el.dataset.feature)
+      p.features[el.dataset.feature] =
+        el.type === "checkbox" ? el.checked : +el.value;
     if (el.id === "category") p.category = el.selectedIndex;
     if (el.id === "ss") {
       for (let key in p.features)
@@ -523,7 +599,11 @@ function setupLibrary() {
     choose(ids[0]);
     $(".picked")?.scrollIntoView({ block: "nearest" });
     persist();
-    toast(ids.length + " von " + files.length + " Schriften geladen");
+    const count = new Set(ids).size;
+    $("#query").placeholder = ids.length + "/" + files.length + " geladen";
+    $("#query").onfocus = (e) => (e.target.placeholder = "Schrift suchen");
+    $("#query").title =
+      count === 1 ? "Eine Schriftfamilie" : count + " Schriftfamilien";
   };
 }
 function choice(label, key, value, list) {
@@ -571,12 +651,12 @@ function extraAction(a, v) {
     return true;
   }
   if (a === "useFont" && !item()) {
-    defaults.font = chosen;
+    Object.assign(defaults, { font: chosen, ...cutFlags(previewCut) });
     rememberFont(chosen);
   }
   if (a === "useFont" && item()) {
     save();
-    item().font = chosen;
+    Object.assign(item(), { font: chosen, ...cutFlags(previewCut) });
     rememberFont(chosen);
     previewFont = null;
   }

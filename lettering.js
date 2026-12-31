@@ -458,7 +458,7 @@ function drawVectors(clean = false) {
       .items.map((b, i) =>
         svgItem(
           i === selected && previewFont !== null
-            ? { ...b, font: previewFont }
+            ? { ...b, font: previewFont, ...cutFlags(previewCut) }
             : b,
           i,
           clean,

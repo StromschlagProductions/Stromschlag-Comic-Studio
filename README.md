@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.4.0
+# Stromschlag Comic Studio 0.5.0
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -10,6 +10,14 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Kein PDF/X. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
 Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
+
+## Schriftfamilien
+
+Unter **Schriften → Importieren** alle vier Dateien gemeinsam auswählen. Bei OTF und TTF liest das Studio Familiennamen und Schnitt aus den Schriftdaten. Bei Webfonts dienen Dateinamen wie `Beispiel-BoldItalic.woff2` als Hinweis. Ältere Einträge bleiben einzeln erhalten. In der Vorschau oben den Schnitt wechseln. „Ersatz“ bedeutet, dass der Browser auf einen verfügbaren Schnitt zurückgreift und gegebenenfalls Fett oder Kursiv nachbildet.
+
+Unter **Schriftprofil & OpenType** eine eigene Sammlung eintippen und das Feld verlassen. Die Sammlung steht anschließend im Filter zur Verfügung. Kontextvarianten (calt) hängen von den Regeln der Schrift ab. Nummerierte Alternativen (salt, cv) wählen vorhandene Varianten aus. Die Liste erkannter Merkmale umfasst alle Schnitte der Familie.
+
+Eine .comic-Datei enthält alle geladenen Schnitte jeder verwendeten Familie. Vor der Weitergabe die Einbettungs- und Weitergaberechte prüfen.
 
 ## Vom Skript zur Seite
 

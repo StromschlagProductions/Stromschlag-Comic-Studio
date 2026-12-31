@@ -816,7 +816,7 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.4.0",
+      "Comic Studio · 0.5.0",
       "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
@@ -1627,18 +1627,6 @@ $("#imageFile").onchange = (e) => {
   e.target.value = "";
 };
 const customFonts = [];
-async function addFont(name, src) {
-  if (!/^data:[^,]*;base64,/.test(src)) throw Error();
-  let i = customFonts.findIndex((f) => f.src === src);
-  if (i >= 0) return i + 6;
-  if (!/^data:[^,]*;base64,[a-z0-9+/=]+$/i.test(src)) throw Error();
-  if (!/^data:[a-z0-9.+/-]*;base64,/i.test(src)) throw Error();
-  let font = new FontFace("custom" + fonts.length, "url(" + src + ")");
-  await font.load();
-  document.fonts.add(font);
-  customFonts.push({ name, src, tags: readTags(src) });
-  return fonts.push(name) - 1;
-}
 function download(href, name) {
   let a = document.createElement("a");
   a.href = href;
@@ -1703,7 +1691,7 @@ $("#projectFile").onchange = async (e) => {
       map[key] = id;
     }
     let fontIds = [];
-    for (let f of data.customFonts) fontIds.push(await addFont(f.name, f.src));
+    for (let f of data.customFonts) fontIds.push(await restoreFont(f));
     for (let p of data.doc.pages) {
       if (!layouts[p.layout] || !validPanelTree(p)) throw Error();
       for (let panel of p.panels)
