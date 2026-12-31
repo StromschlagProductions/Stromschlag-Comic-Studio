@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.9.4
+# Stromschlag Comic Studio 0.9.5
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -7,6 +7,7 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Unter Zeichnen eine der zwölf Projektfarben antippen. Im Palettendialog Farben ändern, die aktuelle oder zuletzt benutzte Farbe einem Feld zuweisen und ganze Paletten als JSON sichern oder laden.
 - Beim Schreiben einzelne Wörter markieren und über die kleine Leiste fett, kursiv oder farbig setzen. Die Wortfarbe bleibt auch bei späteren Änderungen der Palette erhalten. Effekttexte haben eigene Zeichenwerkzeuge. Der Radierer wirkt ausschließlich auf die Zeichnung.
 - Sprechblase aufziehen und schreiben. Gelb bewegt die Spitze, Blau biegt den Schweif. Die Spitze in eine zweite Blase ziehen, um sie zu verbinden.
+- **Schriften** öffnet die Bibliothek. Mit der Titelleiste verschieben, unten rechts die Größe ändern und per Doppelklick auf die Titelleiste maximieren oder wiederherstellen. Der Browser merkt sich die Fensterposition, Größe und Ansicht. Die Übersicht zeigt mehrere Schriftproben nebeneinander, die Liste den vollständigen Text. Rechts steht das Schriftprofil, bei wenig Platz über **Profil** erreichbar.
 - In der Schriftbibliothek Dateien importieren, mit Pfeiltasten durchblättern und per Häkchen Kandidaten für den Filter Vergleich auswählen. Schriftprofile ändern alle Verwendungen im Browser. OpenType-Funktionen hängen von Schrift und Browser ab.
 - Die Projekte bleiben im lokalen Browserspeicher, soweit verfügbar. Über Datei zusätzlich als .comic sichern. Enthält verwendete importierte Schriften und Bilder. Vor Weitergabe Lizenzen prüfen. Keine Synchronisation zwischen Geräten.
 - Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Kein PDF/X. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.

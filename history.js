@@ -1,6 +1,13 @@
 // Add the newest entry first. Its version also labels the title, menu bar and help.
 const studioReleases = [
   [
+    "0.9.5",
+    "Schriftbibliothek mit mehr Platz",
+    "Ziehe das Fenster an der Titelleiste und ändere die Größe an der Ecke unten rechts. Ein Doppelklick auf die Titelleiste oder die Taste neben dem X maximiert das Fenster und stellt es wieder her.",
+    "Die Übersicht zeigt mehrere Schriften nebeneinander. In der Liste siehst du den ganzen Vorschautext und die verfügbaren Schnitte. Das Schriftprofil mit den OpenType-Einstellungen steht rechts. In schmalen Fenstern öffnest du es über Profil.",
+    "Unter Hilfe führt ein Link zur Website von Stromschlag Comic Studio mit Bildern und Erklärungen.",
+  ],
+  [
     "0.9.4",
     "Projektfarben, Bildwerkzeuge und Lettering",
     "Unter Zeichnen stehen zwölf Farben zum Antippen bereit. Über das Palettensymbol kannst du die Farben pro Comic ändern, als Datei sichern oder in einem anderen Projekt laden.",

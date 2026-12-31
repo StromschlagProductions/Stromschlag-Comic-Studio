@@ -24,7 +24,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     assert ev('[...document.fonts].filter(f=>f.family==="custom6"&&f.status==="loaded").length')==4
     p.select_option('#previewCut',label='Fett kursiv')
     assert p.locator('.picked span').evaluate('el=>el.style.fontWeight==="700"&&el.style.fontStyle==="italic"')
-    p.click('#settings summary')
+    assert p.locator('#settings #category').is_visible()
     p.fill('#collection','Wild & zappelig')
     p.keyboard.press('Tab')
     p.select_option('#filter',value='group:Wild & zappelig')

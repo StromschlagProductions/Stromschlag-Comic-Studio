@@ -250,29 +250,34 @@ function browse() {
   sampleText = item()?.text || "MAMMUT! Was ist hier los?!";
   dialog(
     "Schriftbibliothek",
-    '<div class="row">' +
-      btn("uploadFonts", "plus", "Importieren", "border") +
-      '<input id="query" placeholder="Schrift suchen"><select id="previewCut" aria-label="Schriftschnitt">' +
-      cutNames.map((t) => "<option>" + t + "</option>").join("") +
-      '</select></div><textarea id="sample" aria-label="Vorschautext">' +
-      esc(sampleText) +
-      '</textarea><div class="row"><select id="sortMode" aria-label="Sortierung"><option value="manual">Eigene Reihenfolge</option><option value="name">Name A–Z</option><option value="recent">Zuletzt benutzt</option></select><select id="filter" aria-label="Sammlung">' +
-      ["Alle", "Favoriten", "Vergleich", ...categories]
-        .map((t) => "<option>" + t + "</option>")
-        .join("") +
-      collectionOptions() +
-      '</select></div><div id="fontList"></div><details id="settings"><summary>Schriftprofil & OpenType</summary><div id="calibrate"></div></details>' +
-      row(
-        btn("close", null, "Abbrechen", "border") +
-          btn(
-            "useFont",
-            "check",
-            item() ? "Übernehmen" : "Als Standard",
-            "yellow",
-          ),
-      ),
+    `<div class="fontBody">
+      <div class="fontBrowser">
+        <div class="fontControls">
+          <input id="query" type="search" aria-label="Schrift suchen" placeholder="Schrift suchen">
+          <select id="sortMode" aria-label="Sortierung"><option value="manual">Eigene Reihenfolge</option><option value="name">Name A–Z</option><option value="recent">Zuletzt benutzt</option></select>
+          <select id="filter" aria-label="Sammlung">${["Alle", "Favoriten", "Vergleich", ...categories].map((t) => "<option>" + t + "</option>").join("") + collectionOptions()}</select>
+          <textarea id="sample" rows="1" aria-label="Vorschautext" placeholder="Vorschautext">${esc(sampleText)}</textarea>
+          <select id="previewCut" aria-label="Schriftschnitt">${cutNames.map((t) => "<option>" + t + "</option>").join("")}</select>
+          <div class="seg" role="group" aria-label="Darstellung">
+            <button id="fontOverview" title="Übersicht" aria-label="Übersicht">${icon("layout-dashboard")}</button>
+            <button id="fontRows" title="Liste mit vollständigem Text" aria-label="Liste">${icon("align-left")}</button>
+          </div>
+        </div>
+        <div id="fontList" aria-label="Schriften"></div>
+      </div>
+      <div id="settings">
+        <h3>Schriftprofil &amp; OpenType</h3>
+        <div id="calibrate"></div>
+      </div>
+    </div>
+    <div class="fontActions">
+      <button id="fontProfileSwitch" class="border" aria-expanded="false" aria-controls="settings">Profil</button>
+      ${btn("close", null, "Abbrechen", "border")}
+      ${btn("useFont", "check", item() ? "Übernehmen" : "Als Standard", "yellow")}
+      <div id="fontResize" title="Fenstergröße ändern"></div>
+    </div>`,
   );
-  modal.classList.add("library");
+  openFontWindow();
   $("#previewCut").selectedIndex = previewCut;
   $("#previewCut").onchange = (e) => {
     previewCut = e.target.selectedIndex;
@@ -285,13 +290,11 @@ function browse() {
     renderFonts();
     persist();
   };
-  $("#settings").ontoggle = () =>
-    $(".picked")?.scrollIntoView({ block: "nearest" });
   dragFonts($("#fontList"));
   $("#query").oninput = renderFonts;
   $("#sample").oninput = (e) => {
     sampleText = e.target.value;
-    renderFonts();
+    refreshSamples();
   };
   $("#filter").onchange = (e) => {
     filter = e.target.value;
@@ -343,6 +346,9 @@ function renderFonts() {
       })
       .join("") ||
     "<p>Keine Treffer. Setze zum Vergleichen Häkchen bei den Schriften.</p>";
+  const count = list.querySelectorAll("[data-pick]").length;
+  $("#fontCount").textContent =
+    count === fonts.length ? count : count + " / " + fonts.length;
   for (let el of list.querySelectorAll("[data-pick]")) {
     let i = +el.dataset.pick;
     el.onclick = () => choose(i);
@@ -360,14 +366,23 @@ function renderFonts() {
   refreshSamples();
 }
 function refreshSamples() {
-  for (let el of $("#fontList").querySelectorAll("[data-index]")) {
+  const list = $("#fontList"),
+    size = list.classList.contains("overview") ? 21 : 25;
+  for (let el of list.querySelectorAll("[data-index]")) {
     let i = +el.dataset.index,
       span = el.querySelector("span"),
-      t = typeStyle({ font: i, size: 25, ...cutFlags(previewCut) });
+      t = typeStyle({ font: i, size, ...cutFlags(previewCut) });
     el.querySelector(".cuts").textContent = faceSummary(i, previewCut);
     el.classList.toggle("picked", i === chosen);
     span.style.cssText = t.css + ";line-height:" + t.lh + "px";
-    span.textContent = sampleText;
+    span.textContent = sampleText || fonts[i];
+    el.querySelector("[data-pick]").title = [
+      fonts[i],
+      el.querySelector(".cuts").textContent,
+      span.textContent,
+    ]
+      .filter(Boolean)
+      .join("\n");
   }
 }
 function choose(i) {
@@ -378,9 +393,9 @@ function choose(i) {
   let p = profile(i),
     tags = customFonts[i - 6]?.tags || [];
   $("#calibrate").innerHTML = group(
-    "<strong>" +
+    '<strong id="profileName">' +
       esc(fonts[i]) +
-      '</strong><select id="category">' +
+      '</strong><label>Kategorie<select id="category">' +
       categories
         .map(
           (s, j) =>
@@ -391,13 +406,13 @@ function choose(i) {
             "</option>",
         )
         .join("") +
-      '</select><label>Eigene Sammlung<input id="collection" list="collectionNames" maxlength="48" placeholder="z. B. Wild & zappelig" value="' +
+      '</select></label><label>Eigene Sammlung<input id="collection" list="collectionNames" maxlength="48" placeholder="z. B. Wild & zappelig" value="' +
       esc(p.collection || "") +
       '"></label><datalist id="collectionNames">' +
       collections()
         .map((t) => '<option value="' + esc(t) + '"></option>')
         .join("") +
-      "</datalist>" +
+      '</datalist><div class="fontSliders">' +
       Object.entries({
         scale: ["Größenkorrektur", 60, 150],
         leading: ["Zeilenabstand", 60, 160],
@@ -421,10 +436,10 @@ function choose(i) {
             '"></label>',
         )
         .join("") +
-      '<div class="features">' +
+      '</div><div class="features">' +
       (tags.length
         ? '<p style="grid-column:1/-1">Im Font erkannt · ' +
-          tags.join(", ") +
+          esc(tags.join(", ")) +
           "</p>"
         : "") +
       Object.entries({
@@ -528,7 +543,7 @@ function setupLibrary() {
       e.target.matches("input,textarea,select")
     )
       return;
-    if (e.key === "Enter") {
+    if (e.key === "Enter" && !e.target.closest("button:not([data-pick])")) {
       e.preventDefault();
       $("[data-act=useFont]").click();
     }
@@ -561,6 +576,8 @@ function setupLibrary() {
     if (!modal.open) browse();
     $("#filter").value = filter = "Alle";
     $("#query").value = "";
+    if (modal.classList.contains("showProfile"))
+      $("#fontProfileSwitch").click();
     renderFonts();
     choose(ids[0]);
     $(".picked")?.scrollIntoView({ block: "nearest" });
@@ -660,6 +677,8 @@ function extraAction(a, v) {
   if (a === "undo" || a === "redo") $("#" + a).click();
   return false;
 }
+const studioWebsite =
+  '<a class="studioWebsite" href="https://larseickstaedt.de/comic-studio.html" target="_blank" rel="noopener noreferrer" title="In neuem Tab öffnen">Website von Stromschlag Comic Studio ↗</a>';
 function setupChrome() {
   setupLibrary();
   const menus = {
@@ -691,10 +710,7 @@ function setupChrome() {
         .slice(0, -1)
         .map((t) => ["tool:" + t, t]),
     ],
-    Hilfe: [
-      ["tool:Hilfe", "Bedienung"],
-      ["news", "Was ist neu?"],
-    ],
+    Hilfe: [["tool:Hilfe", "Bedienung"], ["news", "Was ist neu?"], ["website"]],
   };
   $("#menus").innerHTML = Object.entries(menus)
     .map(
@@ -702,7 +718,9 @@ function setupChrome() {
         "<details><summary>" +
         m +
         "</summary><div>" +
-        list.map(([a, t]) => btn(a, null, t)).join("") +
+        list
+          .map(([a, t]) => (a === "website" ? studioWebsite : btn(a, null, t)))
+          .join("") +
         "</div></details>",
     )
     .join("");
@@ -776,18 +794,22 @@ function rememberFont(i) {
 function dragFonts(list) {
   let moving, frame;
   function update() {
-    const { y, row } = moving,
+    const { x, y, row } = moving,
       r = list.getBoundingClientRect();
     const dy = y < r.top + 28 ? -6 : y > r.bottom - 28 ? 6 : 0;
+    const old = list.scrollTop;
     list.scrollTop += dy;
-    const rows = [...list.children].filter((el) => el !== row);
-    const next = rows.find((el) => {
-      let b = el.getBoundingClientRect();
-      return y < b.top + b.height / 2;
-    });
-    if (row.nextElementSibling !== (next || null))
-      list.insertBefore(row, next || null);
-    if (dy) frame = requestAnimationFrame(update);
+    const rows = [...list.children],
+      current = rows.indexOf(row);
+    const px = clamp(x, r.left + 1, r.right - 1),
+      py = clamp(y, r.top + 1, r.bottom - 1);
+    const target = document.elementFromPoint(px, py)?.closest(".fontRow");
+    let index = rows.indexOf(target);
+    if (index < 0 && py > rows.at(-1).getBoundingClientRect().bottom)
+      index = rows.length - 1;
+    if (index >= 0 && index !== current)
+      list.insertBefore(row, rows[index + (index > current ? 1 : 0)] || null);
+    if (dy && list.scrollTop !== old) frame = requestAnimationFrame(update);
   }
   list.onpointerdown = (e) => {
     let grip = e.target.closest(".grip");
@@ -795,11 +817,12 @@ function dragFonts(list) {
     e.preventDefault();
     list.setPointerCapture(e.pointerId);
     let row = grip.closest(".fontRow");
-    moving = { row, y: e.clientY, id: e.pointerId };
+    moving = { row, x: e.clientX, y: e.clientY, id: e.pointerId };
     row.classList.add("moving");
   };
   list.onpointermove = (e) => {
     if (moving?.id !== e.pointerId) return;
+    moving.x = e.clientX;
     moving.y = e.clientY;
     cancelAnimationFrame(frame);
     update();

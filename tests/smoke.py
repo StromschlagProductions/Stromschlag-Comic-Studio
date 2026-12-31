@@ -62,7 +62,7 @@ with TemporaryDirectory() as folder, sync_playwright() as pw:
     click('fav:6')
     click('compare:6')
     p.select_option('#filter', 'Vergleich')
-    p.click('#settings summary')
+    assert p.locator('#settings #category').is_visible()
     p.select_option('[data-feature=salt]', '2')
     click('useFont')
     assert ev('item().font===6&&profile(6).features.salt===2')
