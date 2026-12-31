@@ -3,7 +3,7 @@ function installGestures(view) {
   view.addEventListener(
     "touchstart",
     (e) => {
-      if (e.cancelable && e.target !== inline) e.preventDefault();
+      if (e.cancelable && !inline.contains(e.target)) e.preventDefault();
     },
     { passive: false },
   );
@@ -90,7 +90,7 @@ function installGestures(view) {
           e.shiftKey ||
           e.metaKey ||
           e.altKey ||
-          e.target === inline ||
+          inline.contains(e.target) ||
           drag ||
           touches.size ||
           reducedMotion.matches ||
@@ -263,7 +263,7 @@ function installGestures(view) {
         e.preventDefault();
         return;
       }
-      if (e.target === inline && !touches.size) return;
+      if (inline.contains(e.target) && !touches.size) return;
       e.stopPropagation();
       flush();
       view.setPointerCapture(e.pointerId);

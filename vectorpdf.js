@@ -114,7 +114,11 @@ function exportPaths(index) {
         " cm\n";
     if (get("stroke-dasharray") && get("stroke-dasharray") !== "none")
       content += "[" + get("stroke-dasharray") + "] 0 d 1 J\n";
-    if (el.localName === "g" || el.localName === "svg") {
+    if (
+      el.localName === "g" ||
+      el.localName === "svg" ||
+      (el.localName === "text" && el.children.length)
+    ) {
       // The balloon and its tail overlap. Apply opacity to their combined silhouette once.
       const opacity = +(get("opacity") ?? 1);
       const parentContent = content;
@@ -131,9 +135,15 @@ function exportPaths(index) {
       walk(svg.querySelector(get("href")), props);
     } else {
       let d = "";
-      if (el.localName === "text") {
-        const b =
+      if (el.localName === "text" || el.localName === "tspan") {
+        let b =
           doc.pages[index].items[+el.closest("[data-letter]").dataset.letter];
+        if (el.localName === "tspan")
+          b = {
+            ...b,
+            bold: get("font-weight") === "700",
+            italic: get("font-style") === "italic",
+          };
         const font = outlineFont(b);
         if (
           !font ||

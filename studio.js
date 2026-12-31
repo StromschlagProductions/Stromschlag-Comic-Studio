@@ -218,25 +218,6 @@ function templateRects(p = pg()) {
   });
   return rs;
 }
-function transform(p, [x, y, w, h]) {
-  let im = assets[p.img],
-    [, , iw, ih] = im?.crop || [0, 0, w, h],
-    z =
-      ((p.fit === 1
-        ? Math.min(w / iw, h / ih)
-        : p.fit === 2
-          ? 1
-          : Math.max(w / iw, h / ih)) *
-        p.scale) /
-      100;
-  const offset = (d, span) =>
-    !p.fit && im ? clamp(d, -Math.abs(span) / 2, Math.abs(span) / 2) : d;
-  return [
-    x + (w - iw * z) / 2 + offset(p.dx, w - iw * z),
-    y + (h - ih * z) / 2 + offset(p.dy, h - ih * z),
-    z,
-  ];
-}
 // A viewport-sized overlay also shows parts outside the page, without adding
 // scrollable space or changing any of the canvases used for saving and printing.
 function showCropPreview(d) {
@@ -244,10 +225,14 @@ function showCropPreview(d) {
     im = assets[panel.img];
   if (!im || mode !== "Bilder") return;
   const r = rects()[pi],
-    [X, Y, z] = transform(panel, r);
+    matrix = transform(panel, r),
+    [X, Y, z] = matrix;
   const w = im.crop[2] * z,
     h = im.crop[3] * z;
   if (
+    !panel.rotation &&
+    !panel.mirrorX &&
+    !panel.mirrorY &&
     !r.poly &&
     X >= r[0] &&
     Y >= r[1] &&
@@ -289,13 +274,13 @@ function showCropPreview(d) {
   vertices(r).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
   c.closePath();
   c.clip("evenodd");
-  c.drawImage(im.image, ...im.crop, X, Y, w, h);
+  paintPhoto(c, im, matrix);
   c.restore();
 }
 const ink = document.createElement("canvas");
 ink.width = canvas.width;
 ink.height = canvas.height;
-function beginInk(ic, rect, [X, Y, z], matrix) {
+function beginInk(ic, rect, placement, matrix) {
   ic.save();
   if (matrix || ic.canvas === ink) {
     if (matrix) ic.setTransform(matrix);
@@ -312,8 +297,7 @@ function beginInk(ic, rect, [X, Y, z], matrix) {
     );
     ic.translate(-rect[0], -rect[1]);
   }
-  ic.translate(X, Y);
-  ic.scale(z, z);
+  applyImageMatrix(ic, placement);
   ic.lineCap = "round";
 }
 function paintSegments(ic, s, start, region) {
@@ -357,11 +341,10 @@ function drawPanel(r, i, clean, ctx = canvas.getContext("2d"), scratch = ink) {
   let [x, y, w, h] = r,
     p = pg().panels[i],
     im = assets[p.img],
-    [X, Y, z] = transform(p, r);
+    matrix = transform(p, r);
   ctx.save();
   clipPanel(ctx, r);
-  if (im)
-    ctx.drawImage(im.image, ...im.crop, X, Y, im.crop[2] * z, im.crop[3] * z);
+  if (im) paintPhoto(ctx, im, matrix);
   else if (
     !clean &&
     !p.ink.length &&
@@ -377,7 +360,7 @@ function drawPanel(r, i, clean, ctx = canvas.getContext("2d"), scratch = ink) {
   paintLayers(
     p,
     r,
-    [X, Y, z],
+    matrix,
     !clean && pi === i && ["Zeichnen", "Radierer"].includes(mode),
     ctx,
     scratch,
@@ -542,6 +525,9 @@ function panelUI() {
       ) +
       "</details>";
     if (b.fx) body += fxControls(b);
+    else
+      body +=
+        '<p class="wordTip">Markiere Text direkt auf der Seite, um einzelne Wörter fett, kursiv oder farbig zu setzen.</p>';
     if ([0, 1, 3].includes(b.shape))
       body += group(
         row(
@@ -711,7 +697,9 @@ function panelUI() {
         p.img ? "Bild ersetzen" : "Bild einfügen",
         "yellow",
       );
-    if (p.img)
+    if (p.img && p.locked)
+      body = group("<label>Panel " + (pi + 1) + "</label>") + imageTools(p);
+    else if (p.img)
       body +=
         group(
           choice("Anpassung", "fit", p.fit || 0, [
@@ -722,7 +710,8 @@ function panelUI() {
             range("Bildgröße", "scale", p.scale, p.fit ? 25 : 100, 400, " %") +
             "<p>Zieh das Bild, um den Ausschnitt zu wählen. Außerhalb des Panels siehst du dabei das restliche Motiv leicht durchscheinend.</p>",
         ) +
-        wide("reset", "maximize", "Panel ausfüllen") +
+        imageTools(p) +
+        wide("reset", "maximize", "Bild zurücksetzen") +
         wide("remove", "trash-2", "Bild entfernen");
   } else if (mode === "Zeichnen" || mode === "Radierer") {
     let er = mode === "Radierer";
@@ -737,10 +726,7 @@ function panelUI() {
               "pen-line",
             ]) +
             brushPicker() +
-            row(
-              color("Farbe", "color", pen.color) +
-                btn("pick", "pipette", "Pipette", "border"),
-            )) +
+            paletteUI()) +
           range(
             "Strichstärke",
             "size",
@@ -1006,6 +992,14 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (modal.open) modal.close();
+  if (a === "palette") return paletteDialog();
+  if (a === "inkColor") {
+    pen.color = (doc.palette || studioColors)[+v];
+    rememberInk(pen.color);
+    refreshPalette();
+    return persist();
+  }
+  if (imageAction(a, v, p)) return;
   if (a === "brushEdit") return openBrushEditor();
   if (a === "projects") return openProjects();
   if (a === "versions")
@@ -1164,6 +1158,7 @@ document.addEventListener("click", (e) => {
     selected = -1;
   }
   if (a === "bold" || a === "italic") {
+    if (hasWordSelection()) return applyEmphasis(a);
     save();
     b[a] = !b[a];
   }
@@ -1179,7 +1174,15 @@ document.addEventListener("click", (e) => {
   }
   if (a === "reset" || a === "remove") {
     save();
-    Object.assign(p, { fit: 0, dx: 0, dy: 0, scale: 100 });
+    Object.assign(p, {
+      fit: 0,
+      dx: 0,
+      dy: 0,
+      scale: 100,
+      rotation: 0,
+      mirrorX: false,
+      mirrorY: false,
+    });
     if (a === "remove") p.img = null;
   }
   if (a === "image") $("#imageFile").click();
@@ -1271,7 +1274,8 @@ document.addEventListener("input", (e) => {
     return;
   }
   if (target !== pen && target !== rubber && editing !== el) {
-    save();
+    if (el === inline) saveTextChange(beforeEdit);
+    else save();
     editing = el;
   }
   if (k.startsWith("height")) {
@@ -1280,17 +1284,23 @@ document.addEventListener("input", (e) => {
     persist();
     return;
   }
-  target[k] =
-    el.type === "checkbox"
-      ? el.checked
-      : typeof target[k] === "number" ||
-          k === "frameWidth" ||
-          k === "opacity" ||
-          k === "angle" ||
-          k === "marginPct" ||
-          (k.startsWith("col") && k !== "color")
-        ? +el.value
-        : el.value;
+  if (el === inline) {
+    const rich = !!target.marks || inline.querySelector("span");
+    updateEditorText(target);
+    if (rich && !e.isComposing) normalizeEditor();
+  } else
+    target[k] =
+      el.type === "checkbox"
+        ? el.checked
+        : typeof target[k] === "number" ||
+            k === "frameWidth" ||
+            k === "opacity" ||
+            k === "rotation" ||
+            k === "angle" ||
+            k === "marginPct" ||
+            (k.startsWith("col") && k !== "color")
+          ? +el.value
+          : el.value;
   if (k === "text" && target.fx) {
     const glyphSection = $('aside [data-fx-section="glyph"]');
     if (glyphSection) {
@@ -1309,6 +1319,7 @@ document.addEventListener("input", (e) => {
   if (el.type === "range")
     el.previousElementSibling.querySelector("output").textContent =
       el.value + el.dataset.unit;
+  if (target === pen && k === "color") refreshPalette();
   if (target === pen || target === rubber) return;
   if (k === "frameWidth") drawVectors();
   else draw();
@@ -1329,7 +1340,12 @@ document.addEventListener("keydown", (e) => {
   if (e.target.id === "points" && e.key === "Enter") e.target.blur();
 });
 document.addEventListener("keydown", (e) => {
-  if (e.target.matches("input,textarea,select") || modal.open || projectBusy)
+  if (
+    inline.contains(e.target) ||
+    e.target.matches("input,textarea,select") ||
+    modal.open ||
+    projectBusy
+  )
     return;
   if ((e.metaKey || e.ctrlKey) && ["y", "z"].includes(e.key.toLowerCase())) {
     e.preventDefault();
@@ -1489,6 +1505,7 @@ canvas.onpointerdown = (e) => {
       return;
     }
     save();
+    if (mode === "Zeichnen") rememberInk(pen.color);
     let stroke = {
       brush: mode === "Radierer" ? 0 : pen.type,
       nib: pen.nib,
@@ -1627,7 +1644,8 @@ canvas.onpointerdown = (e) => {
   if (i >= 0) {
     pi = i;
     mode = "Bilder";
-    if (active().img) start("pan", { dx: active().dx, dy: active().dy });
+    if (active().locked) toast("Bild gesperrt");
+    else if (active().img) start("pan", panStart(active(), rects()[i]));
     else $("#imageFile").click();
   }
   ui();
@@ -1937,17 +1955,27 @@ async function loadImage(src) {
 async function insert(file, i = pi) {
   if (!file || i < 0) return;
   const destination = pg();
+  if (destination.panels[i]?.locked) return toast("Bild gesperrt");
   try {
     let im = await loadImage(await read(file)),
       key = "image" + Math.random();
-    if (destination !== pg() || projectBusy)
+    if (destination !== pg() || destination.panels[i]?.locked || projectBusy)
       return toast("Seite gewechselt · Bild erneut einsetzen");
     assets[key] = im;
     save();
     pi = i;
     selected = -1;
     mode = "Bilder";
-    Object.assign(active(), { img: key, fit: 0, dx: 0, dy: 0, scale: 100 });
+    Object.assign(active(), {
+      img: key,
+      fit: 0,
+      dx: 0,
+      dy: 0,
+      scale: 100,
+      rotation: 0,
+      mirrorX: false,
+      mirrorY: false,
+    });
     ui();
   } catch {
     toast("Bild konnte nicht geladen werden. Probiere PNG oder JPEG.");

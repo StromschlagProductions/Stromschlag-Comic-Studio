@@ -30,6 +30,8 @@ function projectData() {
 }
 function validateProject(data) {
   if (!Array.isArray(data.doc?.pages) || !data.doc.pages.length) throw Error();
+  if (data.doc.palette != null && !validPalette(data.doc.palette))
+    throw Error();
   if (data.doc.script && !validScript(data.doc.script)) throw Error();
   for (let p of data.doc.pages) {
     for (const c of [p.paperColor, p.frameColor])
@@ -88,7 +90,12 @@ function validateProject(data) {
       )
         throw Error();
       if (
-        ![q.dx, q.dy, q.scale, q.fit ?? 0].every(Number.isFinite) ||
+        ![q.mirrorX, q.mirrorY, q.locked].every(
+          (v) => v == null || typeof v === "boolean",
+        ) ||
+        ![q.dx, q.dy, q.scale, q.fit ?? 0, q.rotation ?? 0].every(
+          Number.isFinite,
+        ) ||
         !Array.isArray(q.ink) ||
         !validLayers(q)
       )
@@ -104,7 +111,9 @@ function validateProject(data) {
       )
         throw Error();
       for (let [k, v] of Object.entries({ ...base, ...b })) {
-        if (k === "fx") {
+        if (k === "marks") {
+          if (!validMarks(v, b.text)) throw Error();
+        } else if (k === "fx") {
           if (b.shape !== 4 || !validFX(v)) throw Error();
         } else if (k === "cue") {
           if (typeof v !== "string") throw Error();

@@ -1,6 +1,13 @@
 // Add the newest entry first. Its version also labels the title, menu bar and help.
 const studioReleases = [
   [
+    "0.9.4",
+    "Projektfarben, Bildwerkzeuge und Lettering",
+    "Unter Zeichnen stehen zwölf Farben zum Antippen bereit. Über das Palettensymbol kannst du die Farben pro Comic ändern, als Datei sichern oder in einem anderen Projekt laden.",
+    "Unter Bilder kannst du ein Motiv drehen, spiegeln, sperren oder mit einem anderen Panel tauschen. Die Zeichnungen folgen dem Motiv. Texte und Panelrahmen bleiben stehen.",
+    "Markiere beim Schreiben ein Wort und wähle Fett, Kursiv oder eine Farbe aus deiner Palette. Strg+B und Strg+I funktionieren ebenfalls. Der gebogene Pfeil in der kleinen Leiste entfernt die Hervorhebung.",
+  ],
+  [
     "0.9.3",
     "Bildausschnitt mit Vorschau",
     "Beim Verschieben eines Bildes siehst du das übrige Motiv mit 35 % Deckkraft außerhalb des Panels. Beim Loslassen verschwindet die Vorschau. Das funktioniert auch bei schrägen Panelkanten.",

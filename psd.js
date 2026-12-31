@@ -57,7 +57,7 @@ async function exportPSD() {
       const p = sheet.panels[j],
         im = assets[p.img],
         prefix = "Panel " + (j + 1) + " · ";
-      const [X, Y, z] = transform(p, r),
+      const matrix = transform(p, r),
         [x, y, w, h] = r;
       const region = [
         Math.floor((x * width) / 1000),
@@ -73,24 +73,14 @@ async function exportPSD() {
         ctx.restore();
       }
       if (im) {
-        clipped(() =>
-          ctx.drawImage(
-            im.image,
-            ...im.crop,
-            X,
-            Y,
-            im.crop[2] * z,
-            im.crop[3] * z,
-          ),
-        );
+        clipped(() => paintPhoto(ctx, im, matrix));
         push(prefix + "Bild", region);
       }
       for (const layer of p.layers || [newLayer(0)]) {
         const strokes = p.ink.filter((s) => (s.layer ?? 0) === layer.id);
         if (!strokes.length) continue;
         clipped(() => {
-          ctx.translate(X, Y);
-          ctx.scale(z, z);
+          applyImageMatrix(ctx, matrix);
           ctx.lineCap = "round";
           for (const s of strokes) paintSegments(ctx, s, 0);
         });

@@ -1,9 +1,11 @@
-# Stromschlag Comic Studio 0.9.3
+# Stromschlag Comic Studio 0.9.4
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
 - **Datei → Neues Projekt** öffnet eine leere Seite. Unter Panels die Aufteilung und Abstände wählen. Unten über die Seitenzahl Seiten duplizieren oder löschen.
-- Bilder in Panels ziehen, unter Bilder einpassen und verschieben. Während des Ziehens erscheint der Bildüberstand mit 35 % Deckkraft bis zum Rand der Arbeitsfläche. Beim Loslassen verschwindet die Vorschau. Zeichnungen werden mit dem Bild bewegt. Der Radierer wirkt ausschließlich auf die Zeichnung.
+- Bilder in Panels ziehen, unter Bilder einpassen und verschieben. Während des Ziehens erscheint der Bildüberstand mit 35 % Deckkraft bis zum Rand der Arbeitsfläche. Beim Loslassen verschwindet die Vorschau. Zeichnungen folgen dem Bild auch beim Drehen, Spiegeln und Tauschen. Eine Bildsperre schützt den Ausschnitt und lässt Zeichnen weiter zu.
+- Unter Zeichnen eine der zwölf Projektfarben antippen. Im Palettendialog Farben ändern, die aktuelle oder zuletzt benutzte Farbe einem Feld zuweisen und ganze Paletten als JSON sichern oder laden.
+- Beim Schreiben einzelne Wörter markieren und über die kleine Leiste fett, kursiv oder farbig setzen. Die Wortfarbe bleibt auch bei späteren Änderungen der Palette erhalten. Effekttexte haben eigene Zeichenwerkzeuge. Der Radierer wirkt ausschließlich auf die Zeichnung.
 - Sprechblase aufziehen und schreiben. Gelb bewegt die Spitze, Blau biegt den Schweif. Die Spitze in eine zweite Blase ziehen, um sie zu verbinden.
 - In der Schriftbibliothek Dateien importieren, mit Pfeiltasten durchblättern und per Häkchen Kandidaten für den Filter Vergleich auswählen. Schriftprofile ändern alle Verwendungen im Browser. OpenType-Funktionen hängen von Schrift und Browser ab.
 - Die Projekte bleiben im lokalen Browserspeicher, soweit verfügbar. Über Datei zusätzlich als .comic sichern. Enthält verwendete importierte Schriften und Bilder. Vor Weitergabe Lizenzen prüfen. Keine Synchronisation zwischen Geräten.

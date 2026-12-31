@@ -195,8 +195,10 @@ function placeCue(index, x, y) {
   save();
   const hit = hitLetter(x, y, 1);
   let b = pg().items[hit];
-  if (b) b.text = c.text;
-  else {
+  if (b) {
+    b.text = c.text;
+    delete b.marks;
+  } else {
     b =
       c.kind === 1
         ? caption(x, y, c.text)

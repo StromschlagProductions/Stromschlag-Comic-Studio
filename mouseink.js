@@ -169,7 +169,7 @@ function inkResponse(b, pressure) {
   return (curve[i] + (curve[i + 1] - curve[i]) * (p - i)) / 100;
 }
 
-function inkPoint(m, i, [X, Y, z]) {
+function inkPoint(m, i, [X, Y, z, a = 1, bx = 0, c = 0, d = 1]) {
   const { brush: b, samples: s, width, scale } = m,
     last = s.length - 1;
   const lo = Math.max(0, i - 3),
@@ -195,7 +195,9 @@ function inkPoint(m, i, [X, Y, z]) {
     );
     w *= 0.07 + 0.93 * ramp;
   }
-  const point = [x * scale - X / z, y * scale - Y / z, w];
+  const u = x * scale - X / z,
+    v = y * scale - Y / z;
+  const point = [a * u + bx * v, c * u + d * v, w];
   if (b.pressureAlpha && b.pressure && m.pen)
     point.push(1 - (b.pressureAlpha * (1 - response)) / 100);
   return point;
@@ -259,7 +261,7 @@ function releaseInkPath(d) {
 function repaintInk(d, dirty, from) {
   const { stroke, path: m, rect, transform, surface } = d;
   const { base, width, brush } = m;
-  const [X, Y, z] = transform,
+  const [X, Y, z, a, b, cx, cy] = transform,
     before = stroke.points;
   let x0 = Infinity,
     y0 = Infinity,
@@ -276,15 +278,21 @@ function repaintInk(d, dirty, from) {
   const sx = surface.width / rect[2],
     sy = surface.height / rect[3];
   const pad = width * 0.65 * (1 + brush.tilt / 100);
-  const left = Math.max(0, Math.floor((X - rect[0] + (x0 - pad) * z) * sx) - 2);
-  const top = Math.max(0, Math.floor((Y - rect[1] + (y0 - pad) * z) * sy) - 2);
-  const right = Math.min(
-    surface.width,
-    Math.ceil((X - rect[0] + (x1 + pad) * z) * sx) + 2,
-  );
+  // Project the dirty rectangle back into panel coordinates for partial redraws.
+  const u = (x0 + x1) / 2,
+    v = (y0 + y1) / 2,
+    ex = (x1 - x0) / 2 + pad,
+    ey = (y1 - y0) / 2 + pad;
+  const centerX = X - rect[0] + z * (a * u + cx * v),
+    centerY = Y - rect[1] + z * (b * u + cy * v);
+  const halfW = z * (Math.abs(a) * ex + Math.abs(cx) * ey),
+    halfH = z * (Math.abs(b) * ex + Math.abs(cy) * ey);
+  const left = Math.max(0, Math.floor((centerX - halfW) * sx) - 2);
+  const top = Math.max(0, Math.floor((centerY - halfH) * sy) - 2);
+  const right = Math.min(surface.width, Math.ceil((centerX + halfW) * sx) + 2);
   const bottom = Math.min(
     surface.height,
-    Math.ceil((Y - rect[1] + (y1 + pad) * z) * sy) + 2,
+    Math.ceil((centerY + halfH) * sy) + 2,
   );
   if (left >= right || top >= bottom) return;
   const c = surface.getContext("2d");

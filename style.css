@@ -2289,3 +2289,56 @@ dialog:has(#brushEditor) {
   #brushEditor #copyBrush {font-size:14px;}
   .brushActions {position: sticky; bottom:0; background:var(--panel);}
 }
+
+/* Compact project colours on the drawing toolbar. */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: 7px;
+  padding: 3px;
+}
+.swatches button, #paletteSlots input {
+  min-height: 32px;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  background: var(--swatch);
+  border: 1px solid #ffffff47;
+  border-radius: 7px;
+}
+.swatches button:is(:hover, [aria-pressed=true]){
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.swatches button[aria-pressed=true]::after {
+  content: "✓";
+  color: white;
+  text-shadow: 0 1px 3px #000,0 0 2px #000;
+  font-size: 19px;
+}
+button.paletteButton {width: 42px; flex:none}
+#paletteEditor {display:grid;gap:12px}
+#paletteSlots input {height:42px}
+#paletteEditor button.yellow {padding: 0 15px}
+#paletteTip {margin:0;color:var(--accent)}
+#paletteTip:empty {display:none}
+
+#wordBar {
+  position: fixed;
+  z-index: 12000;
+  width: 250px;
+  max-width: 96vw;
+  padding: 5px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 12px;
+  box-shadow: 0 6px 25px #0005;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#wordBar [hidden] {display: none}
+#wordBar .row button {flex:1}
+#wordBar .on {color:var(--accent); background:#e0aa5a20}
+#wordBar .swatches {margin-top:5px}
+#paper #content span {user-select:text; -webkit-user-select:text;}
+#paper #content span::selection {background:#408eef77}

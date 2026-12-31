@@ -44,6 +44,9 @@ function stackDialogue(text, width, limit, fallback) {
   const words = text.split(" ");
   const count = fallback.length;
   if (count < 2 || words.length > 48 || words.includes("")) return fallback;
+  const offsets = words.map((_, i) =>
+    i ? words.slice(0, i).join(" ").length + 1 : 0,
+  );
   const total = width(text) - (count - 1) * width(" ");
   let best = Infinity,
     result = fallback;
@@ -58,7 +61,7 @@ function stackDialogue(text, width, limit, fallback) {
       for (const [start, path] of paths) {
         for (let end = start + 1; end <= words.length - (rows - i - 1); end++) {
           const line = words.slice(start, end).join(" ");
-          const w = width(line);
+          const w = width(line, offsets[start]);
           if (w > limit) break;
           const pause = /[.,!?…:;]$/.test(line) && end < words.length;
           // Full-width outer lines force a wider balloon and hide extra art.
@@ -88,7 +91,7 @@ function stackDialogue(text, width, limit, fallback) {
 // Fit the ink rectangles plus a rounded margin, including the sloped sides.
 function fitOval(lines, width, b, size, lh, pad, tw, th) {
   const corners = lines.map((s, i) => [
-    (b.align === 1 ? width(s) : tw) / 2,
+    (b.align === 1 ? width(s, i) : tw) / 2,
     Math.abs(i - (lines.length - 1) / 2) * lh + size / 2,
   ]);
   let best = Infinity,
@@ -131,11 +134,13 @@ function layoutText(b, editingText, factor) {
   let { css, lh, size } = typeStyle(b);
   probe.style.cssText =
     "position:fixed;visibility:hidden;white-space:pre;top:0;left:0;" + css;
-  function width(s) {
-    const key = css + "|" + s;
+  function width(s, offset = 0) {
+    const rich = b.marks?.length && !b.fx ? markedText(b, s, offset) : null;
+    const key = css + (rich == null ? "|plain|" + s : "|rich|" + rich);
     if (!widths.has(key)) {
       if (widths.size > 5000) widths.clear();
-      probe.textContent = s;
+      if (rich == null) probe.textContent = s;
+      else probe.innerHTML = rich;
       widths.set(key, probe.getBoundingClientRect().width);
     }
     return widths.get(key);
@@ -166,48 +171,71 @@ function layoutText(b, editingText, factor) {
   }
   // Keep the entire dialogue when a corner sets a new wrapping width.
   if (auto || (b.fixedFrame && !plain)) {
-    for (const word of b.text.split(/[ \n]/))
-      limit = Math.max(limit, width(word));
+    for (const word of b.text.matchAll(/[^ \n]+/g))
+      limit = Math.max(limit, width(word[0], word.index));
   }
-  for (let paragraph of b.text.split("\n")) {
-    const start = lines.length;
-    let line = "";
-    for (let word of paragraph.split(" ")) {
-      if (line && width(line + " " + word) > limit) {
-        lines.push(line);
+  const starts = [];
+  let paragraphStart = 0;
+  for (const paragraph of b.text.split("\n")) {
+    const fallback = [];
+    let line = "",
+      lineStart = paragraphStart;
+    for (const match of paragraph.matchAll(/[^ ]+/g)) {
+      const word = match[0],
+        at = paragraphStart + match.index;
+      const candidate = b.text.slice(lineStart, at + word.length);
+      if (line && width(candidate, lineStart) > limit) {
+        fallback.push(line);
         line = "";
       }
-      if (line) line += " ";
-      if (width(word) <= limit) line += word;
-      else
-        for (let c of word) {
-          if (line && width(line + c) > limit) {
-            lines.push(line);
+      if (!line) lineStart = at;
+      if (width(word, at) <= limit)
+        line = b.text.slice(lineStart, at + word.length);
+      else {
+        for (const c of word) {
+          if (line && width(line + c, lineStart) > limit) {
+            fallback.push(line);
+            lineStart += line.length;
             line = "";
           }
           line += c;
         }
+      }
     }
-    lines.push(line);
-    if (auto && round && b.align === 1 && !editingText) {
-      const fallback = lines.splice(start);
-      lines.push(...stackDialogue(paragraph, width, limit, fallback));
+    fallback.push(line);
+    const wrapped =
+      auto && round && b.align === 1 && !editingText
+        ? stackDialogue(
+            paragraph,
+            (s, i = 0) => width(s, paragraphStart + i),
+            limit,
+            fallback,
+          )
+        : fallback;
+    let offset = 0;
+    for (const s of wrapped) {
+      const start = paragraph.indexOf(s, offset);
+      starts.push(paragraphStart + start);
+      lines.push(s);
+      offset = start + s.length;
     }
+    paragraphStart += paragraph.length + 1;
   }
-  let tw = Math.max(24, ...lines.map(width)),
+  const lineWidth = (s, i) => width(s, starts[i]);
+  let tw = Math.max(24, ...lines.map(lineWidth)),
     th = size + (lines.length - 1) * lh;
 
   let h = Math.max(b.minH || 0, th + 2 * pad + (round ? th * 0.19 : 0));
   let w = Math.max(b.minW || 0, tw + 2 * pad);
   // Leave space for the corners of long lines near the top and bottom of the ellipse.
   if ((auto || b.fixedFrame) && round)
-    ({ w, h } = fitOval(lines, width, b, size, lh, pad, tw, th));
+    ({ w, h } = fitOval(lines, lineWidth, b, size, lh, pad, tw, th));
   else if (round)
     lines.forEach((s, j) => {
       let f = (Math.abs(j - (lines.length - 1) / 2) * lh + size * 0.7) / h;
-      w = Math.max(w, (width(s) + pad) / Math.sqrt(1 - f * f));
+      w = Math.max(w, (lineWidth(s, j) + pad) / Math.sqrt(1 - f * f));
     });
-  const r = { x: b.x, y: b.y, w, h, lines, lh, css, tw, size, limit };
+  const r = { x: b.x, y: b.y, w, h, lines, starts, lh, css, tw, size, limit };
   return b.fx && !editingText ? calcFX(b, r, width) : r;
 }
 function linked(b) {
@@ -388,7 +416,7 @@ function svgItem(b, i, clean) {
           '" y="' +
           (y + (j - (lines.length - 1) / 2) * lh + size * 0.34) +
           '">' +
-          esc(s) +
+          markedText(b, s, r.starts[j], true) +
           "</text>",
       )
       .join("") +
@@ -506,7 +534,7 @@ function drawVectors(clean = false) {
 }
 
 // Keep the editor at design resolution so its text metrics are independent of zoom.
-const inline = document.createElement("textarea");
+const inline = document.createElement("div");
 inline.id = "content";
 inline.hidden = true;
 inline.setAttribute("aria-label", "Direkt auf der Seite schreiben");
@@ -539,7 +567,7 @@ function editHere(x, y) {
   let b = item(),
     r = boxes[selected];
   if (!b) return;
-  inline.value = b.text;
+  displayEditor(b);
   inline.hidden = false;
   draw();
   inline.focus({ preventScroll: true });
@@ -553,15 +581,11 @@ function editHere(x, y) {
       0,
       r.lines.length - 1,
     );
-    let start = 0;
-    for (let j = 0; j < row; j++) {
-      start += r.lines[j].length;
-      if ([" ", "\n"].includes(b.text[start])) start++;
-    }
+    const start = r.starts[row];
     const line = r.lines[row];
     probe.style.cssText =
       "position:fixed;visibility:hidden;white-space:pre;top:0;left:0;" + r.css;
-    probe.textContent = line;
+    probe.innerHTML = markedText(b, line, start);
     const target =
       px -
       ((b.align - 1) * r.tw) / 2 +
@@ -569,7 +593,11 @@ function editHere(x, y) {
     let prev = 0;
     pos = start;
     for (let c of line) {
-      probe.textContent = line.slice(0, pos - start + c.length);
+      probe.innerHTML = markedText(
+        b,
+        line.slice(0, pos - start + c.length),
+        start,
+      );
       let end = probe.getBoundingClientRect().width;
       if (target < (prev + end) / 2) break;
       pos += c.length;
@@ -579,6 +607,9 @@ function editHere(x, y) {
   inline.setSelectionRange(pos, pos);
 }
 inline.onblur = () => {
+  textHistory = new WeakMap();
+  wordBar.hidden = true;
+  beforeEdit = null;
   inline.hidden = true;
   editing = null;
 
