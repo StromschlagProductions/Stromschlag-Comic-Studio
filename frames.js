@@ -85,7 +85,7 @@ function panelFrames(clean) {
       const selected = !clean && mode === "Bilder" && pi === i;
       return (
         frameSVG(r, frameStyle, frameWidth, pg().frameColor ?? "#101014", i) +
-        (selected ? frameSVG(r, 0, 3, "#ffcd38", i) : "")
+        (selected ? frameSVG(r, 0, 3, "var(--accent)", i) : "")
       );
     })
     .join("");

@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.6.0
+# Stromschlag Comic Studio 0.7.0
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -10,6 +10,14 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Kein PDF/X. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
 Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
+
+## Seitenverwaltung
+
+Auf die Seitenzahl unten klicken oder **Ansicht → Seitenleiste ein-/ausblenden** wählen. Über die Vorschaubilder horizontal wischen oder mit dem Mausrad blättern. Antippen öffnet die Seite. Zum Sortieren mit der Maus die Miniatur oder mit dem Finger die Beschriftung darunter ziehen. Die Pfeile rechts verschieben die Auswahl. Das Plus unten hängt eine Seite an, das Blattsymbol oben fügt sie nach der Auswahl ein.
+
+Über **Einzelseiten** zu **Doppelseiten** wechseln. Mit Seite 1 rechts steht der Titel einzeln. Dann folgen die Paare 2 und 3, 4 und 5 usw. Eine letzte linke Seite steht als Rückseite einzeln. Die erste Seite kann unter Druckausgabe auch links beginnen. Die Paare ergeben sich aus der Reihenfolge. Zum Ändern der Zuordnung in der Einzelansicht Seiten verschieben oder eine Leerseite einfügen.
+
+Vollständige Paare lassen sich gemeinsam verschieben, duplizieren und löschen. Eine neue Doppelseite wird vor einer einzelnen Rückseite eingefügt, wenn diese ausgewählt ist. Beim Zeichnen und im PDF bleiben es einzelne A4-Seiten. Rückgängig und Wiederholen gelten auch für die Seitenverwaltung.
 
 ## Druckausgabe
 

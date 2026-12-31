@@ -14,7 +14,7 @@
   box-sizing: border-box;
 }
 :root {
-  --accent: #ffda35;
+  --accent: #e0aa5a;
   --line: #e4e4e6;
   --ink: #1d1d21;
   --header: 74px;
@@ -542,7 +542,7 @@ button[data-act="font"] {
   --ui: 1;
   --ink: #edf1f7;
   --line: #393f48;
-  --accent: #ffda42;
+  --accent: #e0aa5a;
   --header: 64px;
   color-scheme: dark;
   --panel: #22272e;
@@ -661,9 +661,9 @@ nav button {
   min-height: clamp(58px, 7.8vh, 76px);
 }
 nav .on {
-  background: #ffda421a;
+  background: #e0aa5a1a;
   color: var(--accent);
-  box-shadow: inset 0 0 0 1px #ffda4270;
+  box-shadow: inset 0 0 0 1px #e0aa5a70;
 }
 section {
   background: #15181d;
@@ -700,7 +700,7 @@ button:hover,
 }
 .yellow:hover,
 .on:hover {
-  background: #ffe375;
+  background: #edc386;
   color: #121419;
 }
 textarea,
@@ -725,7 +725,7 @@ output {
 .layouts .on,
 .on.border {
   border: 1px solid var(--accent);
-  background: #ffda4215;
+  background: #e0aa5a15;
   color: var(--accent);
 }
 input[type="range"],
@@ -792,7 +792,7 @@ dialog.library:not([open]) {
   border-bottom: 1px solid var(--line);
 }
 .fontRow.picked {
-  background: #ffda4212;
+  background: #e0aa5a12;
   box-shadow: inset 3px 0 var(--accent);
 }
 .fontRow button[data-pick] {
@@ -939,22 +939,28 @@ dialog.library:not([open]) {
   font-weight: 700;
 }
 .brand {
+  gap: 8px;
   font:
-    750 13px/1.15 "Segoe UI",
-    Selawik,
-    system-ui,
-    -apple-system,
+    700 19px/1.05 Selawik,
     sans-serif;
-  letter-spacing: 0.25em;
+  letter-spacing: 0;
+  color: #fff;
 }
 .brand small {
-  letter-spacing: 0.23em;
-  font-size: 10px;
-  color: #c4cbd7;
+  margin-top: 3px;
+  letter-spacing: 0.075em;
+  font:
+    700 16px/1.05 Selawik,
+    sans-serif;
+  color: #e4e9ef;
 }
-@media (max-width: 980px) {
+@media (min-width: 741px) and (max-width: 980px) {
   .brand div {
-    letter-spacing: 0.18em;
+    display: block;
+  }
+  #title {
+    left: 42%;
+    max-width: 24%;
   }
 }
 #paper #content {
@@ -1074,7 +1080,7 @@ aside [data-act^="flip:"] {
 }
 .layerRow.chosen {
   border-color: var(--accent);
-  background: #ffda4212;
+  background: #e0aa5a12;
 }
 .layerRow .muted {
   opacity: 0.35;
@@ -1347,4 +1353,171 @@ dialog:has(#spread:not([hidden])) {
 #spread .row button {
   width: 48px;
   flex: none;
+}
+#pageStrip:not([hidden]) {
+  display: flex;
+  align-items: center;
+  height: 140px;
+  padding: 0 12px;
+  gap: 12px;
+  background: #1b2027;
+  border-bottom: 1px solid var(--line);
+  user-select: none;
+  -webkit-user-select: none;
+}
+#pageStrip:not([hidden]) + main {
+  height: calc(100dvh - var(--header) - 208px);
+}
+.pageTools {
+  display: grid;
+  gap: 8px;
+  flex: none;
+}
+.pageTools > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+}
+.pageTools button {
+  height: 38px;
+  min-width: 38px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  padding: 0 9px;
+  gap: 6px;
+}
+.pageTools svg {
+  width: 18px;
+  height: 18px;
+}
+#pairMode[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: #e0aa5a66;
+}
+#thumbRail {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 10px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: #14171c;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+}
+.pageUnit {
+  display: flex;
+  flex: none;
+  position: relative;
+  gap: 1px;
+  align-items: center;
+}
+.pageUnit button {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: auto;
+  width: 92px;
+  border-radius: 4px;
+  color: #b9c3cf;
+}
+.pageUnit [data-thumb] {
+  width: 64px;
+  aspect-ratio: 210/297;
+  background: #323944;
+  position: relative;
+  display: block;
+  box-shadow: 0 1px 5px #0007;
+}
+.pageUnit [data-thumb] > * {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pageUnit [aria-current] [data-thumb] {
+  outline: 3px solid var(--accent);
+}
+.pageUnit [aria-current] {
+  color: var(--accent);
+}
+.sheetCaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  font-size: 12px;
+  gap: 2px;
+  white-space: nowrap;
+  width: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.sheetCaption svg {
+  width: 15px;
+  height: 15px;
+  pointer-events: none;
+}
+.pageUnit[data-size="2"] {
+  background: #272e38;
+  border-radius: 6px;
+}
+.pageUnit[data-size="2"] button:first-child [data-thumb] {
+  align-self: flex-end;
+  margin-right: 3px;
+}
+.pageUnit[data-size="2"] button:last-child [data-thumb] {
+  align-self: flex-start;
+  margin-left: 3px;
+}
+.pageUnit.lifting {
+  opacity: 0.35;
+}
+.pageUnit.dropLeft:before,
+.pageUnit.dropRight:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--accent);
+  width: 3px;
+  border-radius: 3px;
+}
+.pageUnit.dropLeft:before {
+  left: -10px;
+}
+.pageUnit.dropRight:after {
+  right: -10px;
+}
+#movingPages {
+  position: fixed;
+  left: 0;
+  top: 0;
+  opacity: 0.9;
+  pointer-events: none;
+  z-index: 20000;
+  background: #303742;
+  box-shadow: 0 6px 20px #0008;
+}
+@media (max-width: 740px) {
+  #pageStrip:not([hidden]) {
+    gap: 4px;
+    padding: 0 3px;
+  }
+  .pageTools button {
+    min-width: 32px;
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  #pairMode svg,
+  #hideStrip svg,
+  #pages [data-act="pageOptions"] svg {
+    display: none;
+  }
 }

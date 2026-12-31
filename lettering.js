@@ -437,7 +437,7 @@ function handles() {
   if (b.shape < 4) {
     if (!linked(b) && b.shape !== 2)
       html += circle(curve(b, box).mid, "#74ddff");
-    html += circle(tip(b), "#ffda35", 1.35);
+    html += circle(tip(b), "var(--accent)", 1.35);
   }
   return html;
 }

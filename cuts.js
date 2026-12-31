@@ -94,7 +94,7 @@ function clearCutHover() {
 function cutPreview(cut = drag?.kind === "cut" && drag.cut) {
   if (!cut) return "";
   const [x, y, w, h] = cut.rect,
-    color = cut.valid ? "#ffda42" : "#ef5941";
+    color = cut.valid ? "var(--accent)" : "#ef5941";
   return `<rect class="cutPreview" x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}" fill-opacity=".85" stroke="#181c20" stroke-width="3"/>`;
 }
 function finishCut(d, e) {

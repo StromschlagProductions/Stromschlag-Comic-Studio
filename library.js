@@ -4,6 +4,7 @@ let pencilOnly = true,
   timer,
   uiScale = 100;
 function persist() {
+  queueThumb();
   if (!ready || !db) return;
   clearTimeout(timer);
   $("#status").textContent = "Speichert …";
@@ -714,6 +715,7 @@ function setupChrome() {
       ["pageOptions", "Seiten verwalten"],
     ],
     Ansicht: [
+      ["pageOptions", "Seitenleiste ein-/ausblenden"],
       ["toggle", "Eigenschaften ein-/ausblenden"],
       ["fit", "Ganze Seite"],
       ["in", "Vergrößern"],

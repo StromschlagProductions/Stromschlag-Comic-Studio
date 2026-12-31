@@ -734,6 +734,7 @@ function fit() {
   draw();
 }
 function ui() {
+  syncStrip();
   $("nav").innerHTML = Object.entries(tools)
     .map(
       ([name, k]) =>
@@ -747,10 +748,10 @@ function ui() {
     btn("prev", "chevron-left", "", "", "Vorherige Seite") +
     btn(
       "pageOptions",
-      null,
+      "files",
       "Seite " + (page + 1) + " / " + doc.pages.length,
       "",
-      "Seiten verwalten",
+      "Seitenleiste ein- oder ausblenden",
     ) +
     btn("next", "chevron-right", "", "", "Nächste Seite") +
     "<i></i>" +
@@ -819,8 +820,8 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.6.0",
-      "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
+      "Comic Studio · 0.7.0",
+      "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Tippe auf die Seitenzahl für die Seitenleiste. Am Griff unter einem Vorschaubild kannst du die Seite verschieben. Über „Einzelseiten“ wechselst du zu Doppelseiten. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
@@ -875,24 +876,27 @@ document.addEventListener("click", (e) => {
     save();
     doc.name = $("#name").value.trim() || "Mein Comic";
   }
-  if (a === "pageOptions")
-    dialog(
-      "Seiten verwalten",
-      wide("add", "file-plus", "Neue leere Seite", "yellow") +
-        wide("copyPage", "copy", "Seite duplizieren") +
-        (doc.pages.length > 1
-          ? wide("removePage", "trash-2", "Aktuelle Seite löschen")
-          : ""),
-    );
+  if (a === "pageOptions") return toggleStrip();
   if (a === "copyPage") {
+    const [start, count] = pageGroup(page);
     save();
-    doc.pages.splice(page + 1, 0, structuredClone(pg()));
-    switchPage(page + 1);
+    doc.pages.splice(
+      start + count,
+      0,
+      ...structuredClone(doc.pages.slice(start, start + count)),
+    );
+    switchPage(page + count);
   }
   if (a === "removePage") {
+    const [start, count] = pageGroup(page);
+    const label =
+      count === 2
+        ? `Doppelseite ${start + 1} und ${start + 2}`
+        : `Seite ${page + 1}`;
+    if (doc.pages.length <= count || !confirm(label + " löschen?")) return;
     save();
-    doc.pages.splice(page, 1);
-    switchPage(Math.min(page, doc.pages.length - 1));
+    doc.pages.splice(start, count);
+    switchPage(Math.min(start, doc.pages.length - 1));
   }
   if (a === "add") {
     save();
@@ -1081,6 +1085,7 @@ document.addEventListener("keydown", (e) => {
   }
   if (e.key === "Delete" && item()) $("[data-act=delete]").click();
   if (e.key === "Escape") {
+    if (stripDrag) return stopStripDrag();
     if (cutter || drag?.kind === "cut") {
       if (drag?.kind === "cut") drag = null;
       cutter = false;
@@ -1796,7 +1801,7 @@ function dividerUI() {
         " " +
         (d.vertical ? d.y : d.y + d.h / 2) +
         (d.vertical ? ") rotate(90" : "") +
-        ')"><rect x="-24" y="-39" width="48" height="78" rx="20" fill="#ffda42" stroke="#181c20" stroke-width="4"/><path d="M-5 -14v28 M5 -14v28" stroke="#181c20" stroke-width="4" stroke-linecap="round"/></g>',
+        ')"><rect x="-24" y="-39" width="48" height="78" rx="20" fill="var(--accent)" stroke="#181c20" stroke-width="4"/><path d="M-5 -14v28 M5 -14v28" stroke="#181c20" stroke-width="4" stroke-linecap="round"/></g>',
     )
     .join("");
 }
