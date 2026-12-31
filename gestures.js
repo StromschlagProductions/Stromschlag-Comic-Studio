@@ -15,6 +15,52 @@ function installGestures(view) {
     frame = 0,
     navigating = false;
 
+  // Normalize wheel notches and accumulate fine trackpad deltas before rounding.
+  let wheelZoom = 0,
+    wheelFrame = 0,
+    wheelX,
+    wheelY,
+    anchor,
+    lastWheel = 0;
+  view.addEventListener(
+    "wheel",
+    (e) => {
+      if (!e.ctrlKey || !e.deltaY) {
+        anchor = null;
+        return;
+      }
+      e.preventDefault();
+      if (touches.size || drag) return;
+      const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 120 : 1;
+      const ticks = clamp((e.deltaY * unit) / 120, -4, 4);
+      if (Math.round(wheelZoom) !== zoom && !wheelFrame) wheelZoom = zoom;
+      wheelZoom = clamp(
+        wheelZoom * 1.25 ** -ticks,
+        zoomSteps[0],
+        zoomSteps.at(-1),
+      );
+      // A centered page cannot scroll yet. Retain the original target until it can.
+      if (
+        !anchor ||
+        e.clientX !== wheelX ||
+        e.clientY !== wheelY ||
+        e.timeStamp - lastWheel > 500
+      )
+        anchor = zoomAnchor(e.clientX, e.clientY);
+      lastWheel = e.timeStamp;
+      wheelX = e.clientX;
+      wheelY = e.clientY;
+      if (!wheelFrame)
+        wheelFrame = requestAnimationFrame(() => {
+          wheelFrame = 0;
+          const next = Math.round(wheelZoom);
+          if (!drag && !touches.size && next !== zoom)
+            zoomAt(next, wheelX, wheelY, anchor ?? undefined);
+        });
+    },
+    { passive: false },
+  );
+
   function center() {
     const [a, b = a] = touches.values();
     return {

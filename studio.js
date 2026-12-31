@@ -620,22 +620,34 @@ const zoomSteps = [
   1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400,
 ];
 function zoomView(action) {
-  const view = $("#view"),
-    pageRect = canvas.getBoundingClientRect(),
-    viewport = view.getBoundingClientRect(),
-    cx = viewport.left + view.clientWidth / 2,
-    cy = viewport.top + view.clientHeight / 2,
-    fx = (cx - pageRect.left) / pageRect.width,
-    fy = (cy - pageRect.top) / pageRect.height;
-  if (action === "fit") zoom = 100;
+  let next = zoom;
+  if (action === "fit") next = 100;
   else if (action === "in")
-    zoom = zoomSteps.find((step) => step > zoom) ?? zoom;
+    next = zoomSteps.find((step) => step > zoom) ?? zoom;
   else
-    zoom =
+    next =
       zoomSteps
         .slice()
         .reverse()
         .find((step) => step < zoom) ?? zoom;
+  const view = $("#view"),
+    viewport = view.getBoundingClientRect();
+  zoomAt(
+    next,
+    viewport.left + view.clientWidth / 2,
+    viewport.top + view.clientHeight / 2,
+  );
+}
+function zoomAnchor(cx, cy) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    fx: (cx - rect.left) / rect.width,
+    fy: (cy - rect.top) / rect.height,
+  };
+}
+function zoomAt(next, cx, cy, { fx, fy } = zoomAnchor(cx, cy)) {
+  const view = $("#view");
+  zoom = next;
   sizePaper();
   const r = canvas.getBoundingClientRect();
   view.scrollBy(r.left + fx * r.width - cx, r.top + fy * r.height - cy);
@@ -742,8 +754,8 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.2.7",
-      "<p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
+      "Comic Studio · 0.2.8",
+      "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Ein rotes Plus zeigt ausgeblendete Wörter an. Vergrößere die Blase oder wähle „An Text anpassen“, um den ganzen Text zu zeigen.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );

@@ -62,3 +62,7 @@ Mit zwei Fingern oder mit Plus und Minus von 50 % bis 6.400 % zoomen. Die Tasten
 Neue Dialoge beginnen mit 9 pt auf DIN A4. Bereits gesetzte Texte behalten ihre Größe. Die Blase wächst zunächst beim Schreiben mit. Nach dem Ziehen an einer Ecke bleiben Breite und Höhe fest. Nur ganze Wörter werden eingeblendet. Das rote Plus zeigt verborgenen Text an.
 
 Beim Bearbeiten steht der gesamte Text zur Verfügung. Beim Vergrößern erscheinen verborgene Wörter wieder. „An Text anpassen“ schaltet zurück zur automatischen Größe. Projektdateien enthalten immer den vollständigen Text. Druck und Bildexport zeigen nur den sichtbaren Teil ohne Warnzeichen.
+
+## 0.2.8 · Strg + Mausrad
+
+Auf der Arbeitsfläche den Mauszeiger über das gewünschte Detail bewegen und mit gedrückter Strg-Taste zoomen. Die Seite bleibt zentriert, solange sie in die Ansicht passt. Ohne Strg scrollt das Mausrad wie gewohnt. Ein Klick auf die Prozentzahl zeigt wieder die ganze Seite.
