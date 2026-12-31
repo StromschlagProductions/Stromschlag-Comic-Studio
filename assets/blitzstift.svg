@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<title>Stromschlag Comic Studio – Blitzstift</title>
+<g stroke="#191d23" stroke-width="5" stroke-linejoin="round">
+ <path fill="#ffda42" d="M75 5 112 22 75 54 109 57 43 112 14 122 22 90 52 65 21 61Z"/>
+ <path fill="#e69a10" stroke="none" d="M99 19 109 23 73 55 59 54ZM92 60 102 60 42 109 34 104Z"/>
+ <path fill="#ffe5b6" d="M14 122 22 90 32 91 35 100 44 102 43 112Z"/>
+ <path fill="#191d23" d="M14 122 18 109 26 116Z"/>
+ <path fill="#f37164" d="M75 5 112 22 98 34 63 18Z"/>
+ <path fill="#fff" d="M63 18 98 34 90 41 56 26Z"/>
+</g>
+<path stroke="#fff4b7" stroke-width="4" d="M57 35 39 54M64 65 33 90"/>
+</svg>

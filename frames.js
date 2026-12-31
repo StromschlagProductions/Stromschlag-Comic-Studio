@@ -30,7 +30,10 @@ function frameSVG([x, y, w, h], style, weight, color, index) {
   if (style === 1)
     return (
       rect(color, weight) +
-      rect(color === "currentColor" ? "#191d23" : "white", weight * 0.36)
+      rect(
+        color === "currentColor" ? "#191d23" : (pg().paperColor ?? "white"),
+        weight * 0.36,
+      )
     );
   if (style === 2) {
     // Layer translucent strokes so the fade remains vector-based in print.
@@ -81,7 +84,7 @@ function panelFrames(clean) {
     .map((r, i) => {
       const selected = !clean && mode === "Bilder" && pi === i;
       return (
-        frameSVG(r, frameStyle, frameWidth, "#101014", i) +
+        frameSVG(r, frameStyle, frameWidth, pg().frameColor ?? "#101014", i) +
         (selected ? frameSVG(r, 0, 3, "#ffcd38", i) : "")
       );
     })

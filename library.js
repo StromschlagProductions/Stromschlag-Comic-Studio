@@ -109,7 +109,10 @@ function projectData() {
 }
 function validateProject(data) {
   if (!Array.isArray(data.doc?.pages) || !data.doc.pages.length) throw Error();
+  if (data.doc.script && !validScript(data.doc.script)) throw Error();
   for (let p of data.doc.pages) {
+    for (const c of [p.paperColor, p.frameColor])
+      if (c != null && !/^#[a-f0-9]{6}$/i.test(c)) throw Error();
     if (
       p.heights != null &&
       (!Array.isArray(p.heights) ||
@@ -153,7 +156,9 @@ function validateProject(data) {
       )
         throw Error();
       for (let [k, v] of Object.entries({ ...base, ...b })) {
-        if (k === "lettering") {
+        if (k === "cue") {
+          if (typeof v !== "string") throw Error();
+        } else if (k === "lettering") {
           if (typeof v !== "boolean") throw Error();
         } else if (["fill", "color", "border"].includes(k)) {
           if (!/^#[a-f0-9]{6}$/i.test(v)) throw Error();
@@ -551,9 +556,11 @@ function setScale(value) {
 }
 function updateStatus() {
   $("#hint").textContent = item()
-    ? item().shape === 4
-      ? "Text ziehen zum Verschieben"
-      : "Gelb · Spitze    /    Blau · Krümmung"
+    ? item().shape === 5
+      ? "Erzählkasten · Zum Bearbeiten antippen"
+      : item().shape === 4
+        ? "Text ziehen zum Verschieben"
+        : "Gelb · Spitze    /    Blau · Krümmung"
     : mode === "Sprechblase"
       ? "Sprechblase auf der Seite aufziehen"
       : mode;

@@ -1,0 +1,352 @@
+// Script imports are local snapshots. Keep only the text needed for lettering.
+icons.caption = [
+  ["rect", { x: 2, y: 4, width: 20, height: 16, rx: 1 }],
+  ["path", { d: "M6 9h12M6 14h8" }],
+];
+icons.script = [
+  ["path", { d: "M5 2h10l4 4v16H5zM14 2v5h5M8 11h8M8 15h8M8 19h5" }],
+];
+const captionStyles = [
+  { fill: "#ffdc60", color: "#141414", font: 2, bold: true, italic: false },
+  { fill: "#fff7e2", color: "#19191b", font: 0, bold: false, italic: true },
+  { fill: "#1e2631", color: "#ffffff", font: 2, bold: false, italic: false },
+];
+function caption(x, y, text) {
+  return balloon(x, y, text, {
+    ...base,
+    ...captionStyles[0],
+    shape: 5,
+    align: 0,
+    radius: 0,
+    outline: 2,
+    padding: 10,
+    lettering: false,
+    width: 225,
+    opacity: 100,
+  });
+}
+function captionControls() {
+  return group(
+    "<label>Vorlagen für Erzählkästen</label>" +
+      row(
+        ["Ort & Zeit", "Gedanke", "Off"]
+          .map((name, i) => btn("captionStyle:" + i, null, name, "border"))
+          .join(""),
+      ),
+  );
+}
+const cueNames = ["Dialog", "Caption", "Soundeffekt"];
+let pendingCue = null,
+  cueDrag = null;
+function readScript(source, format) {
+  if (!["stromscript", "txt", "fountain"].includes(format)) throw Error();
+  const cards = [];
+  let scene = "",
+    role = "";
+  function add(kind, text, id) {
+    text = text.trim();
+    if (text)
+      cards.push({
+        kind,
+        text,
+        scene,
+        role: kind === 0 ? role : "",
+        id: id || crypto.randomUUID(),
+      });
+  }
+  if (format === "stromscript") {
+    const d = JSON.parse(source);
+    if (
+      d.format !== "stromscript" ||
+      ![1, 2].includes(d.version) ||
+      !Array.isArray(d.blocks)
+    )
+      throw Error();
+    for (const block of d.blocks) {
+      const t = block.runs
+        .map((r) => r[0])
+        .join("")
+        .replaceAll("\u2028", "\n")
+        .trim();
+      switch (block.kind) {
+        case 0:
+          scene = t;
+          role = "";
+          break;
+        case 2:
+          role = t;
+          break;
+        case 3:
+          add(0, t, block.id);
+          break;
+        case 6:
+          add(2, t.replace(/^SFX:\s*/i, ""), block.id);
+          break;
+        case 1:
+          if (/^CAPTION:/i.test(t)) add(1, t.slice(8), block.id);
+          break;
+      }
+    }
+  } else {
+    let speaking = false;
+    for (let line of source
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\[\[[\s\S]*?\]\]/g, "")
+      .split(/\r?\n/)) {
+      const t = line.trim();
+      if (!t) {
+        if (format === "fountain" && !speaking) role = "";
+        continue;
+      }
+      if (/^(?:\.|INT\.|EXT\.|INT\.\/EXT\.|#|SZENE:)/i.test(t)) {
+        scene = t.replace(/^(?:\.|#+|SZENE:)\s*/i, "");
+        role = "";
+        speaking = false;
+        continue;
+      }
+      const tagged = t.match(/^!?(CAPTION|SFX|DIALOG):\s*(.+)$/i);
+      if (tagged) {
+        role = "";
+        speaking = false;
+        add(
+          { CAPTION: 1, SFX: 2, DIALOG: 0 }[tagged[1].toUpperCase()],
+          tagged[2],
+        );
+        continue;
+      }
+      if (format === "txt") {
+        const parts = t.match(/^([^:]{1,48}):\s*(.+)$/);
+        role = parts?.[1] || "";
+        add(0, parts?.[2] || t);
+        continue;
+      }
+      if (
+        t.startsWith("@") ||
+        (!speaking && /^[\p{Lu}][\p{Lu}\d .'’-]*$/u.test(t))
+      ) {
+        role = t.replace(/^@/, "");
+        speaking = true;
+        continue;
+      }
+      if (t.startsWith("(")) continue;
+      if (/^[!>=]/.test(t)) {
+        role = "";
+        speaking = false;
+        continue;
+      }
+      if (role) {
+        add(0, t);
+        speaking = false;
+      }
+    }
+  }
+  if (!cards.length || !validScript(cards)) throw Error();
+  return cards;
+}
+function validScript(cards) {
+  return (
+    Array.isArray(cards) &&
+    cards.every(
+      (c) =>
+        c &&
+        [0, 1, 2].includes(c.kind) &&
+        [c.text, c.id, c.scene, c.role].every((v) => typeof v === "string"),
+    ) &&
+    new Set(cards.map((c) => c.id)).size === cards.length
+  );
+}
+function scriptList() {
+  const cards = doc.script || [],
+    placed = new Map();
+  doc.pages.forEach((p, i) =>
+    p.items.forEach((b, j) => {
+      if (b.cue) placed.set(b.cue, [i, j]);
+    }),
+  );
+  pendingCue = null;
+  let last = "";
+  const html = cards
+    .map((c, i) => {
+      const dest = placed.get(c.id);
+      const heading =
+        last !== c.scene && c.scene ? "<h3>" + esc(c.scene) + "</h3>" : "";
+      last = c.scene;
+      return (
+        heading +
+        `<div class="cueRow"><button class="cueCard ${dest ? "placed" : ""}" data-cue="${i}"><strong>${esc(c.role || cueNames[c.kind])}</strong><span>${esc(c.text)}</span></button>${dest ? btn("locateCue:" + i, null, "✓ S. " + (dest[0] + 1), "cuePage", "Zur Platzierung") : ""}</div>`
+      );
+    })
+    .join("");
+  return (
+    group(
+      wide("importScript", "folder-open", "Skript laden", "yellow") +
+        "<small>.stromscript · .fountain · .txt</small>" +
+        wide("writeCue", "plus", "Text hinzufügen") +
+        (cards.length ? wide("clearScript", null, "Liste entfernen") : ""),
+    ) +
+    (cards.length
+      ? `<p>${cards.filter((c) => placed.has(c.id)).length} von ${cards.length} platziert</p><p>Karte ziehen oder antippen und auf die Seite tippen. Auf einem Text ersetzt sie den Inhalt.</p>${html}`
+      : "<p>Lade dein Skript aus Stromscript oder lege einzelne Texte an. Rollen und Szenen dienen als Orientierung.</p>")
+  );
+}
+function placeCue(index, x, y) {
+  const c = doc.script?.[index];
+  if (!c || x < 0 || x > 1000 || y < 0 || y > H) return;
+  save();
+  const hit = hitLetter(x, y, 1);
+  let b = pg().items[hit];
+  if (b) b.text = c.text;
+  else {
+    b =
+      c.kind === 1
+        ? caption(x, y, c.text)
+        : c.kind === 2
+          ? balloon(x, y, c.text, {
+              shape: 4,
+              font: 1,
+              size: 60,
+              outline: 4,
+              color: "#ffda42",
+              width: 450,
+            })
+          : balloon(x, y, c.text);
+    const r = measure(b);
+    b.x = clamp(x, r.w / 2, 1000 - r.w / 2);
+    b.y = clamp(y, r.h / 2, H - r.h / 2);
+    b.tx = clamp(b.x + 80, 0, 1000);
+    b.ty = clamp(b.y + r.h / 2 + 65, 0, H);
+    pg().items.push(b);
+  }
+  b.cue = c.id;
+  pendingCue = null;
+  ui();
+}
+function scriptAction(a, v) {
+  if (a === "clearScript") {
+    if (
+      confirm(
+        "Textliste aus dem Projekt entfernen? Platzierte Texte bleiben erhalten.",
+      )
+    ) {
+      save();
+      delete doc.script;
+      ui();
+    }
+    return true;
+  }
+  if (a === "importScript") {
+    $("#scriptFile").click();
+    return true;
+  }
+  if (a === "writeCue") {
+    dialog(
+      "Text hinzufügen",
+      '<select id="cueKind">' +
+        cueNames.map((n) => "<option>" + n + "</option>").join("") +
+        '</select><textarea id="cueText" placeholder="Text für die Seite"></textarea>' +
+        wide("addCue", null, "Hinzufügen", "yellow"),
+    );
+    $("#cueText").focus();
+    return true;
+  }
+  if (a === "addCue") {
+    const text = $("#cueText").value.trim();
+    if (text) {
+      save();
+      doc.script = [
+        ...(doc.script || []),
+        {
+          text,
+          kind: $("#cueKind").selectedIndex,
+          id: crypto.randomUUID(),
+          role: "",
+          scene: "",
+        },
+      ];
+      ui();
+      $("aside").scrollTop = $("aside").scrollHeight;
+    }
+    return true;
+  }
+  if (a === "locateCue") {
+    const id = doc.script[v].id;
+    const dest = doc.pages.findIndex((p) => p.items.some((b) => b.cue === id));
+    switchPage(dest);
+    selected = pg().items.findIndex((b) => b.cue === id);
+    ui();
+    return true;
+  }
+  return false;
+}
+function setupScript() {
+  $("#scriptFile").onchange = async (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    const project = doc;
+    try {
+      const cards = readScript(
+        await f.text(),
+        f.name.split(".").pop().toLowerCase(),
+      );
+      if (doc !== project) return;
+      if (
+        doc.script?.length &&
+        !confirm(
+          "Textliste ersetzen? Bereits platzierte Texte bleiben auf der Seite.",
+        )
+      )
+        return;
+      save();
+      doc.script = cards;
+      selectTool("Skript");
+      ui();
+    } catch {
+      toast(
+        "Kein lesbares Skript mit Dialogen, Captions oder Effekten gefunden.",
+      );
+    }
+  };
+  const sidebar = $("aside");
+  sidebar.addEventListener("pointerdown", (e) => {
+    const card = e.target.closest("[data-cue]");
+    if (!card || e.button !== 0 || cueDrag) return;
+    card.setPointerCapture(e.pointerId);
+    cueDrag = {
+      card,
+      index: +card.dataset.cue,
+      x: e.clientX,
+      y: e.clientY,
+      id: e.pointerId,
+    };
+  });
+  sidebar.addEventListener("pointermove", (e) => {
+    const d = cueDrag;
+    if (!d || d.id !== e.pointerId) return;
+    if (!d.ghost && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5) {
+      d.ghost = d.card.cloneNode(true);
+      d.ghost.removeAttribute("data-cue");
+      d.ghost.id = "cueGhost";
+      document.body.append(d.ghost);
+    }
+    if (d.ghost)
+      d.ghost.style.transform = `translate(${e.clientX + 12}px,${e.clientY + 12}px)`;
+  });
+  function finish(e) {
+    const d = cueDrag;
+    if (!d || d.id !== e.pointerId) return;
+    cueDrag = null;
+    d.ghost?.remove();
+    if (e.type !== "pointerup" || mode !== "Skript") return;
+    if (d.ghost) {
+      if (document.elementFromPoint(e.clientX, e.clientY) === canvas)
+        placeCue(d.index, ...point(e));
+    } else {
+      sidebar.querySelector(".cueCard.on")?.classList.remove("on");
+      pendingCue = d.index;
+      d.card.classList.add("on");
+    }
+  }
+  for (const name of ["pointerup", "pointercancel", "lostpointercapture"])
+    sidebar.addEventListener(name, finish);
+}

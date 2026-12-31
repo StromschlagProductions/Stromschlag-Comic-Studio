@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.2
+# Stromschlag Comic Studio 0.4.0
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -10,6 +10,16 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Kein PDF/X. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
 Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
+
+## Vom Skript zur Seite
+
+Unter **Skript → Skript laden** eine lokale Stromscript-Datei (Version 1 oder 2) auswählen. Szenen und Rollen gliedern die Liste. Dialoge, Geräusche und Handlungstexte mit dem Präfix `CAPTION:` werden als Klartext übernommen. Die Quelldatei bleibt unverändert. Spätere Änderungen werden nicht synchronisiert.
+
+Eine Karte auf die Seite ziehen oder erst die Karte und dann die gewünschte Stelle antippen. Auf einem vorhandenen Text wird dessen Inhalt ersetzt. Über die Seitenzahl an der Karte zur Platzierung springen. **Caption** erstellt auch ohne Skript einen Erzählkasten. Unter **Panels** lassen sich Seitenfarbe und Rahmenfarbe pro Seite ändern.
+
+Alternativ sind einfache Fountain-Dialoge oder TXT-Dateien möglich. In TXT steht jede Karte auf einer eigenen Zeile, zum Beispiel `SZENE: Landung`, `CAPTION: Am nächsten Morgen`, `MIA: Hallo!` und `SFX: KRACH!`.
+
+Die .comic-Datei enthält auch unbenutzte Karten. Vor dem Teilen bei Bedarf unter **Skript → Liste entfernen** löschen und erneut exportieren. Bereits platzierte Texte bleiben erhalten.
 
 ## Testen
 

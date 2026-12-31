@@ -45,7 +45,9 @@ const tools = {
   Auswahl: "mouse-pointer-2",
   Panels: "panels-top-left",
   Bilder: "image",
+  Skript: "script",
   Sprechblase: "message-circle",
+  Caption: "caption",
   Text: "type",
   Zeichnen: "pencil",
   Radierer: "eraser",
@@ -91,6 +93,8 @@ const panel = () => ({ img: null, scale: 100, dx: 0, dy: 0, ink: [] });
 const blank = () => ({
   layout: 0,
   gap: 16,
+  paperColor: "#ffffff",
+  frameColor: "#101014",
   frameWidth: 6,
   frameStyle: 0,
   split: 52,
@@ -361,10 +365,18 @@ function panelUI() {
   let b = item(),
     p = active(),
     a = $("aside"),
-    title = b ? (b.shape === 4 ? "Text" : "Sprechblase") : mode,
+    title = b
+      ? b.shape === 4
+        ? "Text"
+        : b.shape === 5
+          ? "Caption"
+          : "Sprechblase"
+      : mode,
     body = "";
-  if (b) {
-    if (b.shape !== 4)
+  if (mode === "Skript") body = scriptList();
+  else if (b) {
+    if (b.shape === 5) body += captionControls();
+    if (b.shape < 4)
       body += group(
         '<label>Form</label><div class="row shapes">' +
           shapes
@@ -460,9 +472,14 @@ function panelUI() {
           color("Kontur", "border", b.border),
       ) +
         range("Konturstärke", "outline", b.outline, 0, 16, " px") +
-        (b.shape === 1 ? range("Rundung", "radius", b.radius, 0, 110) : ""),
+        (b.shape === 5
+          ? range("Deckkraft der Füllung", "opacity", b.opacity, 0, 100, " %")
+          : "") +
+        ([1, 5].includes(b.shape)
+          ? range("Rundung", "radius", b.radius, 0, 110)
+          : ""),
     );
-    if (b.shape !== 4)
+    if (b.shape < 4)
       body +=
         wide("defaults", "star", "Als Standard festlegen") +
         wide("styles", "save", "Stilvorlagen");
@@ -524,6 +541,10 @@ function panelUI() {
       ) +
       group(
         range("Panelabstand", "gap", pg().gap, 6, 75, " px") +
+          row(
+            color("Seite", "paperColor", pg().paperColor ?? "#ffffff") +
+              color("Rahmen", "frameColor", pg().frameColor ?? "#101014"),
+          ) +
           frameControls(pg()) +
           heightControls() +
           dividers()
@@ -607,7 +628,11 @@ function panelUI() {
       "> Nur Stift und Maus zum Zeichnen</label>" +
       layerUI(p) +
       "<p>Ein Finger verschiebt bei aktiver Stiftoption die Seite. Zwei Finger zoomen. Der Radierer wirkt nur auf die gewählte Ebene.</p>";
-  } else
+  } else if (mode === "Caption")
+    body = group(
+      "<p>Ziehe einen Erzählkasten auf und schreibe direkt hinein. Wähle anschließend Ort &amp; Zeit, Gedanke oder Off als Vorlage.</p>",
+    );
+  else
     body =
       group(
         "<p>" +
@@ -734,7 +759,14 @@ function ui() {
       ? "crosshair"
       : mode === "Hand"
         ? "grab"
-        : ["Zeichnen", "Radierer", "Sprechblase", "Text"].includes(mode)
+        : [
+              "Zeichnen",
+              "Radierer",
+              "Sprechblase",
+              "Text",
+              "Caption",
+              "Skript",
+            ].includes(mode)
           ? "crosshair"
           : "default";
   panelUI();
@@ -784,12 +816,14 @@ function switchPage(n) {
 function selectTool(t) {
   if (t === "Hilfe")
     return dialog(
-      "Comic Studio · 0.3.2",
+      "Comic Studio · 0.4.0",
       "<p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
   cutter = false;
+  pendingCue = null;
+  if (t === "Skript") document.body.classList.remove("collapsed");
   mode = t;
   selected = -1;
   $("aside").scrollTop = 0;
@@ -811,6 +845,12 @@ document.addEventListener("click", (e) => {
   }
   if (modal.open) modal.close();
   if (a.startsWith("layer")) return layerAction(a, v, p);
+  if (scriptAction(a, v)) return;
+  if (a === "captionStyle") {
+    save();
+    Object.assign(b, captionStyles[v]);
+    return ui();
+  }
   if (extraAction(a, v)) return;
   if (a === "autoFrame") {
     save();
@@ -857,7 +897,11 @@ document.addEventListener("click", (e) => {
     switchPage(doc.pages.length - 1);
     mode = "Panels";
   }
-  if (a === "next" || a === "prev") switchPage(page + (a === "next" ? 1 : -1));
+  if (a === "next" || a === "prev") {
+    const fromScript = mode === "Skript";
+    switchPage(page + (a === "next" ? 1 : -1));
+    if (fromScript) mode = "Skript";
+  }
   if (["in", "out", "fit"].includes(a)) return zoomView(a);
   if (a === "frameStyle" && (pg().frameStyle ?? 0) !== +v) {
     save();
@@ -1212,7 +1256,16 @@ canvas.onpointerdown = (e) => {
     });
     return addStroke(e);
   }
-  if (mode === "Sprechblase") {
+  if (mode === "Skript") {
+    if (pendingCue !== null) placeCue(pendingCue, x, y);
+    else {
+      const hit = hitLetter(x, y, k);
+      if (hit >= 0) return selectLetter(hit, start);
+      toast("Wähle zuerst einen Text im Skript.");
+    }
+    return;
+  }
+  if (mode === "Sprechblase" || mode === "Caption") {
     const hit = hitLetter(x, y, k);
     if (hit >= 0) return selectLetter(hit, start);
     start("create");
@@ -1246,7 +1299,7 @@ canvas.onpointerdown = (e) => {
       kind: "resize",
       radius: Math.min(15 * k, Math.hypot(g.x - b.x, g.y - b.y) * 0.6),
     }));
-    if (b.shape !== 4) {
+    if (b.shape < 4) {
       const [tx, ty] = tip(b);
       choices.push({ x: tx, y: ty, kind: "tail", radius: 20 * k });
       if (b.shape !== 2 && !linked(b)) {
@@ -1356,7 +1409,10 @@ canvas.onpointermove = (e) => {
       if (Math.hypot(dx, dy) < 8) return;
       save();
       d.saved = true;
-      selected = pg().items.push(balloon(x, y, "")) - 1;
+      selected =
+        pg().items.push(
+          mode === "Caption" ? caption(x, y, "") : balloon(x, y, ""),
+        ) - 1;
       b = item();
     }
     Object.assign(b, {
@@ -1516,7 +1572,7 @@ canvas.onpointerup =
             i = boxes.findIndex(
               (r, i) =>
                 i !== selected &&
-                pg().items[i].shape !== 4 &&
+                pg().items[i].shape < 4 &&
                 Math.abs(b.tx - r.x) < r.w / 2 &&
                 Math.abs(b.ty - r.y) < r.h / 2,
             );
@@ -1687,6 +1743,7 @@ async function init() {
   new ResizeObserver(fit).observe($("#view"));
 }
 setupChrome();
+setupScript();
 init();
 
 // Older projects share a single column value. Each row overrides it independently.

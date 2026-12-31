@@ -1152,3 +1152,86 @@ aside [data-act^="flip:"] {
   height: 16px;
   overflow: hidden;
 }
+@media (min-width: 741px) {
+  nav {
+    padding-top: 8px;
+    gap: 3px;
+  }
+  nav button {
+    min-height: clamp(47px, calc((100dvh - 210px) / 11), 73px);
+    gap: 3px;
+  }
+}
+.cueRow {
+  position: relative;
+  margin: 10px 0;
+}
+.cueCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  background: #171b21;
+  color: #f5f6fa;
+  border: 1px solid var(--line);
+  width: 100%;
+  height: auto;
+  padding: 13px;
+  border-radius: 9px;
+  text-align: left;
+  white-space: normal;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cueCard strong {
+  font-size: 12px;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.cueCard span {
+  font-size: 15px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.cueCard.on,
+.cueCard:hover {
+  border-color: var(--accent);
+  background: #33312a;
+  color: white;
+}
+.cueCard.placed {
+  padding-bottom: 38px;
+  color: #b9c3cf;
+}
+.cuePage {
+  position: absolute;
+  bottom: 4px;
+  right: 5px;
+  color: #91dbbc;
+  font-size: 13px;
+}
+#cueGhost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 200;
+  pointer-events: none;
+  width: 230px;
+  opacity: 0.92;
+  border-color: var(--accent);
+}
+#cueText {
+  margin: 12px 0;
+  min-height: 135px;
+}
+aside h3 {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}

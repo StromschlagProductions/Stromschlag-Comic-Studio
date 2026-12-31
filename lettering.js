@@ -242,7 +242,7 @@ function shape(b, r) {
   let { x, y } = b,
     w = r.w / 2,
     h = r.h / 2;
-  if (b.shape === 1)
+  if ([1, 5].includes(b.shape))
     return (
       '<rect x="' +
       (x - w) +
@@ -292,7 +292,7 @@ function svgItem(b, i, clean) {
           '" r="' +
           (6 + j * 4) +
           '"/>';
-    } else if (!linked(b)) {
+    } else if (b.shape !== 5 && !linked(b)) {
       let { ax, ay, nx, ny, control } = curve(b, r);
       let side = (s, k) => [ax + nx * s * k, ay + ny * s * k].join(" ");
       let c = (s) =>
@@ -315,20 +315,23 @@ function svgItem(b, i, clean) {
         side(-1, b.tail * 0.68) +
         'Z"/>';
     }
-    result =
-      '<g fill="' +
-      esc(b.fill) +
-      '" stroke="' +
-      esc(b.border) +
-      '" stroke-width="' +
-      b.outline +
-      '" stroke-linejoin="round">' +
-      body +
-      tail +
-      '<g stroke="none">' +
-      body +
-      tail +
-      "</g></g>";
+    if (b.shape === 5)
+      result = `<g fill="${esc(b.fill)}" fill-opacity="${b.opacity / 100}" stroke="${esc(b.border)}" stroke-width="${b.outline}">${body}</g>`;
+    else
+      result =
+        '<g fill="' +
+        esc(b.fill) +
+        '" stroke="' +
+        esc(b.border) +
+        '" stroke-width="' +
+        b.outline +
+        '" stroke-linejoin="round">' +
+        body +
+        tail +
+        '<g stroke="none">' +
+        body +
+        tail +
+        "</g></g>";
   }
   if (!clean && i === selected && !inline.hidden) return result;
   let tx = x + ((b.align - 1) * tw) / 2;
@@ -431,7 +434,7 @@ function handles() {
     '" stroke="#ffcf32" stroke-width="3" stroke-dasharray="9 6" fill="none"/>';
   for (const grip of resizePoints(b, box))
     html += circle([grip.x, grip.y], "white", grip.sx && grip.sy ? 1 : 0.85);
-  if (b.shape !== 4) {
+  if (b.shape < 4) {
     if (!linked(b) && b.shape !== 2)
       html += circle(curve(b, box).mid, "#74ddff");
     html += circle(tip(b), "#ffda35", 1.35);
@@ -440,7 +443,7 @@ function handles() {
 }
 function draw(clean = false) {
   ctx.setTransform(canvas.width / 1000, 0, 0, canvas.height / H, 0, 0);
-  ctx.fillStyle = "white";
+  ctx.fillStyle = pg().paperColor || "white";
   ctx.fillRect(0, 0, 1000, H);
   releaseSurfaces();
   rects().forEach((r, i) => drawPanel(r, i, clean));
