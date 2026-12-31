@@ -620,6 +620,11 @@ function setScale(value) {
   persist();
 }
 function updateStatus() {
+  if (pickMany || moreSelected.length) {
+    $("#hint").textContent =
+      selectionIndices().length + " ausgewählt · Umschalt-Klick oder Rahmen";
+    return;
+  }
   $("#hint").textContent = item()
     ? item().shape === 5
       ? "Erzählkasten · Zum Bearbeiten antippen"
@@ -641,7 +646,8 @@ function extraAction(a, v) {
   }
   if (a === "useFont" && item()) {
     save();
-    Object.assign(item(), { font: chosen, ...cutFlags(previewCut) });
+    for (const i of selectionIndices())
+      Object.assign(pg().items[i], { font: chosen, ...cutFlags(previewCut) });
     rememberFont(chosen);
     previewFont = null;
   }
@@ -693,6 +699,13 @@ function setupChrome() {
     Bearbeiten: [
       ["undo", "Rückgängig"],
       ["redo", "Wiederholen"],
+      ["multiPick", "Mehrfachauswahl"],
+      ["selectObjects", "Alle Textobjekte auswählen"],
+      ["groupObjects", "Gruppieren"],
+      ["ungroupObjects", "Gruppe lösen"],
+      ["copyObjects", "Kopieren"],
+      ["cutObjects", "Ausschneiden"],
+      ["pasteObjects", "Einfügen"],
       ["pageOptions", "Seiten verwalten"],
     ],
     Ansicht: [

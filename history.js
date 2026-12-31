@@ -1,5 +1,13 @@
-// Add the newest entry first. Its version also labels the title, menu bar and help.
+// Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
+  [
+    "0.9.6",
+    "Objekte gemeinsam auswählen und kopieren",
+    "Die Versionsnummer steht jetzt klein neben dem Logo. Ein Klick darauf öffnet die Versionsgeschichte.",
+    "Unter Auswahl mit Umschalt-Klick weitere Sprechblasen, Captions, Texte und Effekte markieren. Mit Mehrfachauswahl kannst du sie auch antippen oder einen Rahmen um die Mittelpunkte ziehen.",
+    "Eine Auswahl gemeinsam verschieben oder mit Strg+G dauerhaft gruppieren. Strg+Umschalt+G löst die Gruppe. Das Stiftsymbol neben einem Gruppeneintrag öffnet dessen Text.",
+    "Unter Bearbeiten oder mit Strg+C, X und V kannst du Objekte im Studio kopieren, ausschneiden und auf einer anderen Seite einfügen. Verbindungen innerhalb der Auswahl bleiben erhalten.",
+  ],
   [
     "0.9.5",
     "Schriftbibliothek mit mehr Platz",
@@ -174,9 +182,9 @@ const studioReleases = [
 ];
 const studioVersion = "V" + studioReleases[0][0];
 const studioTitle = "Stromschlag Comic Studio " + studioVersion;
-document.title = studioTitle;
 const versionButton = document.querySelector("#studioVersion");
-versionButton.querySelector("b").textContent = studioVersion;
+versionButton.textContent = studioVersion.toLowerCase();
+versionButton.setAttribute("aria-label", studioVersion + " · Was ist neu?");
 versionButton.title = studioTitle + " · Was ist neu?";
 function showReleases() {
   dialog(

@@ -228,7 +228,7 @@ function installGestures(view) {
         past = action.past;
         future = action.future;
       }
-      ({ pi, selected, mode } = action);
+      ({ pi, selected, moreSelected, pickMany, mode } = action);
       if (drag?.path) releaseInkPath(drag);
       drag?.cropPreview?.remove();
       drag = null;
@@ -282,6 +282,8 @@ function installGestures(view) {
             started: false,
             pi,
             selected,
+            moreSelected: moreSelected.slice(),
+            pickMany,
             mode,
             past: past.slice(),
             future,

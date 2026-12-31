@@ -461,6 +461,8 @@ function resizePoints(b, box) {
   }));
 }
 function handles() {
+  if (moreSelected.length || pickMany || drag?.kind === "marquee")
+    return selectionOverlay();
   let b = item(),
     box = boxes[selected];
   if (!box) return "";
@@ -511,7 +513,7 @@ function drawVectors(clean = false) {
     pg()
       .items.map((b, i) =>
         svgItem(
-          i === selected && previewFont !== null
+          (i === selected || moreSelected.includes(i)) && previewFont !== null
             ? { ...b, font: previewFont, ...cutFlags(previewCut) }
             : b,
           i,

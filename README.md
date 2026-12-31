@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.9.5
+# Stromschlag Comic Studio 0.9.6
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -13,6 +13,14 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Kein PDF/X. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
 Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
+
+## Objekte auswählen, gruppieren und kopieren
+
+Unter **Auswahl** mit Umschalt-Klick Objekte hinzufügen oder abwählen. Auf dem iPad **Mehrfachauswahl** aktivieren und Sprechblasen, Captions, Texte oder Effekte auf der Seite oder in der Liste antippen. Ziehe einen Rahmen über die Mittelpunkte der gewünschten Objekte. Mit Umschalt erweitert der Rahmen die bestehende Auswahl. Escape hebt die Auswahl auf.
+
+Ziehe ein markiertes Objekt, um die Auswahl samt Schweifspitzen zu bewegen. Bei einer einzelnen Blase bleibt die Spitze wie bisher verankert. **Gruppieren** hält die Auswahl im Projekt zusammen. Beim Zusammenfassen mehrerer Gruppen entsteht eine gemeinsame Gruppe. Das Stiftsymbol neben einem Eintrag öffnet den einzelnen Text.
+
+Unter **Bearbeiten** findest du die Befehle auch ohne Tastatur. Außerhalb der Texteingabe gelten Strg+A für alle Textobjekte der Seite, Strg+G zum Gruppieren, Strg+Umschalt+G zum Lösen, Strg+D zum Duplizieren und Strg+C/X/V zum Kopieren, Ausschneiden und Einfügen. Auf dem Mac funktioniert auch die Befehlstaste. Die Objektablage gilt im aktuellen Studio-Tab bis zum Neuladen. Auf anderen Seiten bleiben die Positionen erhalten, Kopien auf derselben Seite erscheinen versetzt. Verbindungen zwischen mitkopierten Blasen bleiben innerhalb der Kopie. Bilder, Panels und Zeichenebenen haben eigene Werkzeuge.
 
 ## Projektübersicht und Sicherungen
 
@@ -77,7 +85,7 @@ Wähle **Comic-Tusche → Stift einstellen** und zeichne im Testfeld. Die Regler
 
 ## Versionsgeschichte
 
-**Hilfe → Was ist neu?** oder die Versionsnummer in der Menüleiste öffnet die durchsuchbare Chronik. Für neue Versionen den neuesten Eintrag oben in `history.js` ergänzen. Der Browsertitel, die Menüleiste und die Hilfe verwenden dessen Versionsnummer. Bei der Veröffentlichung die Cache-Versionen in `index.html` und `bundle.py` gemeinsam aktualisieren.
+**Hilfe → Was ist neu?** oder die Versionsnummer neben dem Logo öffnet die durchsuchbare Chronik. Für neue Versionen den neuesten Eintrag oben in `history.js` ergänzen. Das Logo und die Hilfe verwenden dessen Versionsnummer. Bei der Veröffentlichung die Cache-Versionen in `index.html` und `bundle.py` gemeinsam aktualisieren.
 
 ## Arbeitsfläche einstellen
 

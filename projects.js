@@ -245,7 +245,7 @@ async function resume() {
     order = data.order ?? [];
     recent = data.recent ?? [];
     sortMode = data.sortMode ?? "manual";
-    selected = pg().items.length ? 0 : -1;
+    setObjectSelection(pg().items.length ? withGroups([0]) : []);
     setScale(uiScale);
   } catch {
     db = null;

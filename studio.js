@@ -155,6 +155,8 @@ function snap() {
     page,
     pi,
     selected,
+    moreSelected: moreSelected.slice(),
+    pickMany,
     mode,
     doc: {
       ...doc,
@@ -189,7 +191,7 @@ function restore(from, to) {
   if (!from.length) return;
   to.push(snap());
   persist();
-  ({ doc, page, pi, selected, mode } = from.pop());
+  ({ doc, page, pi, selected, moreSelected, pickMany, mode } = from.pop());
   ui();
 }
 const layouts = [
@@ -439,7 +441,14 @@ function panelUI() {
           : "Sprechblase"
       : mode,
     body = "";
-  if (mode === "Skript") body = scriptList();
+  if (moreSelected.length || pickMany) {
+    const indices = selectionIndices();
+    title =
+      (selectionIsGroup(indices) ? "Gruppe" : "Auswahl") +
+      " · " +
+      indices.length;
+    body = selectionPanel();
+  } else if (mode === "Skript") body = scriptList();
   else if (b) {
     if (b.shape === 4)
       body += b.fx ? fxToolbar(b) : wide("fxOn", "burst", "Effekte hinzufügen");
@@ -798,6 +807,7 @@ function panelUI() {
         "</div>"
       : "") +
     "</div>" +
+    (mode === "Auswahl" ? objectToolbar() : "") +
     body;
   const chars = a.querySelector('[data-fx-section="glyph"]');
   if (chars) chars.ontoggle = () => drawVectors();
@@ -954,7 +964,7 @@ function switchPage(n) {
   cutter = false;
   page = n;
   pi = 0;
-  selected = -1;
+  clearObjectSelection();
   mode = "Auswahl";
   zoom = 100;
   fit();
@@ -965,6 +975,7 @@ function selectTool(t) {
       studioTitle,
       wide("news", "book-open", "Was ist neu?") +
         studioWebsite +
+        "<p>Unter Auswahl kannst du mehrere Textobjekte mit Umschalt-Klick oder über Mehrfachauswahl markieren. Ziehe einen Rahmen um die Mittelpunkte oder tippe einzelne Objekte an. Unter Bearbeiten kannst du sie gruppieren und auf andere Seiten kopieren.</p>" +
         "<p>Unten links öffnet „Projekte“ deine Comics und Sicherungen. Mit „Lesen“ (R) kannst du blättern und mit D Doppelseiten ansehen. Tippe in die Mitte für die Bedienelemente, an den Rand zum Blättern. „Raster“ bietet ein Gitter (G), Hilfslinien (H) und Einrasten (M). Beim Verschieben setzt Alt das Einrasten aus.</p><p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Der Pfeil bei „Seiten“ oben rechts oder die Seitenzahl unten blendet die Seitenvorschau ein und aus. Mit dem Pfeil am Rand steuerst du die Eigenschaften. Ziehe die Trennlinien, um die Größe zu ändern. Ein Doppelklick setzt sie zurück. Am Griff unter einem Vorschaubild kannst du die Seite verschieben. Über „Einzelseiten“ wechselst du zu Doppelseiten. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber. Wähle zum Tuschen „Comic-Tusche“. In „Stift einstellen“ kannst du die Druckkurve ändern, eigene Stifte speichern und Formen beim Halten erkennen lassen.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
@@ -974,7 +985,7 @@ function selectTool(t) {
   pendingCue = null;
   if (t === "Skript") toggleProperties(true);
   mode = t;
-  selected = -1;
+  clearObjectSelection();
   $("aside").scrollTop = 0;
 }
 document.addEventListener("click", (e) => {
@@ -1000,6 +1011,7 @@ document.addEventListener("click", (e) => {
     refreshPalette();
     return persist();
   }
+  if (objectAction(a, v)) return;
   if (imageAction(a, v, p)) return;
   if (a === "brushEdit") return openBrushEditor();
   if (a === "projects") return openProjects();
@@ -1139,24 +1151,6 @@ document.addEventListener("click", (e) => {
     draw();
     toast("Farbe auf der Seite antippen");
     return;
-  }
-  if (a === "duplicate") {
-    save();
-    selected =
-      pg().items.push({
-        ...structuredClone(b),
-        id: undefined,
-        link: undefined,
-        x: b.x + 40,
-        y: b.y + 65,
-        tx: b.tx + 40,
-        ty: b.ty + 65,
-      }) - 1;
-  }
-  if (a === "delete") {
-    save();
-    pg().items.splice(selected, 1);
-    selected = -1;
   }
   if (a === "bold" || a === "italic") {
     if (hasWordSelection()) return applyEmphasis(a);
@@ -1341,6 +1335,20 @@ document.addEventListener("keydown", (e) => {
   if (e.target.id === "points" && e.key === "Enter") e.target.blur();
 });
 document.addEventListener("keydown", (e) => {
+  // With a text selection, keep the browser's native clipboard shortcuts.
+  if (
+    inline.contains(e.target) &&
+    !e.isComposing &&
+    (e.ctrlKey || e.metaKey) &&
+    !e.shiftKey &&
+    !e.altKey &&
+    e.key.toLowerCase() === "c" &&
+    window.getSelection().isCollapsed
+  ) {
+    e.preventDefault();
+    inline.blur();
+    return objectAction("copyObjects");
+  }
   if (
     inline.contains(e.target) ||
     e.target.matches("input,textarea,select") ||
@@ -1348,6 +1356,8 @@ document.addEventListener("keydown", (e) => {
     projectBusy
   )
     return;
+  if (drag && e.key !== "Escape") return;
+  if (objectShortcut(e)) return;
   if ((e.metaKey || e.ctrlKey) && ["y", "z"].includes(e.key.toLowerCase())) {
     e.preventDefault();
     $(e.shiftKey || e.key === "y" ? "#redo" : "#undo").click();
@@ -1358,9 +1368,18 @@ document.addEventListener("keydown", (e) => {
     if (e.key.toLowerCase() === "h") return toggleGuidance("show");
     if (e.key.toLowerCase() === "m") return toggleGuidance("snap");
   }
-  if (e.key === "Delete" && item()) $("[data-act=delete]").click();
+  if (!drag && (e.key === "Delete" || e.key === "Backspace") && item()) {
+    e.preventDefault();
+    return objectAction("delete");
+  }
   if (e.key === "Escape") {
     if (stripDrag) return stopStripDrag();
+    if (drag?.kind === "marquee") {
+      setObjectSelection(drag.previous);
+      drag = null;
+      return ui();
+    }
+    if (drag && drag.kind !== "cut") return;
     if (reshape || cutter || drag?.kind === "cut") {
       if (drag?.kind === "cut") drag = null;
       reshape = false;
@@ -1378,21 +1397,29 @@ function point(e) {
 }
 const hitPanel = (x, y) => rects().findIndex((r) => inPanel(r, x, y));
 function hitLetter(x, y, k) {
-  return boxes.findLastIndex((r, i) => {
-    const a = ((pg().items[i].angle || 0) * Math.PI) / 180;
+  // A nearby copy's enlarged touch target must not cover the original.
+  let nearby = -1;
+  for (let i = boxes.length - 1; i >= 0; i--) {
+    const r = boxes[i],
+      a = ((pg().items[i].angle || 0) * Math.PI) / 180;
     const dx = x - r.x,
       dy = y - r.y;
-    return (
-      Math.abs(dx * Math.cos(a) + dy * Math.sin(a)) <=
-        Math.max(18 * k, r.w / 2) &&
-      Math.abs(dy * Math.cos(a) - dx * Math.sin(a)) <= Math.max(18 * k, r.h / 2)
-    );
-  });
+    const u = Math.abs(dx * Math.cos(a) + dy * Math.sin(a));
+    const v = Math.abs(dy * Math.cos(a) - dx * Math.sin(a));
+    if (u <= r.w / 2 && v <= r.h / 2) return i;
+    if (
+      nearby < 0 &&
+      u <= Math.max(18 * k, r.w / 2) &&
+      v <= Math.max(18 * k, r.h / 2)
+    )
+      nearby = i;
+  }
+  return nearby;
 }
 function selectLetter(hit, start) {
-  selected = hit;
+  setObjectSelection(withGroups([hit]));
   mode = "Auswahl";
-  start("move", { bx: item().x, by: item().y });
+  startObjectMove(hit, start);
   ui();
 }
 inline.addEventListener("pointerdown", (e) => {
@@ -1598,6 +1625,7 @@ canvas.onpointerdown = (e) => {
     editHere();
     return;
   }
+  if (selectionPointer(e, x, y, k, start)) return;
   if (b && box && glyphMode()) {
     const index = glyphAt(b, box, x, y);
     if (index >= 0) {
@@ -1641,7 +1669,7 @@ canvas.onpointerdown = (e) => {
   const hit = hitLetter(x, y, k);
   if (hit >= 0 && (mode !== "Bilder" || e.pointerType === "pen"))
     return selectLetter(hit, start);
-  selected = -1;
+  clearObjectSelection();
   if (i >= 0) {
     pi = i;
     mode = "Bilder";
@@ -1713,6 +1741,7 @@ canvas.onpointermove = (e) => {
     dx = x - d.x,
     dy = y - d.y,
     b = item();
+  if (d.kind === "marquee") return updateMarquee(d, x, y);
   if (d.kind === "cut") {
     d.cut = planCut(d, x, y);
     return drawVectors();
@@ -1807,7 +1836,9 @@ canvas.onpointermove = (e) => {
         180,
       );
     }
-    if (d.kind === "move") {
+    if (d.kind === "move" && d.origins)
+      moveSelection(d, dx, dy, point(e)[2], e.altKey);
+    else if (d.kind === "move") {
       [b.x, b.y] = alignPoint(
         d,
         clamp(d.bx + dx, 0, 1000),
@@ -1893,6 +1924,14 @@ canvas.onpointerup =
   canvas.onlostpointercapture =
     (e) => {
       if (drag?.id === e.pointerId) {
+        if (drag.kind === "marquee") {
+          if (e.type === "pointerup") {
+            if (!drag.rect) setObjectSelection([]);
+            mode = "Auswahl";
+          } else setObjectSelection(drag.previous);
+          drag = null;
+          return ui();
+        }
         if (drag.kind === "cut") {
           const d = drag;
           drag = null;
@@ -1903,8 +1942,12 @@ canvas.onpointerup =
           if (e.type === "pointerup") updateInkPath(drag, e);
           releaseInkPath(drag);
         }
-        if (drag.kind === "move" && !drag.saved && e.type === "pointerup")
-          editHere(drag.x, drag.y);
+        if (drag.kind === "move" && !drag.saved && e.type === "pointerup") {
+          if (pickMany) {
+            toggleObject(drag.hit);
+            ui();
+          } else if (!drag.origins) editHere(drag.x, drag.y);
+        }
         if (drag.kind === "create" && e.type !== "pointercancel") {
           if (drag.saved) {
             mode = "Auswahl";
@@ -1965,7 +2008,7 @@ async function insert(file, i = pi) {
     assets[key] = im;
     save();
     pi = i;
-    selected = -1;
+    clearObjectSelection();
     mode = "Bilder";
     Object.assign(active(), {
       img: key,
