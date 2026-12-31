@@ -189,6 +189,15 @@ function liveSurface(layer, rect) {
     top: (y / H) * 100 + "%",
     width: w / 10 + "%",
     height: (h / H) * 100 + "%",
+    clipPath: rect.poly
+      ? "polygon(" +
+        rect.poly
+          .map(
+            ([a, b]) => ((a - x) / w) * 100 + "% " + ((b - y) / h) * 100 + "%",
+          )
+          .join(",") +
+        ")"
+      : "none",
     mixBlendMode: layer.blend,
     opacity: layer.opacity / 100,
     zIndex: 1 + layers(active()).indexOf(layer),

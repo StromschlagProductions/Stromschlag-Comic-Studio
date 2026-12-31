@@ -1752,3 +1752,27 @@ dialog:has(#releaseHistory) {
     max-height: calc(90dvh - 194px);
   }
 }
+.fxLooks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.fxLooks button {
+  font: 24px Bangers;
+  letter-spacing: 1px;
+  padding: 4px;
+  min-width: 0;
+  height: 45px;
+}
+.fxLooks span {
+  transform: rotate(-5deg);
+  text-shadow: 2px 3px #82221f;
+}
+.fxLetters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.fxLetters button {
+  min-width: 35px;
+}

@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.7.2
+# Stromschlag Comic Studio 0.8.0
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -10,6 +10,23 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Kein PDF/X. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
 Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
+
+## Titel und Soundeffekte
+
+**Effekte** wählen, einen Stil antippen, auf die Seite klicken und direkt schreiben. Esc oder ein Klick außerhalb zeigt den gestalteten Schriftzug. Auf einem vorhandenen freien Text geht das auch über **Effekte hinzufügen**. Rechts lassen sich Farbverlauf, Doppelkontur, räumliche Tiefe, Schlagschatten, Bogen, Welle, Perspektive und Explosionsform einstellen.
+
+**Einzelne Buchstaben** aufklappen. Ein Zeichen direkt auf der Seite ziehen oder rechts auswählen und drehen, verschieben oder skalieren. Die Anpassungen gehören zur Zeichenposition ohne Leerzeichen. **Speichern** im Effektbereich merkt sich den Stil lokal ohne Text und Einzelpositionen. Die angewandten Effekte bleiben in der Projektdatei editierbar. Der Zeichenmodus für Effekte behandelt Buchstaben einzeln. Für fortlaufenden Text mit kontextabhängigen Alternativen die normalen Text- und Sprechblasenwerkzeuge verwenden.
+
+## Panels, Cover und Zeichnen
+
+- **Panels → Panel teilen → Diagonal** wählen und eine Linie durch das Panel ziehen. Nach dem Schneiden lässt sich der Steg verschieben.
+- Unter **Panel frei formen** die goldenen Ecken bewegen und blaue Mittelpunkte zu weiteren Ecken ziehen. Bis zu 24 Punkte sind möglich. Die Form beschneidet Bild und Zeichnung innerhalb des Panelbereichs. Vor einem weiteren Schnitt in diesem Panel die freie Form zurücksetzen.
+- **Cover · Bild bis zum Rand** verwendet die ganze Seite. Wenn belegte Panels dabei verschwinden würden oder das erste Panel geteilt oder frei geformt ist, fügt das Studio vorher eine leere Seite ein. Bild einsetzen und unter Panels **Covertitel einfügen** wählen.
+- Bei Sprechblasen sind zusätzliche Linienarten, ein Blitzschweif, eine Variante ohne Spitze und die Deckkraft einstellbar. Unter **Zeichnen** gibt es eine Breitfeder mit verstellbarem Winkel, Glättung und eine Druckkurve für Stifte.
+
+## Photoshop
+
+**Exportieren → Seite als PSD mit Ebenen** erstellt die aktuelle Seite in RGB mit 2480 × 3508 Pixeln und 300 ppi. Bilder, bemalte Zeichenebenen, Panelrahmen und einzelne Schriftobjekte liegen auf Pixelebenen. Die Bilder sind auf die sichtbaren Panelbereiche zugeschnitten. Die .comic-Datei für spätere Textänderungen, Effekte und andere Bildausschnitte aufheben. Große Seiten mit vielen Ebenen benötigen viel Arbeitsspeicher.
 
 ## Versionsgeschichte
 
@@ -34,8 +51,9 @@ Vollständige Paare lassen sich gemeinsam verschieben, duplizieren und löschen.
 Unter **Exportieren → Druckausgabe & PDF** die aktuelle Seite oder alle Seiten auswählen. Die Einstellungen bleiben im Projekt. Die Standardeinstellung ist A4 ohne Beschnitt und Marken, mit 5 mm Sicherheitsrand und ohne Bundversatz.
 
 - **PDF herunterladen** erzeugt lokal verlustfrei komprimierte RGB-Rasterseiten mit 300 oder 600 ppi. Das A4-Endformat entspricht 2480 × 3508 oder 4961 × 7016 Pixeln. Bei vielen Seiten können große Dateien entstehen. Für den direkten Export braucht der Browser CompressionStream. Der Text ist hier Teil des Bildes.
+- **PDF mit Vektorpfaden** zeichnet Rahmen, Sprechblasen, Effekte und unterstützte Schriftzeichen als Pfade. Fotos und Zeichnungen bleiben Rasterbilder in der gewählten Auflösung. Der Text ist im PDF nicht durchsuchbar. Systemschriften, nachgebildete Schnitte, WOFF2 und spezielle OpenType-Varianten können den Browserdruck oder das Raster-PDF erfordern. Bei komplexer Schriftgestaltung die Ausgabe mit der Vorschau vergleichen.
 - **Browserdruck** nutzt SVG für Lettering und Rahmen über 300-ppi-Bilddaten. Für eine PDF im Druckdialog 100 % Maßstab, keine Ränder und keine Kopf- oder Fußzeilen wählen. Die Vektorerhaltung und die Unterstützung benutzerdefinierter Papiergrößen hängen vom Browser und Druckertreiber ab.
-- **Beschnitt** erweitert das Blatt mit der Seitenfarbe. Panelbilder bleiben innerhalb der Seite. Das direkte PDF enthält TrimBox und BleedBox. Schnittmarken belegen zusätzlich 6 mm je Seite. Bei 3 mm Beschnitt ergibt sich ohne Marken 216 × 303 mm, mit Marken 228 × 315 mm. Vor der Abgabe die Vorgaben der Druckerei prüfen. Es gibt keine CMYK-Konvertierung oder PDF/X-Zertifizierung.
+- **Beschnitt** erweitert das Blatt mit der Seitenfarbe. Beim ungeteilten, unverformten Cover vergrößert das Studio das Bild samt Zeichnung zentriert bis in den Beschnitt. Schrift und Seitenformat bleiben gleich. Für Cover entfällt der Bundversatz. Bei anderen Seiten bleiben die Panelbilder innerhalb der Seite. Das direkte PDF enthält TrimBox und BleedBox. Schnittmarken belegen zusätzlich 6 mm je Seite. Bei 3 mm Beschnitt ergibt sich ohne Marken 216 × 303 mm, mit Marken 228 × 315 mm. Vor der Abgabe die Vorgaben der Druckerei prüfen. Es gibt keine CMYK-Konvertierung oder PDF/X-Zertifizierung.
 - **Bundversatz** verschiebt das Motiv auf rechten Seiten nach rechts und auf linken nach links. Das Motiv behält seine Größe. Am Außenrand kann Inhalt abgeschnitten werden. Die Doppelseitenvorschau zeigt das beschnittene Ergebnis in Lesereihenfolge. Der Export enthält weiterhin Einzelseiten.
 - **Druckprüfung** warnt bei zu geringer effektiver Bildauflösung und bei Textobjekten nahe dem Seitenrand. Auf einen Hinweis klicken, um zur Seite zu springen. Hilfslinien erscheinen nur im Editor. Die Prüfung umfasst keine Schweifspitzen. Hochrechnen erzeugt keine zusätzlichen Bilddetails.
 
@@ -132,3 +150,9 @@ Das vorhandene Bild und seine Zeichenebenen bleiben links oder oben und werden a
 Unter **Panels → Panel teilen → Schnittrichtung** folgt „Automatisch“ der Zugrichtung. Bei „Horizontal“ und „Vertikal“ zeigt der Mauszeiger schon vor dem Klick die Position. Klicken oder tippen setzt den Steg. Die Position lässt sich bis zum Loslassen korrigieren. Umschalt + Ziehen bei ausgeschaltetem Werkzeug bleibt automatisch.
 
 Unter **Panels → Rahmenstärke** die Kontur für die aktuelle Seite von 0 bis 20 px einstellen. 0 blendet die Rahmen aus. Der Panelabstand und die Bildausschnitte bleiben dabei unverändert. „Glatt“, „Doppelstrich“, „Verlauf“ und „Ausgefranst“ erscheinen auch im Druck und im PNG. Bestehende Seiten behalten ohne eigene Einstellung den glatten Rahmen mit 6 px.
+
+## Lokale Bibliotheken und Prüfungen
+
+Die statische App lädt keine externen Skripte. Das mitgelieferte `assets/io.js` enthält opentype.js, svgpath und ag-psd. Die Lizenztexte liegen in `assets/io-licenses.txt`. Bei Bedarf mit `npm ci --prefix tools/io` und `npm run build --prefix tools/io` neu erzeugen. Bei Bibliotheksupdates die Lizenztexte mit aktualisieren. `python3 bundle.py /tmp/studio.html` erzeugt eine einzelne HTML-Datei.
+
+Bei laufendem Server auf Port 3000 prüft `python3 tests/creative.py` die neuen Werkzeuge und das erneute Öffnen eines Projekts. `python3 tests/artwork_export.py` prüft die PSD-Ebenen, Vektorpfade, Transparenz und den Coverbeschnitt. Die Tests verwenden Python mit Playwright, Chromium unter `/usr/bin/chromium`, PyMuPDF und psd-tools.

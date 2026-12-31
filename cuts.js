@@ -14,6 +14,8 @@ function validPanelTree(p) {
         node &&
         [0, 1].includes(node.axis) &&
         Number.isFinite(node.ratio) &&
+        Math.abs(node.slope ?? 0) <= 1 &&
+        Number.isFinite(node.slope ?? 0) &&
         node.ratio > 0 &&
         node.ratio < 1 &&
         valid(node.a, depth + 1) &&
@@ -34,11 +36,18 @@ function panelGeometry(p = pg()) {
   function walk(rect, parent, key, depth) {
     const node = parent[key];
     if (!node) {
-      frames.push(rect);
+      frames.push(masked(rect, p.panels[frames.length]));
       leaves.push({ parent, key, depth });
       return;
     }
     const { axis, ratio } = node;
+    if (node.slope != null || rect.poly) {
+      const cut = slopeSplit(rect, axis, node.slope || 0, p.gap, ratio);
+      grips.push({ ...cut, node });
+      walk(cut.a, node, "a", depth + 1);
+      walk(cut.b, node, "b", depth + 1);
+      return;
+    }
     const length = rect[axis + 2],
       gap = Math.min(p.gap, length / 3);
     const span = length - gap;
@@ -71,6 +80,7 @@ function rects(p = pg()) {
   return panelGeometry(p).frames;
 }
 function planCut(d, x, y) {
+  if (d.direction === 3) return slantedCut(d, x, y);
   let axis;
   if (d.direction) axis = d.direction === 1 ? 1 : 0;
   else {
@@ -79,6 +89,7 @@ function planCut(d, x, y) {
     if (Math.max(dx, dy) < d.threshold) return null;
     axis = dy > dx ? 0 : 1;
   }
+  if (d.frame.poly) return slopeSplit(d.frame, axis, 0, pg().gap, 0, [x, y]);
   const rect = d.frame.slice(),
     gap = pg().gap,
     span = rect[axis + 2] - gap;
@@ -93,6 +104,8 @@ function clearCutHover() {
 }
 function cutPreview(cut = drag?.kind === "cut" && drag.cut) {
   if (!cut) return "";
+  if (cut.seam)
+    return `<polygon class="cutPreview" points="${cut.seam.join(" ")}" fill="${cut.valid ? "var(--accent)" : "#ef5941"}" fill-opacity=".85"/>`;
   const [x, y, w, h] = cut.rect,
     color = cut.valid ? "var(--accent)" : "#ef5941";
   return `<rect class="cutPreview" x="${x}" y="${y}" width="${w}" height="${h}" fill="${color}" fill-opacity=".85" stroke="#181c20" stroke-width="3"/>`;
@@ -112,6 +125,7 @@ function finishCut(d, e) {
   leaf.parent[leaf.key] = {
     axis: cut.axis,
     ratio: cut.ratio,
+    slope: cut.slope,
     a: null,
     b: null,
   };
@@ -137,10 +151,16 @@ function flipCuts(p, order, axis) {
       return {
         axis,
         ratio: 1 - node.ratio,
+        slope: node.slope == null ? undefined : -node.slope,
         a: mirror(node.b, second),
         b: mirror(node.a, start),
       };
-    return { ...node, a: mirror(node.a, start), b: mirror(node.b, second) };
+    return {
+      ...node,
+      slope: node.slope == null ? undefined : -node.slope,
+      a: mirror(node.a, start),
+      b: mirror(node.b, second),
+    };
   }
   if (p.cuts)
     p.cuts = [
@@ -149,12 +169,22 @@ function flipCuts(p, order, axis) {
     ];
   else ids.push(...order);
   p.panels = [...ids.map((i) => p.panels[i]), ...p.panels.slice(ids.length)];
+  for (const panel of p.panels.slice(0, ids.length)) {
+    if (panel.mask)
+      panel.mask = panel.mask.map(([u, v]) => (axis ? [u, 1 - v] : [1 - u, v]));
+  }
   return ids;
 }
 
 // Keep parallel dividers stationary when a neighboring edge moves. A perpendicular
 // split shares that edge across both of its children.
 function seamDrag(grip, grips) {
+  if (grip.seam)
+    return (dx, dy) => {
+      const delta = grip.axis ? dy - grip.slope * dx : dx - grip.slope * dy;
+      grip.node.ratio =
+        clamp(grip.first + delta, grip.min, grip.span - grip.min) / grip.span;
+    };
   const edges = [];
   const byNode = new Map(grips.map((g) => [g.node, g]));
   function touching(node, side, length) {

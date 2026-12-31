@@ -49,6 +49,7 @@ const tools = {
   Sprechblase: "message-circle",
   Caption: "caption",
   Text: "type",
+  Effekte: "burst",
   Zeichnen: "pencil",
   Radierer: "eraser",
   Hand: "hand",
@@ -87,7 +88,16 @@ const base = {
   italic: false,
 };
 let defaults = { ...base },
-  pen = { type: 0, color: "#121212", size: 9, opacity: 100, pressure: true },
+  pen = {
+    type: 0,
+    smooth: 0,
+    sensitivity: 100,
+    nib: 40,
+    color: "#121212",
+    size: 9,
+    opacity: 100,
+    pressure: true,
+  },
   rubber = { size: 45 };
 const panel = () => ({ img: null, scale: 100, dx: 0, dy: 0, ink: [] });
 const blank = () => ({
@@ -164,6 +174,7 @@ function snap() {
         items: structuredClone(p.items),
         panels: p.panels.map((q) => ({
           ...q,
+          mask: structuredClone(q.mask),
           layers: structuredClone(q.layers),
           ink: q.ink.slice(),
         })),
@@ -196,8 +207,10 @@ const layouts = [
   [[2], [1]],
   [[1], [1], [1]],
   [[2], [2], [2]],
+  [[1]],
 ];
 function templateRects(p = pg()) {
+  if (p.layout === 6) return [[0, 0, 1000, H]];
   const rows = layouts[p.layout],
     g = p.gap,
     w = 932,
@@ -240,9 +253,7 @@ function beginInk(ic, rect, [X, Y, z], matrix) {
   if (matrix || ic.canvas === ink) {
     if (matrix) ic.setTransform(matrix);
     else ic.setTransform(ink.width / 1000, 0, 0, ink.height / H, 0, 0);
-    ic.beginPath();
-    ic.rect(...rect);
-    ic.clip();
+    clipPanel(ic, rect);
   } else {
     ic.setTransform(
       ic.canvas.width / rect[2],
@@ -265,6 +276,26 @@ function paintSegments(ic, s, start) {
   let prev = s.points[Math.max(0, start - 1)];
   for (let i = start; i < s.points.length; i++) {
     let point = s.points[i];
+    if (s.brush === 3) {
+      const theta = ((s.nib ?? 40) * Math.PI) / 180;
+      const dx = Math.cos(theta) / 2,
+        dy = Math.sin(theta) / 2;
+      ic.beginPath();
+      for (const [p, factor] of [
+        [prev, -1],
+        [prev, 1],
+        [point, 1],
+        [point, -1],
+      ])
+        ic.lineTo(p[0] + p[2] * dx * factor, p[1] + p[2] * dy * factor);
+      ic.closePath();
+      ic.fillStyle = s.color;
+      ic.fill();
+      ic.lineWidth = point[2] * 0.14;
+      ic.stroke();
+      prev = point;
+      continue;
+    }
     ic.lineWidth = point[2];
     ic.beginPath();
     ic.moveTo(prev[0], prev[1]);
@@ -279,9 +310,7 @@ function drawPanel(r, i, clean, ctx = canvas.getContext("2d"), scratch = ink) {
     im = assets[p.img],
     [X, Y, z] = transform(p, r);
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(...r);
-  ctx.clip();
+  clipPanel(ctx, r);
   if (im)
     ctx.drawImage(im.image, ...im.crop, X, Y, im.crop[2] * z, im.crop[3] * z);
   else if (
@@ -370,7 +399,9 @@ function panelUI() {
     a = $("aside"),
     title = b
       ? b.shape === 4
-        ? "Text"
+        ? b.fx
+          ? "Effekt & Titel"
+          : "Text"
         : b.shape === 5
           ? "Caption"
           : "Sprechblase"
@@ -378,6 +409,8 @@ function panelUI() {
     body = "";
   if (mode === "Skript") body = scriptList();
   else if (b) {
+    if (b.shape === 4)
+      body += b.fx ? fxToolbar(b) : wide("fxOn", "burst", "Effekte hinzufügen");
     if (b.shape === 5) body += captionControls();
     if (b.shape < 4)
       body += group(
@@ -459,6 +492,7 @@ function panelUI() {
               "</div>"),
       ) +
       "</details>";
+    if (b.fx) body += fxControls(b);
     if ([0, 1, 3].includes(b.shape))
       body += group(
         row(
@@ -483,6 +517,29 @@ function panelUI() {
           : ""),
     );
     if (b.shape < 4)
+      body += group(
+        (b.shape === 2
+          ? ""
+          : choice("Schweif", "tailMode", b.tailMode || 0, [
+              "Klassisch",
+              "Blitz",
+              "Ohne Spitze",
+            ])) +
+          choice("Linie", "dash", b.dash || 0, [
+            "Durchgezogen",
+            "Gestrichelt",
+            "Gepunktet",
+          ]) +
+          range(
+            "Deckkraft der Blase",
+            "opacity",
+            b.opacity ?? 100,
+            0,
+            100,
+            " %",
+          ),
+      );
+    if (b.shape < 4)
       body +=
         wide("defaults", "star", "Als Standard festlegen") +
         wide("styles", "save", "Stilvorlagen");
@@ -497,6 +554,7 @@ function panelUI() {
       group(
         '<label>Seitenlayout</label><div class="layouts">' +
           layouts
+            .slice(0, 6)
             .map((_, i) =>
               btn(
                 "layout:" + i,
@@ -526,18 +584,38 @@ function panelUI() {
       ) +
       group(
         wide(
-          "cutPanel",
-          null,
-          cutter ? "Schneiden beenden" : "Panel teilen",
-          cutter ? "yellow" : "border",
+          "cover",
+          "file-image",
+          "Cover · Bild bis zum Rand",
+          pg().layout === 6 ? "on" : "border",
         ) +
+          (pg().layout === 6
+            ? wide("coverTitle", "burst", "Covertitel einfügen")
+            : "") +
+          wide(
+            "reshape",
+            "pen-tool",
+            reshape ? "Form abschließen" : "Panel frei formen",
+            reshape ? "yellow" : "border",
+          ) +
+          (reshape
+            ? "<p>Goldene Ecken verschieben, blaue Punkte zu neuen Ecken ziehen.</p>" +
+              wide("unmask", "rotate-ccw", "Form zurücksetzen")
+            : "") +
+          wide(
+            "cutPanel",
+            null,
+            cutter ? "Schneiden beenden" : "Panel teilen",
+            cutter ? "yellow" : "border",
+          ) +
           (cutter
             ? choice("Schnittrichtung", "cutDirection", cutDirection, [
                 "Automatisch",
                 "Horizontal ↔",
                 "Vertikal ↕",
+                "Diagonal",
               ]) +
-              (cutDirection === 0
+              (cutDirection === 0 || cutDirection === 3
                 ? "<p>Ziehe in die gewünschte Richtung. Esc beendet das Schneiden.</p>"
                 : "<p>Zum Teilen klicken oder tippen. Beim Ziehen kannst du die Position korrigieren.</p>")
             : "<p>Aktiviere das Werkzeug für mehrere Schnitte. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p>"),
@@ -603,9 +681,9 @@ function panelUI() {
       group(
         (er
           ? ""
-          : seg("type", pen.type, ["pen-tool", "pencil", "brush"]) +
+          : seg("type", pen.type, ["pen-tool", "pencil", "brush", "pen-line"]) +
             "<label>" +
-            ["Fineliner", "Bleistift", "Pinsel"][pen.type] +
+            ["Fineliner", "Bleistift", "Pinsel", "Breitfeder"][pen.type] +
             "</label>" +
             row(
               color("Farbe", "color", pen.color) +
@@ -622,6 +700,18 @@ function panelUI() {
           (er
             ? ""
             : range("Deckkraft", "opacity", pen.opacity, 1, 100, " %") +
+              (pen.type === 3
+                ? range("Federwinkel", "nib", pen.nib, -90, 90, "°")
+                : "") +
+              range("Glättung", "smooth", pen.smooth, 0, 80, " %") +
+              range(
+                "Druckkurve",
+                "sensitivity",
+                pen.sensitivity,
+                40,
+                180,
+                " %",
+              ) +
               '<label><input data-key="pressure" type="checkbox" ' +
               (pen.pressure ? "checked" : "") +
               "> Stiftdruck nutzen</label>"),
@@ -631,7 +721,8 @@ function panelUI() {
       "> Nur Stift und Maus zum Zeichnen</label>" +
       layerUI(p) +
       "<p>Ein Finger verschiebt bei aktiver Stiftoption die Seite. Zwei Finger zoomen. Der Radierer wirkt nur auf die gewählte Ebene.</p>";
-  } else if (mode === "Caption")
+  } else if (mode === "Effekte") body = fxToolbar(null);
+  else if (mode === "Caption")
     body = group(
       "<p>Ziehe einen Erzählkasten auf und schreibe direkt hinein. Wähle anschließend Ort &amp; Zeit, Gedanke oder Off als Vorlage.</p>",
     );
@@ -662,6 +753,8 @@ function panelUI() {
       : "") +
     "</div>" +
     body;
+  const chars = a.querySelector('[data-fx-section="glyph"]');
+  if (chars) chars.ontoggle = () => drawVectors();
 }
 const zoomSteps = [
   50, 75, 100, 125, 150, 175, 200, 250, 300, 350, 400, 500, 650, 800, 1000,
@@ -794,6 +887,7 @@ $("#export").onclick = () =>
   dialog(
     "Exportieren",
     wide("print", "printer", "Druckausgabe & PDF", "yellow") +
+      wide("psd", "layers", "Seite als PSD mit Ebenen") +
       wide("png", "file-image", "Aktuelle Seite als PNG") +
       wide("save", "save", "Projekt speichern (.comic)") +
       wide("open", "folder-open", "Projekt öffnen"),
@@ -809,6 +903,7 @@ $("#title").onclick = () =>
       wide("open", "folder-open", "Projekt öffnen"),
   );
 function switchPage(n) {
+  reshape = false;
   cutter = false;
   page = n;
   pi = 0;
@@ -826,6 +921,7 @@ function selectTool(t) {
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
+  reshape = false;
   cutter = false;
   pendingCue = null;
   if (t === "Skript") toggleProperties(true);
@@ -851,6 +947,7 @@ document.addEventListener("click", (e) => {
   if (modal.open) modal.close();
   if (a === "news") return showReleases();
   if (a.startsWith("layer")) return layerAction(a, v, p);
+  if (effectAction(a, v, b)) return;
   if (scriptAction(a, v)) return;
   if (a === "captionStyle") {
     save();
@@ -916,17 +1013,67 @@ document.addEventListener("click", (e) => {
     save();
     pg().frameStyle = +v;
   }
-  if (a === "cutPanel") cutter = !cutter;
+  if (a === "cover") {
+    save();
+    if (
+      pg().cuts?.[0] ||
+      pg().panels[0].mask ||
+      pg()
+        .panels.slice(1, rects().length)
+        .some((q) => q.img || q.ink.length)
+    ) {
+      doc.pages.splice(page, 0, blank());
+      switchPage(page);
+      mode = "Panels";
+      toast("Neue Coverseite vor der aktuellen Seite angelegt.");
+    }
+    pg().layout = 6;
+    pg().frameWidth = 0;
+    pi = 0;
+    reshape = cutter = false;
+  }
+  if (a === "reshape") {
+    reshape = !reshape;
+    cutter = false;
+  }
+  if (a === "coverTitle") {
+    save();
+    selected =
+      pg().items.push(
+        balloon(500, 200, doc.name, {
+          ...base,
+          shape: 4,
+          ...fxStyle(3),
+          size: 122,
+          width: 890,
+        }),
+      ) - 1;
+    mode = "Auswahl";
+    ui();
+    editHere();
+    inline.select();
+    return;
+  }
+  if (a === "unmask") {
+    save();
+    delete active().mask;
+  }
+  if (a === "cutPanel") {
+    reshape = false;
+    cutter = !cutter;
+  }
   if (a === "flip") flipLayout(v === "vertical");
   if (a === "layout") {
     save();
+    if (pg().layout === 6 && +v !== 6 && pg().frameWidth === 0)
+      pg().frameWidth = 6;
     pg().layout = +v;
     pi = 0;
   }
   if (a === "type") {
     pen.type = +v;
-    pen.opacity = [100, 55, 85][v];
-    pen.size = [7, 4, 26][v];
+    pen.opacity = [100, 55, 85, 100][v];
+    pen.size = [7, 4, 26, 20][v];
   }
   if (a === "pick") {
     mode = "Pipette";
@@ -938,7 +1085,7 @@ document.addEventListener("click", (e) => {
     save();
     selected =
       pg().items.push({
-        ...b,
+        ...structuredClone(b),
         id: undefined,
         link: undefined,
         x: b.x + 40,
@@ -959,6 +1106,7 @@ document.addEventListener("click", (e) => {
   if (a === "shape" || a === "align") {
     save();
     b[a] = +v;
+    if (a === "shape" && b.shape === 2) delete b.tailMode;
   }
   if (a === "smaller" || a === "bigger") {
     save();
@@ -979,6 +1127,7 @@ document.addEventListener("click", (e) => {
     persist();
     toast("Als Standard festgelegt");
   }
+  if (a === "psd") return exportPSD();
   if (a === "png") exportPNG();
   if (a === "save") exportProject();
   if (a === "print") return pressDialog();
@@ -988,6 +1137,14 @@ let editing = null;
 document.addEventListener("input", (e) => {
   let el = e.target,
     k = el.dataset.key;
+  if (k === "tailMode" || k === "dash") {
+    save();
+    item()[k] = +el.value;
+    if (k === "tailMode" && item().tailMode === 2) delete item().link;
+    drawVectors();
+    persist();
+    return;
+  }
   if (k === "cutDirection") {
     cutDirection = +el.value;
     return ui();
@@ -1027,6 +1184,21 @@ document.addEventListener("input", (e) => {
   let target =
     item() ||
     { Panels: pg(), Bilder: active(), Zeichnen: pen, Radierer: rubber }[mode];
+  if (k.startsWith("fx_") || k.startsWith("glyph_")) {
+    if (editing !== el) {
+      save();
+      editing = el;
+    }
+    const data = k.startsWith("fx_")
+      ? target.fx
+      : (target.fx.letters[fxIndex] ??= freshLetter());
+    data[k.split("_")[1]] = el.type === "color" ? el.value : +el.value;
+    if (el.type === "range")
+      el.previousElementSibling.querySelector("output").textContent = el.value;
+    drawVectors();
+    persist();
+    return;
+  }
   if (k === "fit") {
     save();
     Object.assign(target, { fit: +el.value, dx: 0, dy: 0, scale: 100 });
@@ -1048,11 +1220,22 @@ document.addEventListener("input", (e) => {
       ? el.checked
       : typeof target[k] === "number" ||
           k === "frameWidth" ||
+          k === "opacity" ||
           k === "angle" ||
           k === "marginPct" ||
           (k.startsWith("col") && k !== "color")
         ? +el.value
         : el.value;
+  if (k === "text" && target.fx) {
+    const glyphSection = $('aside [data-fx-section="glyph"]');
+    if (glyphSection) {
+      const temp = document.createElement("div");
+      temp.innerHTML = fxControls(target);
+      glyphSection.innerHTML = temp.querySelector(
+        '[data-fx-section="glyph"]',
+      ).innerHTML;
+    }
+  }
   if (k === "font") rememberFont(target.font);
   if (k === "width" && target.minW) target.minW = target.width;
   persist();
@@ -1088,8 +1271,9 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Delete" && item()) $("[data-act=delete]").click();
   if (e.key === "Escape") {
     if (stripDrag) return stopStripDrag();
-    if (cutter || drag?.kind === "cut") {
+    if (reshape || cutter || drag?.kind === "cut") {
       if (drag?.kind === "cut") drag = null;
+      reshape = false;
       cutter = false;
       return ui();
     }
@@ -1102,10 +1286,7 @@ function point(e) {
     k = 1000 / r.width;
   return [(e.clientX - r.left) * k, (e.clientY - r.top) * k, k];
 }
-const hitPanel = (x, y) =>
-  rects().findIndex(
-    ([l, t, w, h]) => x >= l && x <= l + w && y >= t && y <= t + h,
-  );
+const hitPanel = (x, y) => rects().findIndex((r) => inPanel(r, x, y));
 // Paint only new samples. No layout reads, SVG updates or full-page replay while drawing.
 function addStroke(e) {
   const { stroke, transform, rect, bounds } = drag;
@@ -1116,14 +1297,20 @@ function addStroke(e) {
   for (const sample of batch?.length ? batch : [e]) {
     const pressure =
       sample.pointerType === "pen" && pen.pressure
-        ? Math.max(0.09, sample.pressure)
+        ? Math.max(0.09, sample.pressure ** (100 / pen.sensitivity))
         : 1;
     const width = stroke.erase ? rubber.size : pen.size * pressure;
-    stroke.points.push([
+    const next = [
       ((sample.clientX - bounds.left) * k - X) / z,
       ((sample.clientY - bounds.top) * k - Y) / z,
       width / z,
-    ]);
+    ];
+    const previous = stroke.points.at(-1);
+    if (pen.smooth && previous && e.type !== "pointerup") {
+      for (let j = 0; j < 3; j++)
+        next[j] += ((previous[j] - next[j]) * pen.smooth) / 100;
+    }
+    stroke.points.push(next);
   }
   const c = drag.surface.getContext("2d");
   beginInk(c, rect, transform);
@@ -1176,7 +1363,18 @@ canvas.onpointerdown = (e) => {
     drag = { id: e.pointerId, x, y, kind, ...data };
   };
   if (mode === "Panels") {
+    if (reshape) {
+      const dist = (g) => Math.hypot(g.x - x, g.y - y);
+      const grip = polygonGrips().sort((a, b) => dist(a) - dist(b))[0];
+      if (grip && dist(grip) < 18 * k) {
+        pi = grip.j;
+        start("polygon", { grip });
+      } else if (i >= 0) pi = i;
+      return;
+    }
     if (cutter || e.shiftKey) {
+      if (i >= 0 && pg().panels[i].mask)
+        return toast("Vor dem Teilen die freie Panel-Form zurücksetzen.");
       if (i >= 0)
         start("cut", {
           index: i,
@@ -1249,6 +1447,8 @@ canvas.onpointerdown = (e) => {
     }
     save();
     let stroke = {
+      brush: mode === "Radierer" ? 0 : pen.type,
+      nib: pen.nib,
       layer: layer.id,
       color: pen.color,
       opacity: mode === "Radierer" ? 100 : pen.opacity,
@@ -1281,6 +1481,37 @@ canvas.onpointerdown = (e) => {
     start("create");
     return;
   }
+  if (mode === "Effekte") {
+    e.preventDefault();
+    const hit = hitLetter(x, y, k);
+    if (hit >= 0 && pg().items[hit].shape === 4) {
+      selected = hit;
+      if (!item().fx) {
+        save();
+        item().fx = { ...fxBase, letters: {} };
+      }
+    } else {
+      save();
+      selected =
+        pg().items.push(
+          balloon(x, y, "ZACK!", {
+            ...base,
+            shape: 4,
+            size: 96,
+            width: 580,
+            ...fxStyle(fxLook),
+          }),
+        ) - 1;
+    }
+    fxIndex = 0;
+    mode = "Auswahl";
+    ui();
+    if (hit < 0 || pg().items[hit].shape !== 4) {
+      editHere();
+      inline.select();
+    }
+    return;
+  }
   if (mode === "Text") {
     e.preventDefault();
     const existing = boxes.findLastIndex(
@@ -1303,13 +1534,22 @@ canvas.onpointerdown = (e) => {
     editHere();
     return;
   }
+  if (b && box && glyphMode()) {
+    const index = glyphAt(b, box, x, y);
+    if (index >= 0) {
+      fxIndex = index;
+      const { x: left, y: top } = b.fx.letters[index] || freshLetter();
+      start("glyph", { left, top });
+      return refreshFX();
+    }
+  }
   if (b && box) {
     const choices = resizePoints(b, box).map((g) => ({
       ...g,
       kind: "resize",
       radius: Math.min(15 * k, Math.hypot(g.x - b.x, g.y - b.y) * 0.6),
     }));
-    if (b.shape < 4) {
+    if (b.shape < 4 && b.tailMode !== 2) {
       const [tx, ty] = tip(b);
       choices.push({ x: tx, y: ty, kind: "tail", radius: 20 * k });
       if (b.shape !== 2 && !linked(b)) {
@@ -1445,6 +1685,11 @@ canvas.onpointermove = (e) => {
       save();
       d.saved = true;
     }
+    if (d.kind === "glyph") return moveGlyph(d, b, dx, dy);
+    if (d.kind === "polygon") {
+      polygonDrag(d, x, y);
+      return draw();
+    }
     if (d.kind === "seam") {
       d.moveSeam(dx, dy);
       return draw();
@@ -1486,6 +1731,16 @@ canvas.onpointermove = (e) => {
       delete b.link;
       b.tx = clamp(x, 0, 1000);
       b.ty = clamp(y, 0, H);
+    }
+    if (d.kind === "resize" && b.fx) {
+      const scale = clamp(
+        1 + (dx * d.sx + dy * d.sy) / (d.rect.w + d.rect.h),
+        0.1,
+        5,
+      );
+      b.size = clamp(d.size * scale, 8, 120 / pt);
+      b.width = d.original.width * (b.size / d.size);
+      return drawVectors();
     }
     if (d.kind === "resize") {
       const { rect, sx, sy } = d;
@@ -1558,6 +1813,7 @@ canvas.onpointerup =
             ) > 0.5
           )
             addStroke({
+              type: "pointerup",
               clientX: e.clientX,
               clientY: e.clientY,
               pointerType: e.pointerType,
@@ -1704,6 +1960,7 @@ async function init() {
   ].forEach(
     (crop, i) => (assets["sample" + i] = { image: sample.image, crop }),
   );
+  await loadOutlineFonts();
   await resume();
   setupDocks();
   ready = true;
@@ -1800,6 +2057,7 @@ function rowGrips() {
   });
 }
 function dividerUI() {
+  if (reshape) return polygonUI();
   if (drag?.kind === "cut" || cutter) return cutPreview();
   return [...dividers(), ...rowGrips(), ...panelGeometry().grips]
     .map(
@@ -1844,9 +2102,7 @@ function flipLayout(vertical) {
     frames = rects();
 
   function move(x, y) {
-    let id = old.findIndex(
-      ([l, t, w, h]) => x >= l && x <= l + w && y >= t && y <= t + h,
-    );
+    let id = old.findIndex((r) => inPanel(r, x, y));
     if (id < 0) return [x, y];
     let r = frames[order.indexOf(id)];
     return [x + r[0] - old[id][0], y + r[1] - old[id][1]];

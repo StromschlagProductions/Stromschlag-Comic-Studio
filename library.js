@@ -26,6 +26,7 @@ function storeSession() {
         doc,
         page,
         images,
+        fxSaved,
         customFonts,
         profiles,
         styles,
@@ -65,6 +66,7 @@ async function resume() {
     });
     $("#status").textContent = "Lokale Sicherung aktiv";
     if (!data) return;
+    fxSaved = data.fxSaved || [];
     for (let f of data.customFonts) await restoreFont(f, true);
     for (let [k, src] of Object.entries(data.images))
       assets[k] = await loadImage(src);
@@ -141,6 +143,19 @@ function validateProject(data) {
       throw Error();
     for (let q of p.panels) {
       if (
+        q.mask != null &&
+        (!Array.isArray(q.mask) ||
+          q.mask.length < 3 ||
+          q.mask.length > 24 ||
+          !q.mask.every(
+            (pair) =>
+              Array.isArray(pair) &&
+              pair.length === 2 &&
+              pair.every((t) => Number.isFinite(t) && t >= 0 && t <= 1),
+          ))
+      )
+        throw Error();
+      if (
         ![q.dx, q.dy, q.scale, q.fit ?? 0].every(Number.isFinite) ||
         !Array.isArray(q.ink) ||
         !validLayers(q)
@@ -157,7 +172,9 @@ function validateProject(data) {
       )
         throw Error();
       for (let [k, v] of Object.entries({ ...base, ...b })) {
-        if (k === "cue") {
+        if (k === "fx") {
+          if (b.shape !== 4 || !validFX(v)) throw Error();
+        } else if (k === "cue") {
           if (typeof v !== "string") throw Error();
         } else if (k === "lettering") {
           if (typeof v !== "boolean") throw Error();

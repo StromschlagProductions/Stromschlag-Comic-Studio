@@ -1,6 +1,14 @@
 // Add the newest entry first. Its version also labels the title, menu bar and help.
 const studioReleases = [
   [
+    "0.8.0",
+    "Effekte, Cover und Ebenenexport",
+    "Unter Effekte Titel und Geräusche direkt auf die Seite setzen. Farbverlauf, Doppelkontur, Schatten, Tiefe, Perspektive, Bogen, Welle und Explosion kombinieren. Einzelne Buchstaben verschieben, drehen und skalieren. Eigene Vorlagen im Browser speichern.",
+    "Panels diagonal teilen und über Eckpunkte frei formen. Das Cover reicht bis zur Blattkante und hat eine eigene Titelfunktion.",
+    "Sprechblasen können eine gestrichelte oder gepunktete Kontur, einen Blitzschweif oder keine Spitze haben. Beim Zeichnen gibt es eine Breitfeder, Glättung und eine Druckkurve.",
+    "Einzelseiten als PSD mit getrennten Pixelebenen exportieren. Das neue Vektor-PDF erhält Rahmen und unterstützte Schriftzüge als Pfade. Bilder und Zeichnungen bleiben Rastergrafiken.",
+  ],
+  [
     "0.7.2",
     "Was ist neu?",
     "Die Versionsnummer steht im Browsertab und oben in der Menüleiste. Ein Klick auf die Nummer öffnet diese Chronik.",

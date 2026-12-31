@@ -23,15 +23,18 @@ function frameControls(p) {
   );
 }
 
-function frameSVG([x, y, w, h], style, weight, color, index) {
+function frameSVG(r, style, weight, color, index) {
+  const [x, y, w, h] = r;
   if (!weight) return "";
   const rect = (stroke, thickness, opacity = 1) =>
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${stroke}" stroke-width="${thickness}" stroke-opacity="${opacity}"/>`;
+    r.poly
+      ? `<polygon points="${r.poly.join(" ")}" stroke-linejoin="round" fill="none" stroke="${stroke}" stroke-width="${thickness}" stroke-opacity="${opacity}"/>`
+      : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${stroke}" stroke-width="${thickness}" stroke-opacity="${opacity}"/>`;
   if (style === 1)
     return (
       rect(color, weight) +
       rect(
-        color === "currentColor" ? "#191d23" : (pg().paperColor ?? "white"),
+        color === "currentColor" ? "#191d23" : (pg().paperColor ?? "#ffffff"),
         weight * 0.36,
       )
     );
@@ -51,7 +54,7 @@ function frameSVG([x, y, w, h], style, weight, color, index) {
     }
     function contour(sign) {
       const size = Math.min(weight, w * 0.45, h * 0.45);
-      const corners = [
+      const corners = r.poly || [
         [x, y],
         [x + w, y],
         [x + w, y + h],
@@ -59,8 +62,9 @@ function frameSVG([x, y, w, h], style, weight, color, index) {
       ];
       let path = "";
       corners.forEach(([a, b], i) => {
-        const [c, d] = corners[(i + 1) % 4];
+        const [c, d] = corners[(i + 1) % corners.length];
         const length = Math.hypot(c - a, d - b);
+        if (!length) return;
         const steps = Math.max(2, Math.ceil(length / 3));
         for (let j = 0; j < steps; j++) {
           const t = j / steps;

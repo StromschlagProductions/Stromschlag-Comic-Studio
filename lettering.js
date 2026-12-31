@@ -207,7 +207,8 @@ function layoutText(b, editingText, factor) {
       let f = (Math.abs(j - (lines.length - 1) / 2) * lh + size * 0.7) / h;
       w = Math.max(w, (width(s) + pad) / Math.sqrt(1 - f * f));
     });
-  return { x: b.x, y: b.y, w, h, lines, lh, css, tw, size, limit };
+  const r = { x: b.x, y: b.y, w, h, lines, lh, css, tw, size, limit };
+  return b.fx && !editingText ? calcFX(b, r, width) : r;
 }
 function linked(b) {
   return b.link && pg().items.find((t) => t.id === b.link);
@@ -278,6 +279,7 @@ function svgItem(b, i, clean) {
   let r = measure(b, !clean && i === selected && !inline.hidden),
     { x, y, lines, lh, css, tw, size } = r;
   boxes[i] = r;
+  if (r.units != null) return effectSVG(b, r);
   let result = "";
   if (b.shape !== 4) {
     let body = shape(b, r),
@@ -292,7 +294,7 @@ function svgItem(b, i, clean) {
           '" r="' +
           (6 + j * 4) +
           '"/>';
-    } else if (b.shape !== 5 && !linked(b)) {
+    } else if (b.shape !== 5 && !linked(b) && b.tailMode !== 2) {
       let { ax, ay, nx, ny, control } = curve(b, r);
       let side = (s, k) => [ax + nx * s * k, ay + ny * s * k].join(" ");
       let c = (s) =>
@@ -315,11 +317,35 @@ function svgItem(b, i, clean) {
         side(-1, b.tail * 0.68) +
         'Z"/>';
     }
+    if (b.tailMode === 1 && b.shape < 4 && b.shape !== 2 && !linked(b)) {
+      const { ax, ay, nx, ny } = curve(b, r);
+      const point = (t, k) =>
+        [
+          ax + (b.tx - ax) * t + nx * b.tail * k,
+          ay + (b.ty - ay) * t + ny * b.tail * k,
+        ].join(" ");
+      tail =
+        '<path d="M' +
+        [
+          point(0, 0.65),
+          point(0.57, -0.03),
+          point(0.49, 0.54),
+          point(1, 0),
+          point(0.39, -0.08),
+          point(0.48, -0.56),
+          point(0, -0.65),
+        ].join("L") +
+        'Z"/>';
+    }
     if (b.shape === 5)
       result = `<g fill="${esc(b.fill)}" fill-opacity="${b.opacity / 100}" stroke="${esc(b.border)}" stroke-width="${b.outline}">${body}</g>`;
     else
       result =
-        '<g fill="' +
+        '<g opacity="' +
+        (b.opacity ?? 100) / 100 +
+        '" stroke-dasharray="' +
+        (b.dash === 1 ? "15 9" : b.dash === 2 ? "1 10" : "none") +
+        '" stroke-linecap="round" fill="' +
         esc(b.fill) +
         '" stroke="' +
         esc(b.border) +
@@ -434,12 +460,12 @@ function handles() {
     '" stroke="#ffcf32" stroke-width="3" stroke-dasharray="9 6" fill="none"/>';
   for (const grip of resizePoints(b, box))
     html += circle([grip.x, grip.y], "white", grip.sx && grip.sy ? 1 : 0.85);
-  if (b.shape < 4) {
+  if (b.shape < 4 && b.tailMode !== 2) {
     if (!linked(b) && b.shape !== 2)
       html += circle(curve(b, box).mid, "#74ddff");
     html += circle(tip(b), "var(--accent)", 1.35);
   }
-  return html;
+  return html + glyphHandles(b, box);
 }
 function draw(clean = false) {
   ctx.setTransform(canvas.width / 1000, 0, 0, canvas.height / H, 0, 0);
@@ -553,6 +579,7 @@ function editHere(x, y) {
 inline.onblur = () => {
   inline.hidden = true;
   editing = null;
+
   draw();
 };
 inline.onkeydown = (e) => {

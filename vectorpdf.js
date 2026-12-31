@@ -1,0 +1,206 @@
+// Convert the studio's own SVG vocabulary to PDF operators in page coordinates.
+// Keep photos and painted strokes in the normal raster stream below the paths.
+function pdfPath(d) {
+  let x = 0,
+    y = 0,
+    result = "";
+  const n = precise;
+  const emit = (op, ...args) => {
+    result += args.map(n).join(" ") + " " + op + "\n";
+  };
+  const path = StudioIO.svgpath(d).abs().unshort().unarc();
+  if (path.err) throw Error(path.err);
+  for (const [cmd, a, b, c, d, e, f] of path.segments) {
+    switch (cmd) {
+      case "M":
+      case "L":
+        emit(cmd === "M" ? "m" : "l", (x = a), (y = b));
+        break;
+      case "H":
+        emit("l", (x = a), y);
+        break;
+      case "V":
+        emit("l", x, (y = a));
+        break;
+      case "C":
+        emit("c", a, b, c, d, (x = e), (y = f));
+        break;
+      case "Q":
+        emit(
+          "c",
+          (x + 2 * a) / 3,
+          (y + 2 * b) / 3,
+          (c + 2 * a) / 3,
+          (d + 2 * b) / 3,
+          (x = c),
+          (y = d),
+        );
+        break;
+      case "Z":
+        result += "h\n";
+        break;
+      default:
+        throw Error(cmd);
+    }
+  }
+  return result;
+}
+function shapePath(el) {
+  const v = (k) => Number(el.getAttribute(k));
+  const x = v("x"),
+    y = v("y"),
+    w = v("width"),
+    h = v("height");
+  switch (el.localName) {
+    case "path":
+      return el.getAttribute("d");
+    case "polygon":
+      return "M" + el.getAttribute("points") + "Z";
+    case "line":
+      return `M${v("x1")} ${v("y1")}L${v("x2")} ${v("y2")}`;
+    case "circle":
+    case "ellipse": {
+      const a = v("rx") || v("r"),
+        b = v("ry") || v("r");
+      return `M${v("cx") - a} ${v("cy")}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 ${-2 * a} 0Z`;
+    }
+    case "rect": {
+      const r = Math.min(w / 2, h / 2, v("rx"));
+      if (!r) return `M${x} ${y}h${w}v${h}h${-w}Z`;
+      const arc = `a${r} ${r} 0 0 1 `;
+      return `M${x + r} ${y}h${w - 2 * r}${arc}${r} ${r}v${h - 2 * r}${arc}${-r} ${r}h${2 * r - w}${arc}${-r} ${-r}v${2 * r - h}${arc}${r} ${-r}Z`;
+    }
+    default:
+      throw Error(el.localName);
+  }
+}
+function exportPaths(index) {
+  const svg = sheetVector(index);
+  svg.style.cssText =
+    "position:fixed;left:-2000px;top:0;width:1000px;height:" +
+    H +
+    "px;visibility:hidden";
+  document.body.append(svg);
+  let content = "1 j\n",
+    resources = "",
+    seq = 0;
+  const forms = [],
+    gradients = [],
+    alpha = [];
+  const rgb = (s) =>
+    s
+      .slice(1)
+      .match(/../g)
+      .map((c) => (parseInt(c, 16) / 255).toFixed(5))
+      .join(" ");
+  function walk(el, parent = {}) {
+    if (el.localName === "defs") return;
+    const get = (k) => el.getAttribute(k);
+    const props = { ...parent };
+    for (const key of [
+      "fill",
+      "stroke",
+      "stroke-width",
+      "stroke-opacity",
+      "fill-opacity",
+      "paint-order",
+    ])
+      if (get(key) != null) props[key] = get(key);
+    content += "q\n";
+    const m = el.transform?.baseVal.consolidate()?.matrix;
+    if (m)
+      content +=
+        [m.a, m.b, m.c, m.d, m.e, m.f].map((v) => +v.toFixed(7)).join(" ") +
+        " cm\n";
+    if (get("stroke-dasharray") && get("stroke-dasharray") !== "none")
+      content += "[" + get("stroke-dasharray") + "] 0 d 1 J\n";
+    if (el.localName === "g" || el.localName === "svg") {
+      // The balloon and its tail overlap. Apply opacity to their combined silhouette once.
+      const opacity = +(get("opacity") ?? 1);
+      const parentContent = content;
+      if (opacity !== 1) content = "";
+      for (const child of el.children) walk(child, props);
+      if (opacity !== 1) {
+        const id = forms.length;
+        forms.push(content);
+        alpha.push(`/O${id} << /CA ${opacity} /ca ${opacity} >>`);
+        content = parentContent + `/O${id} gs /Bubble${id} Do\n`;
+      }
+    } else if (el.localName === "use") {
+      content += `1 0 0 1 ${+get("x")} ${+get("y")} cm\n`;
+      walk(svg.querySelector(get("href")), props);
+    } else {
+      let d = "";
+      if (el.localName === "text") {
+        const b =
+          doc.pages[index].items[+el.closest("[data-letter]").dataset.letter];
+        const font = outlineFont(b);
+        if (
+          !font ||
+          (b.font < 3 && (b.italic || b.bold)) ||
+          Object.entries(profiles[b.font]?.features || {}).some(
+            ([key, value]) => key !== "kern" && value,
+          )
+        )
+          throw Error(
+            "Schriftschnitt oder OpenType-Variante benötigt Browserdruck",
+          );
+        let j = 0;
+        for (const char of el.textContent) {
+          if (!font.hasChar(char) || char.length > 1)
+            throw Error("Zeichen benötigt Browserdruck");
+          const p = el.getStartPositionOfChar(j++);
+          d += font
+            .charToGlyph(char)
+            .getPath(p.x, p.y, typeStyle(b).size)
+            .toPathData(3);
+        }
+      } else d = shapePath(el);
+      if (d) {
+        const path = pdfPath(d),
+          stroke = props.stroke,
+          fill = props.fill || "#000000",
+          weight = +(props["stroke-width"] ?? 1);
+        if (props["stroke-opacity"] || props["fill-opacity"]) {
+          alpha.push(
+            `/A${seq} << /CA ${+(props["stroke-opacity"] ?? 1)} /ca ${+(props["fill-opacity"] ?? 1)} >>`,
+          );
+          content += "/A" + seq++ + " gs\n";
+        }
+        const line =
+          stroke && stroke !== "none" && weight
+            ? `${rgb(stroke)} RG ${weight} w\n${path}S\n`
+            : "";
+        if (props["paint-order"] === "stroke") content += line;
+        if (fill.startsWith("url(")) {
+          const stops = svg.querySelector(fill.slice(4, -1)).children;
+          const bounds = el.getBBox();
+          gradients.push(
+            `/G${seq} << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [0 ${precise(bounds.y)} 0 ${precise(bounds.y + bounds.height)}] /Function << /FunctionType 2 /Domain [0 1] /C0 [${rgb(stops[0].getAttribute("stop-color"))}] /C1 [${rgb(stops[1].getAttribute("stop-color"))}] /N 1 >> /Extend [true true] >>`,
+          );
+          content += "q\n" + path + "W n /G" + seq++ + " sh Q\n";
+        } else if (fill !== "none")
+          content +=
+            rgb(fill) +
+            " rg\n" +
+            path +
+            (get("fill-rule") === "evenodd" ? "f*" : "f") +
+            "\n";
+        if (props["paint-order"] !== "stroke") content += line;
+      }
+    }
+    content += "Q\n";
+  }
+  try {
+    walk(svg);
+    resources =
+      "/Shading << " +
+      gradients.join(" ") +
+      " >> /ExtGState << " +
+      alpha.join(" ") +
+      " >>";
+    return { content, resources, forms };
+  } finally {
+    svg.remove();
+  }
+}
