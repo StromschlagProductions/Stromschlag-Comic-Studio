@@ -20,7 +20,11 @@ function manualDialog() {
     [
       "Zeichnen und Effekte",
       "",
-      "Wähle <b>Zeichnen</b> und prüfe unten in den Eigenschaften die Nummer des Panels und die aktive Ebene. Lege mit + eine Ebene für Korrekturen an. Das Auge blendet sie aus. Der Radierer bearbeitet nur die gewählte Ebene. Zeichnungen bewegen sich beim Verschieben des Bildes mit.",
+      "Wähle <b>Zeichnen</b> und prüfe in der Ebenenspalte oder auf kleineren Bildschirmen unten in den Eigenschaften die Nummer des Panels und die aktive Ebene. Lege mit + eine Ebene für Korrekturen an. Das Auge blendet sie aus. Der Radierer bearbeitet nur die gewählte Ebene. Zeichnungen bewegen sich beim Verschieben des Bildes mit.",
+      "Ziehe Ebenen in die gewünschte Reihenfolge oder verwende die Pfeile. <b>Sperren</b> verhindert Übermalen und Löschen. Mit der <b>Alpha-Sperre</b> kannst du vorhandene Striche umfärben. Eine <b>Schnittmaske</b> zeigt die Farbe nur über der Zeichnung der Basisebene darunter.",
+      "Unter <b>Auswahl &amp; Füllung</b> ziehst du ein Rechteck, eine Ellipse oder ein Lasso auf. Beim Polygon tippst du die Ecken an und schließt es am Startpunkt. Stelle eine weiche Kante ein und fülle die Auswahl oder zeichne hinein. Esc hebt die Auswahl auf. Mit <b>Als Ebenenmaske</b> blendest du alles außerhalb aus. Die Maske bleibt in der .comic-Datei bearbeitbar. Beim PSD-Export wird sie in die Pixelebene eingerechnet.",
+      "Unter <b>Perspektive</b> wählst du ein bis drei Fluchtpunkte. Mit <b>Fluchtpunkte verschieben</b> kannst du sie auf der Seite ziehen. Tippe danach auf <b>Punkte fertig</b>. Bei aktiver Linienführung bestimmt die erste Strichbewegung die Richtung. Ohne Häkchen kannst du frei über das Raster zeichnen.",
+      "Wähle im Stiftmenü den <b>Konturpinsel</b>. Die Palette bestimmt die Füllfarbe. Stelle darunter die Farben und Breiten der beiden Konturen und den Schattenversatz ein. Null schaltet den jeweiligen Effekt aus.",
       "Beim Zeichnen mit Stift lasse „Nur Stift und Maus zum Zeichnen“ aktiv. Zwei Finger zoomen, ein Finger bewegt die Ansicht. Am PC zoomst du mit <b>Strg + Mausrad</b>. Die Prozentzahl passt die ganze Seite wieder ein.",
       "Unter <b>Effekte → Raster &amp; Aktionslinien</b> kannst du pro Panel ein Raster und Linien übereinanderlegen. Bei Fokus und Explosion versetzt ein Tipp den Mittelpunkt. Nimm bei deckenden Bildern „Hinter das Bild legen“ heraus. Das Auge blendet einen Effekt aus.",
     ],
@@ -32,6 +36,8 @@ function manualDialog() {
           text(117, 49, "Alles bereit?"),
       ),
       "Ziehe eine Sprechblase von Ecke zu Ecke auf und tippe den Text direkt ein. Die Seitengriffe verändern nur eine Richtung. Ziehe am gelben Punkt die Spitze zum Sprecher. Die Verlängerung soll auf den Mund weisen, bei Gedanken auf den Kopf. Der blaue Griff biegt den Schweif. Zum Verbinden ziehe die Spitze in eine zweite Blase.",
+      "Mit <b>Stilvorlagen</b> wählst du einen Blasentyp vor dem Aufziehen oder änderst eine ausgewählte Blase. Speichere eigene Vorlagen mit einem Namen. Sie bleiben in diesem Browser.",
+      "Unten öffnet <b>Referenz</b> eine zweite Ansicht oder ein eigenes Bild. Ziehe die Titelleiste zum Verschieben und die untere rechte Ecke zum Vergrößern. <b>Lettering</b> oder L hellt die Zeichnung unter dem Text auf. Beide Hilfen bleiben beim Export unsichtbar.",
       "Für Erzählertexte eignet sich <b>Caption</b>, für Soundwords und Titel <b>Effekte</b>. Über <b>Skript</b> kannst du Dialogkarten laden und in eine Blase ziehen. Markiere beim Schreiben einzelne Wörter für Fett, Kursiv oder Farbe.",
     ],
     [

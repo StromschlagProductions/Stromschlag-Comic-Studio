@@ -1,6 +1,13 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "0.9.17",
+    "Zeichnen, Perspektive und Lettering",
+    "Die Ebenenspalte zeigt Miniaturen. Du kannst Ebenen verschieben, duplizieren, sperren und mit Masken versehen. Wähle Flächen mit Lasso, Polygon, Rechteck oder Ellipse aus und fülle sie mit Farbe.",
+    "Zeichne mit dem Konturpinsel und richte Linien an bis zu drei Fluchtpunkten aus. Das verschiebbare Referenzfenster zeigt die ganze Seite, eine andere Seite oder ein eigenes Bild.",
+    "Wähle Sprechblasen per Vorschau und speichere eigene Stile. Mit L hellst du die Zeichnung zum Lettern auf. Die Aufhellung und die Hilfslinien bleiben beim Export unsichtbar.",
+  ],
+  [
     "0.9.13",
     "Stromscript-Szenen als Caption",
     "Unter Skript und im Storyboard kannst du den Titel einer Szene als Caption für Ort und Zeit ins Panel ziehen. Auch Szenen ohne Dialog haben eine eigene Karte.",

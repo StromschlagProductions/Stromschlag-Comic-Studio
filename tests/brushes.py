@@ -113,6 +113,6 @@ with sync_playwright() as pw:
     assert ev("modal.scrollWidth<=modal.clientWidth+1")
     p.on("dialog",lambda dialog:dialog.accept())
     p.click("#removeBrush")
-    assert ev("brushes.length===8 && brushIndex===0")
+    assert ev("brushes.length===9 && brushIndex===0")
     assert not errors,errors
     print("Pressure, scratchpad, presets, shapes, textures, layers and reload passed")

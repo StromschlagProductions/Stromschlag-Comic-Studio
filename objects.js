@@ -69,6 +69,7 @@ function protectionToolbar() {
 function toggleArtwork() {
   artworkOnly = !artworkOnly;
   clearObjectSelection();
+  if (artworkOnly && letterFocus) setLetterFocus(false);
   if (artworkOnly) mode = "Auswahl";
   ui();
   toast(

@@ -32,6 +32,15 @@ function startInkPath(d, settings, pointerType, hasInk) {
         quick: false,
       }
     : { ...settings };
+  if (brush.contour && !stroke.erase)
+    stroke.outlineInk = {
+      width: brush.rim / transform[2],
+      extra: brush.outer / transform[2],
+      offset: brush.drop / transform[2],
+      border: brush.rimColor,
+      second: brush.outerColor,
+      shadow: brush.dropColor,
+    };
   const width = brush.size / transform[2];
   const smooth = pointerType === "mouse" ? brush.mouseSmooth : brush.smooth;
   const radius = 2 + Math.round((14 * smooth) / 100);
@@ -61,8 +70,11 @@ function startInkPath(d, settings, pointerType, hasInk) {
 
 function sampleInk(m, sample, bounds) {
   const { brush } = m;
-  const x = sample.clientX - bounds.left,
-    y = sample.clientY - bounds.top;
+  const [x, y] = guidedSample(
+    m,
+    sample.clientX - bounds.left,
+    sample.clientY - bounds.top,
+  );
   const force =
     m.pen && brush.pressure
       ? ((sample.type === "pointerup" ? m.last?.[2] : sample.pressure) ?? 1)
@@ -255,6 +267,9 @@ function releaseInkPath(d) {
   clearTimeout(m.timer);
   m.hold = null;
   if (m.base) m.base.width = 0;
+  if (m.source) m.source.canvas.width = 0;
+  if (m.selection) m.selection.width = 0;
+  if (m.layerMask) m.layerMask.width = 0;
 }
 
 // Restore the dirty rectangle from before this stroke, including under overlaps.
@@ -277,7 +292,10 @@ function repaintInk(d, dirty, from) {
   for (let i = from; i < before.length; i++) include(before[i]);
   const sx = surface.width / rect[2],
     sy = surface.height / rect[3];
-  const pad = width * 0.65 * (1 + brush.tilt / 100);
+  const edge = stroke.outlineInk;
+  const pad =
+    width * 0.65 * (1 + brush.tilt / 100) +
+    (edge ? edge.width + edge.extra + edge.offset : 0);
   // Project the dirty rectangle back into panel coordinates for partial redraws.
   const u = (x0 + x1) / 2,
     v = (y0 + y1) / 2,
@@ -306,12 +324,16 @@ function repaintInk(d, dirty, from) {
   // Limit pressure and texture work to segments touching the restored area.
   // Include older segments when the path intersects itself.
   const margin = 2 * pad + 4 / (z * Math.min(sx, sy));
-  paintSegments(
+  renderInkStroke(
     c,
     stroke,
-    0,
+    rect,
+    transform,
     from ? [x0 - margin, y0 - margin, x1 + margin, y1 + margin] : null,
+    m,
+    [left, top, right - left, bottom - top],
   );
+  if (m.layerMask) applyStencil(c, m.layerMask);
   c.restore();
   c.restore();
 }

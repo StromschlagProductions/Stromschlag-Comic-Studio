@@ -56,6 +56,7 @@ function validateProject(data) {
   if (data.doc.scriptId != null && typeof data.doc.scriptId !== "string")
     throw Error();
   for (let p of data.doc.pages) {
+    if (!validPerspective(p.perspective)) throw Error();
     for (const c of [p.paperColor, p.frameColor])
       if (c != null && !/^#[a-f0-9]{6}$/i.test(c)) throw Error();
     if (
@@ -121,6 +122,7 @@ function validateProject(data) {
         !Array.isArray(q.ink) ||
         !validPlan(q.plan) ||
         !validLayers(q) ||
+        !validInkTools(q) ||
         !validArt(q)
       )
         throw Error();
@@ -696,28 +698,22 @@ function extraAction(a, v) {
     save();
     item().bend = a === "straight" ? 0 : 55;
   }
-  if (a === "styles")
-    dialog(
-      "Stilvorlagen",
-      Object.keys(styles)
-        .map((s, i) => wide("apply:" + i, "message-circle", esc(s)))
-        .join("") +
-        '<input id="styleName" placeholder="Name der Vorlage">' +
-        wide("remember", "save", "Aktuellen Stil speichern", "yellow"),
-    );
+  if (a === "styles") {
+    balloonGallery();
+    return true;
+  }
   if (a === "remember") {
-    let name = $("#styleName").value.trim();
+    const name = $("#styleName").value.trim();
     if (name && name !== "__proto__") {
-      styles[name] = Object.fromEntries(
-        Object.keys(base).map((k) => [k, item()[k]]),
-      );
+      if (
+        Object.hasOwn(styles, name) &&
+        !confirm("Gleichnamige Vorlage ersetzen?")
+      )
+        return true;
+      styles[name] = balloonStyle(item());
       persist();
       toast("Vorlage gespeichert");
-    }
-  }
-  if (a === "apply") {
-    save();
-    Object.assign(item(), Object.values(styles)[v]);
+    } else toast("Bitte einen Namen eingeben.");
   }
   if (a === "toggle") toggleProperties();
   if (a === "export") $("#export").click();
@@ -754,6 +750,8 @@ function setupChrome() {
     Ansicht: [
       ["objectManager", "Textobjekte verwalten"],
       ["artwork", "Nur Artwork (A)"],
+      ["letterFocus", "Lettering-Modus (L)"],
+      ["reference", "Referenzfenster"],
       ["reader", "Lesemodus (R)"],
       ["guides", "Raster & Hilfslinien"],
       ["pageOptions", "Seitenleiste ein-/ausblenden"],

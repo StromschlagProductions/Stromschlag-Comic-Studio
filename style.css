@@ -2843,3 +2843,66 @@ dialog:has(#panelExport) {
   #board .boardBar {gap:2px;font-size:13px}
   #storyStrip .storyThumb {width:30px}
 }
+
+/* Ink and layer controls */
+.inkControls {border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:#282e36}
+.inkControls summary {cursor:pointer;font-size:14px;font-weight:650}
+.inkControls[open] summary {margin-bottom:10px;color:var(--accent)}
+.inkControls[open] > *+* {margin-top:7px}
+.inkChoices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.inkChoices button,.inkControls .row button {padding:6px 3px;font-size:13px;min-height:34px}
+.inkControls small {font-size:13px;line-height:1.45;letter-spacing:normal;text-transform:none;color:#c5cfdb}
+#inkDock {overflow:auto;min-width:0;background:#292f37;border-left:1px solid var(--line);padding:16px 12px;overscroll-behavior:contain}
+#inkDock .stack {max-height:40vh;position:relative}
+#inkDock .group {padding-top:0}
+#inkDock .group > .row:first-child {padding-right:18px;gap:4px}
+#inkDock label[for="layerPanel"] {font-size:13px}
+#inkDock p {font-size:13px;line-height:1.5;color:#bac4cc}
+body.inkDocked main {grid-template-columns:var(--nav-size) minmax(0,1fr) clamp(242px,19vw,328px) var(--side-size,320px)}
+body.inkDocked.collapsed main {grid-template-columns:var(--nav-size) minmax(0,1fr) clamp(242px,19vw,328px)}
+body.inkDocked #inkDock {font-size:15px}
+#smallLayers {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#smallLayers .stack {position:relative}
+#smallLayers .layerRow {min-width:0}
+#smallLayers .layerName {padding:5px;gap:6px;justify-content:start}
+#smallLayers .layerName small {margin-left:auto}
+#smallLayers .layerButtons button {min-width:26px;padding:4px}
+#smallLayers .layerRow.target {border-top:3px solid var(--accent)}
+#smallLayers .layerPreview {flex:none;width:36px;height:36px;border-radius:4px;background:repeating-conic-gradient(#767d84 0 25%,#555b64 0 50%) 0/12px 12px;pointer-events:none}
+#smallLayers .layerMask {display:grid;gap:9px;font-size:14px}
+
+/* Proof lettering without changing a pixel in the comic. */
+@media screen {
+ #paper.letterFocus::after {content:"";position:absolute;inset:0;pointer-events:none;z-index:9999;background:white;opacity:var(--letter-fade)}
+}
+#fadeBar:not([hidden]) {display:flex;align-items:center;gap:4px;position:absolute;top:10px;left:50%;transform:translateX(-50%);border:1px solid var(--line);border-radius:11px;background:#252b34f5;padding:3px 6px 3px 12px;box-shadow:0 4px 18px #0005;z-index:3}
+#fadeBar label {display:flex;align-items:center;gap:10px;color:var(--accent);font-size:13px}
+#fadeBar output {min-width:44px;font-size:12px}
+#letterFade {width:clamp(65px,10vw,155px)}
+#fadeBar button {min-width:26px;padding:3px}
+#letterToggle,#refToggle {white-space:nowrap}
+@media (max-width:1180px){#bottom #hint{display:none}}
+@media (max-width:520px){#bottom #letterToggle,#bottom #refToggle{display:none}}
+dialog:has(.lookGrid) {width:min(720px,94vw);max-height:92dvh;overflow:auto}
+.lookGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(114px,100%),1fr));gap:9px}
+.lookTile {position:relative;min-width:0}
+.lookTile button[data-look] {width:100%;height:100%;flex-direction:column;justify-content:start;padding:9px 5px 12px;gap:4px;background:#20262e;border:1px solid #48525d;border-radius:10px;white-space:normal;overflow-wrap:anywhere;font-size:14px}
+.lookTile button[data-look]:hover,.lookTile button[data-look]:focus-visible {border-color:var(--accent);background:#45413c}
+.lookTile button[data-look] svg {height:80px;width:100%;border-radius:6px;background:#929ca7}
+.lookTile .removeLook {position:absolute;right:6px;top:8px;min-height:26px;min-width:26px;padding:2px;background:#20252d}
+.saveLook {position:sticky;bottom:0;padding:12px 0;background:var(--panel)}
+.saveLook input {min-width:0}
+.saveLook .yellow {padding:8px 14px;flex:none}
+.dockSwitch[hidden] {display:none}
+#refPanel {position:fixed;left:9vw;top:19vh;width:min(298px,90vw);height:min(440px,74dvh);min-width:min(212px,98vw);min-height:min(235px,96dvh);max-width:100vw;max-height:100dvh;background:#252c35;border:1px solid #58616d;box-shadow:0 14px 36px #0008;z-index:9;display:grid;grid-template-rows:auto auto 1fr auto;border-radius:13px;overflow:hidden}
+#refPanel .row {gap:6px;padding:4px 9px}
+#refPanel .refHead {cursor:move;touch-action:none;justify-content:space-between;font-size:15px;user-select:none;background:#303842}
+#refPanel select {width:100%;font-size:14px;min-width:0;height:35px;padding:3px 8px}
+#refPanel button {min-width:30px;min-height:30px;padding:5px;font-size:13px}
+#refPanel svg:not(#refSheet svg){width:17px;height:17px}
+#refPanel .refFoot {justify-content:center}
+#refPanel .refGrip {position:absolute;bottom:0;right:0;width:25px;height:25px;cursor:nwse-resize;touch-action:none;background:repeating-linear-gradient(135deg,#aebaca 0 2px,transparent 2px 6px);clip-path:polygon(100% 10%,100% 100%,10% 100%)}
+#refPane {position:relative;min-height:0;overflow:hidden;background:#15191e;touch-action:none;cursor:grab}
+#refSheet,#refSheet>* {position:absolute;pointer-events:none;user-select:none}
+#refSheet>* {inset:0;width:100%;height:100%}
+@media print {#refPanel,#fadeBar,#inkDock{display:none!important}}

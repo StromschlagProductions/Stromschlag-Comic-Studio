@@ -60,7 +60,10 @@ function storySketch(i, done) {
     const l = sketchLayer(q);
     eye.disabled = !l;
     eye.setAttribute("aria-pressed", !!l?.visible);
-    undo.disabled = !q.ink.some((s) => s.panelSketch);
+    undo.disabled =
+      !!l?.locked ||
+      !l ||
+      !q.ink.some((s) => s.panelSketch && s.layer === l.id);
   }
   refresh();
   eye.onclick = () => {
@@ -70,7 +73,9 @@ function storySketch(i, done) {
     refresh();
   };
   undo.onclick = () => {
-    const k = q.ink.findLastIndex((s) => s.panelSketch);
+    const k = q.ink.findLastIndex(
+      (s) => s.panelSketch && s.layer === sketchLayer(q)?.id,
+    );
     if (k < 0) return;
     save();
     q.ink.splice(k, 1);
@@ -99,6 +104,7 @@ function storySketch(i, done) {
   }
   surface.onpointerdown = (e) => {
     if (
+      sketchLayer(q)?.locked ||
       e.button ||
       pointer != null ||
       (pencilOnly && e.pointerType === "touch")
@@ -178,8 +184,9 @@ function roleSource(c) {
       }
 }
 function copyRoleStyle(from, b) {
-  for (const key of Object.keys(base))
-    if (!["width", "shape"].includes(key)) b[key] = from[key] ?? base[key];
+  for (const key of Object.keys({ ...base, ...balloonExtras }))
+    if (!["width", "shape"].includes(key))
+      b[key] = from[key] ?? base[key] ?? balloonExtras[key];
   if (from.shape < 4) b.shape = from.shape;
 }
 function makeCue(c, x, y) {

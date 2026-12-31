@@ -271,6 +271,8 @@ function shape(b, r) {
   let { x, y } = b,
     w = r.w / 2,
     h = r.h / 2;
+  const edge = balloonEdge(b, x, y, w, h);
+  if (edge) return edge;
   if ([1, 5].includes(b.shape))
     return (
       '<rect x="' +
@@ -529,11 +531,13 @@ function drawVectors(clean = false) {
       ? ""
       : printGuides() +
         alignmentOverlay() +
+        (drawingMode() ? '<g id="inkOverlay">' + inkOverlay() + "</g>" : "") +
         tailAim() +
         (mode === "Panels" ? dividerUI() : handles()));
   if (!clean && ready) {
     placeEditor();
     updateStatus();
+    scheduleReference();
   }
 }
 

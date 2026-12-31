@@ -165,16 +165,19 @@ function snap() {
         guides: structuredClone(p.guides),
         heights: p.heights?.slice(),
         cuts: structuredClone(p.cuts),
+        perspective: structuredClone(p.perspective),
         items: structuredClone(p.items),
-        panels: p.panels.map((q) => ({
-          ...q,
-          plan: structuredClone(q.plan),
-          mask: structuredClone(q.mask),
-          tone: structuredClone(q.tone),
-          lines: structuredClone(q.lines),
-          layers: structuredClone(q.layers),
-          ink: q.ink.slice(),
-        })),
+        panels: p.panels.map((q) =>
+          snapshotPanel(q, {
+            ...q,
+            plan: structuredClone(q.plan),
+            mask: structuredClone(q.mask),
+            tone: structuredClone(q.tone),
+            lines: structuredClone(q.lines),
+            layers: structuredClone(q.layers),
+            ink: q.ink.slice(),
+          }),
+        ),
       })),
     },
   };
@@ -309,6 +312,7 @@ function beginInk(ic, rect, placement, matrix) {
 function paintSegments(ic, s, start, region) {
   ic.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
   ic.globalAlpha = s.opacity / 100;
+  if (s.outlineInk) return paintOutline(ic, s, region);
   ic.strokeStyle = s.color;
   if (s.brushPath) return paintBrushPath(ic, s, region);
   if (s.mouseCurve && s.brush !== 3) return paintMouseCurve(ic, s.points);
@@ -463,6 +467,7 @@ function panelUI() {
   else if (b) {
     if (b.shape === 4)
       body += b.fx ? fxToolbar(b) : wide("fxOn", "burst", "Effekte hinzufügen");
+    if (b.shape !== 4) body += wide("styles", "message-circle", "Stilvorlagen");
     if (b.shape === 5) body += captionControls();
     if (b.shape < 4)
       body += group(
@@ -594,10 +599,7 @@ function panelUI() {
             " %",
           ),
       );
-    if (b.shape < 4)
-      body +=
-        wide("defaults", "star", "Als Standard festlegen") +
-        wide("styles", "save", "Stilvorlagen");
+    if (b.shape < 4) body += wide("defaults", "star", "Als Standard festlegen");
     body += group(
       range("Textbreite", "width", b.width, 120, 900, " px") +
         (b.shape === 4
@@ -787,7 +789,7 @@ function panelUI() {
       '<label class="pencilOnly"><input type="checkbox" id="pencilOnly" ' +
       (pencilOnly ? "checked" : "") +
       "> Nur Stift und Maus zum Zeichnen</label>" +
-      layerUI(p) +
+      layerHost(p) +
       "<p>Ein Finger verschiebt bei aktiver Stiftoption die Seite. Zwei Finger zoomen. Der Radierer wirkt nur auf die gewählte Ebene.</p>";
   } else if (mode === "Effekte") body = artButton() + fxToolbar(null);
   else if (mode === "Caption")
@@ -824,6 +826,35 @@ function panelUI() {
       ? protectionToolbar() + (artworkOnly ? "" : objectToolbar())
       : "") +
     body;
+  if (!b && ["Sprechblase", "Caption"].includes(mode))
+    $("aside .head").insertAdjacentHTML(
+      "afterend",
+      wide(
+        "styles",
+        "message-circle",
+        pendingBalloon
+          ? esc(pendingBalloon.name) + " · Stil ändern"
+          : "Stilvorlagen",
+        "border",
+      ),
+    );
+  if (drawingMode()) {
+    $("aside .head").insertAdjacentHTML(
+      "afterend",
+      dockSwitch() + inkOptions(p),
+    );
+    $("#areaControls").ontoggle = (e) => {
+      if (e.target.isConnected) areaOpen = e.target.open;
+    };
+    $("#perspControls").ontoggle = (e) => {
+      if (e.target.isConnected) perspectiveOpen = e.target.open;
+    };
+  } else {
+    areaTool = "";
+    polygon = [];
+    placingVP = false;
+  }
+  updateInkDock();
   if (mode === artMode) paintArtTiles();
   const chars = a.querySelector('[data-fx-section="glyph"]');
   if (chars) chars.ontoggle = () => drawVectors();
@@ -994,6 +1025,7 @@ function switchPage(n) {
   fit();
 }
 function selectTool(t) {
+  pendingBalloon = null;
   if (t === "Hilfe")
     return dialog(
       studioTitle,
@@ -1036,6 +1068,8 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (modal.open) modal.close();
+  if (a === "letterFocus") return setLetterFocus(!letterFocus);
+  if (a === "reference") return toggleReference();
   if (a === "palette") return paletteDialog();
   if (a === "inkColor") {
     pen.color = (doc.palette || studioColors)[+v];
@@ -1061,6 +1095,8 @@ document.addEventListener("click", (e) => {
   if (a === "reader") return openReader();
   if (a === "guides") return guideDialog();
   if (a === "news") return showReleases();
+  if ((a.startsWith("area") || a.startsWith("vp")) && drawingMode())
+    return editArea(a, v, p);
   if (a.startsWith("layer")) return layerAction(a, v, p);
   if (effectAction(a, v, b)) return;
   if (scriptAction(a, v)) return;
@@ -1198,6 +1234,7 @@ document.addEventListener("click", (e) => {
   if (a === "shape" || a === "align") {
     save();
     b[a] = +v;
+    if (a === "shape") delete b.edgeStyle;
     if (a === "shape" && b.shape === 2) delete b.tailMode;
   }
   if (a === "smaller" || a === "bigger") {
@@ -1222,8 +1259,7 @@ document.addEventListener("click", (e) => {
   if (a === "font") $("#fontFile").click();
   if (a === "open") return $("#projectFile").click();
   if (a === "defaults") {
-    for (let k in base)
-      defaults[k] = b[k] ?? (k === "lettering" ? false : base[k]);
+    defaults = balloonStyle(b);
     persist();
     toast("Als Standard festgelegt");
   }
@@ -1238,6 +1274,7 @@ let editing = null;
 document.addEventListener("input", (e) => {
   let el = e.target,
     k = el.dataset.key;
+  if (inkOptionInput(el)) return;
   if (el.id === "artPanel") return selectArtPanel(+el.value);
   if (k?.startsWith("art_")) return artInput(el, k.slice(4));
   if (k === "tailMode" || k === "dash") {
@@ -1259,6 +1296,7 @@ document.addEventListener("input", (e) => {
     return;
   }
   if (el.id === "layerPanel") {
+    polygon = [];
     pi = +el.value;
     ui();
     return;
@@ -1278,7 +1316,11 @@ document.addEventListener("input", (e) => {
     l.opacity = +el.value;
     const surface = liveSurfaces.get(l.id);
     if (surface) surface.style.opacity = l.opacity / 100;
-    $(".chosen small").textContent = el.value + " %";
+    if (layers(active()).some((t) => t.clip)) {
+      draw();
+      refreshLayers();
+    }
+    $(".layerRow.chosen small").textContent = el.value + " %";
     el.previousElementSibling.querySelector("output").textContent =
       el.value + " %";
     persist();
@@ -1416,6 +1458,7 @@ document.addEventListener("keydown", (e) => {
     $(e.shiftKey || e.key === "y" ? "#redo" : "#undo").click();
   }
   if (!drag && !e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat) {
+    if (e.key.toLowerCase() === "l") return setLetterFocus(!letterFocus);
     if (e.key.toLowerCase() === "a") return toggleArtwork();
     if (e.key.toLowerCase() === "r") return openReader();
     if (e.key.toLowerCase() === "g") return toggleGuidance("grid");
@@ -1428,6 +1471,23 @@ document.addEventListener("keydown", (e) => {
   }
   if (e.key === "Escape") {
     if (stripDrag) return stopStripDrag();
+    if (drag?.kind === "area") {
+      drag = null;
+      areaTool = "";
+      polygon = [];
+      return ui();
+    }
+    if (
+      drawingMode() &&
+      !drag &&
+      (areaTool || placingVP || inkAreas.has(active()))
+    ) {
+      if (!areaTool && !placingVP) inkAreas.delete(active());
+      areaTool = "";
+      placingVP = false;
+      polygon = [];
+      return ui();
+    }
     if (drag?.kind === "marquee") {
       setObjectSelection(drag.previous);
       drag = null;
@@ -1579,6 +1639,7 @@ canvas.onpointerdown = (e) => {
     return ui();
   }
   if (["Zeichnen", "Radierer"].includes(mode)) {
+    if (inkToolStart(i, x, y, k, start)) return;
     if (i < 0) return;
     if (pi !== i) {
       pi = i;
@@ -1586,6 +1647,9 @@ canvas.onpointerdown = (e) => {
       draw();
     }
     const layer = currentLayer();
+    if (layer.locked) return toast("Ebene ist gesperrt.");
+    if (layer.alphaLock && mode === "Radierer")
+      return toast("Zum Radieren die Alpha-Sperre lösen.");
     if (!layer.visible || !layer.opacity) {
       toast("Ebene ist unsichtbar");
       return;
@@ -1601,8 +1665,10 @@ canvas.onpointerdown = (e) => {
       erase: mode === "Radierer",
       points: [],
     };
+    if (inkAreas.has(active()))
+      stroke.area = structuredClone(inkAreas.get(active()));
+    if (layer.alphaLock) stroke.alphaLock = true;
     const hasInk = liveSurfaces.has(layer.id);
-    active().ink.push(stroke);
     const rect = rects()[i];
     start("stroke", {
       stroke,
@@ -1612,6 +1678,9 @@ canvas.onpointerdown = (e) => {
       bounds: canvas.getBoundingClientRect(),
     });
     startInkPath(drag, pen, e.pointerType, hasInk);
+    prepareMaskedStroke(drag, active(), layer);
+    initializeRays(drag);
+    active().ink.push(stroke);
     return updateInkPath(drag, e);
   }
   if (
@@ -1811,6 +1880,7 @@ canvas.onpointermove = (e) => {
     dx = x - d.x,
     dy = y - d.y,
     b = item();
+  if (["vp", "area"].includes(d.kind)) return moveInkTool(d, x, y);
   if (d.kind === "marquee") return updateMarquee(d, x, y);
   if (d.kind === "cut") {
     d.cut = planCut(d, x, y);
@@ -1833,7 +1903,10 @@ canvas.onpointermove = (e) => {
       d.saved = true;
       selected =
         pg().items.push(
-          mode === "Caption" ? caption(x, y, "") : balloon(x, y, ""),
+          Object.assign(
+            mode === "Caption" ? caption(x, y, "") : balloon(x, y, ""),
+            pendingBalloon?.attrs,
+          ),
         ) - 1;
       b = item();
     }
@@ -1995,6 +2068,14 @@ canvas.onpointerup =
   canvas.onlostpointercapture =
     (e) => {
       if (drag?.id === e.pointerId) {
+        if (drag.kind === "area" || drag.kind === "vp") {
+          const d = drag;
+          drag = null;
+          if (e.type === "pointerup" && d.kind === "area") finishArea(d.points);
+          drawVectors();
+          persist();
+          return;
+        }
         if (drag.kind === "marquee") {
           if (e.type === "pointerup") {
             if (!drag.rect) setObjectSelection([]);
@@ -2012,6 +2093,10 @@ canvas.onpointerup =
         if (drag.kind === "stroke") {
           if (e.type === "pointerup") updateInkPath(drag, e);
           releaseInkPath(drag);
+          if (layers(active()).some((l) => l.clip)) draw();
+          refreshLayers();
+          queueThumb();
+          scheduleReference();
         }
         if (drag.kind === "move" && !drag.saved && e.type === "pointerup") {
           if (pickMany) {
@@ -2201,6 +2286,7 @@ async function init() {
       icon(symbol),
     );
   }
+  setupStudioTools();
   setupProjects();
   new ResizeObserver(() => {
     if (resizingDock) {

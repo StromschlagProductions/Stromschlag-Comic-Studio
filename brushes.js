@@ -50,6 +50,22 @@ const brushDefaults = [
   ],
   ["Marker", 2, { size: 32, opacity: 48, pressure: false, smooth: 20 }],
   ["Schraffierstift", 2, { size: 36, hatch: 1, minimum: 35 }],
+  [
+    "Konturpinsel",
+    2,
+    {
+      size: 36,
+      pressure: false,
+      contour: true,
+      rim: 5,
+      rimColor: "#121212",
+      outer: 0,
+      outerColor: "#ffffff",
+      drop: 0,
+      dropColor: "#463040",
+      color: "#ffce3b",
+    },
+  ],
 ].map(([name, type, options]) => ({
   name,
   type,
@@ -81,6 +97,7 @@ let brushes = brushDefaults.map((b) => ({ ...b })),
 function brushPrefs() {
   return {
     list: brushes.map((b, i) => (i === brushIndex ? { ...pen } : b)),
+    version: 2,
     index: brushIndex,
   };
 }
@@ -88,13 +105,20 @@ function loadBrushPrefs(saved) {
   if (!saved?.list?.[saved.index]) return;
   brushes = saved.list.map((b) => ({ ...brushDefaults[0], ...b }));
   brushIndex = saved.index;
+  if (!saved.version) {
+    brushes.splice(8, 0, { ...brushDefaults[8] });
+    if (brushIndex >= 8) brushIndex++;
+  }
   pen = { ...brushes[brushIndex] };
 }
 function selectBrush(i) {
   if (!brushes[i]) return;
   brushes[brushIndex] = { ...pen };
   brushIndex = i;
-  pen = { ...brushes[i], color: pen.color };
+  pen = {
+    ...brushes[i],
+    color: brushes[i].contour ? brushes[i].color : pen.color,
+  };
   panelUI();
   persist();
 }
@@ -113,7 +137,17 @@ function brushPicker() {
     '<div class="row"><select aria-label="Stift auswählen" id="brushPicker">' +
     options.join("") +
     "</select></div>" +
-    wide("brushEdit", "settings-2", "Stift einstellen")
+    wide("brushEdit", "settings-2", "Stift einstellen") +
+    (pen.contour
+      ? '<details class="inkControls" open><summary>Kontur & Schatten</summary>' +
+        color("Kontur", "rimColor", pen.rimColor) +
+        range("Breite", "rim", pen.rim, 0, 24, " px") +
+        color("Zweite Kontur", "outerColor", pen.outerColor) +
+        range("Breite außen", "outer", pen.outer, 0, 24, " px") +
+        color("Schatten", "dropColor", pen.dropColor) +
+        range("Versatz", "drop", pen.drop, 0, 40, " px") +
+        "</details>"
+      : "")
   );
 }
 

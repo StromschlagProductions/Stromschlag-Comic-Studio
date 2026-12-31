@@ -115,11 +115,9 @@ async function makePSD(index, progress, crop = null) {
       for (const layer of p.layers || [newLayer(0)]) {
         const strokes = p.ink.filter((s) => (s.layer ?? 0) === layer.id);
         if (!strokes.length) continue;
-        clipped(() => {
-          applyImageMatrix(ctx, matrix);
-          ctx.lineCap = "round";
-          for (const s of strokes) paintStoredStroke(ctx, s, r, matrix);
-        });
+        reset();
+        beginInk(ctx, r, matrix, ctx.getTransform());
+        finishInkLayer(ctx, p, layer, r, matrix);
         push(prefix + layer.name, region, layer);
       }
     });

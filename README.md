@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.9.13
+# Stromschlag Comic Studio 0.9.17
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -15,6 +15,15 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
 Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
+
+## Zeichenhilfen und Lettering
+
+- **Zeichnen → Ebenenspalte** zeigt die Ebenen des gewählten Panels auf breiten Bildschirmen separat. Auf schmalen Geräten stehen sie in den Eigenschaften. Ordne Ebenen mit den Pfeilen oder per Ziehen neu. **Sperren** schützt vor Übermalen und Löschen. Mit **Alpha-Sperre** färbst du nur vorhandene Striche um. **Schnittmaske** begrenzt die Ebene auf den sichtbaren Inhalt der nächsten darunterliegenden Basisebene.
+- **Auswahl & Füllung** begrenzt Striche, Radierer und Farbfüllungen auf Lasso, Polygon, Rechteck oder Ellipse. Mit **Weiche Kante** den Übergang einstellen. **Als Ebenenmaske** blendet die übrige Zeichnung aus. Die Maske kannst du umkehren, ausschalten, als Auswahl laden oder entfernen. Die .comic-Datei enthält die editierbaren Masken. Beim PSD-Export wird ihre Wirkung in die einzelnen Pixelebenen eingerechnet.
+- **Perspektive** unterstützt ein bis drei Fluchtpunkte pro Seite. Die ersten beiden liegen auf einem gemeinsamen Horizont. Mit **Linien führen** wählt die erste Bewegung die Zeichenrichtung. Für freies Zeichnen bei sichtbarem Raster das Häkchen entfernen.
+- **Konturpinsel** im Stiftmenü zeichnet mit Füllfarbe, ein oder zwei Konturen und optionalem Schatten. Breite oder Versatz auf null schaltet den jeweiligen Effekt aus.
+- **Stilvorlagen** zeigt Sprechblasen und Captions als Vorschau. Wähle vor dem Aufziehen einen Stil oder speichere eine ausgewählte Blase unter eigenem Namen im Browser.
+- **Lettering** oder **L** hellt die Zeichnung auf. **Referenz** zeigt die aktuelle Seite, eine andere Seite oder ein lokales Bild in einem eigenen beweglichen Fenster. Zoome mit Mausrad oder zwei Fingern. Ein Doppelklick passt das Bild wieder ein. Die Referenz und die Aufhellung sind reine Ansichtshilfen und erscheinen in keinem Export.
 
 ## Handbuch, Objektschutz und Archiv
 
