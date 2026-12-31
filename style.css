@@ -1061,6 +1061,12 @@ aside [data-act^="flip:"] {
 #paper #content {
   min-width: 0;
 }
+#cropPreview {
+  position: absolute;
+  pointer-events: none;
+  background: transparent;
+  opacity: 0.35;
+}
 .inkLayer {
   position: absolute;
   inset: 0;

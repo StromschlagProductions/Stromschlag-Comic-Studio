@@ -1,9 +1,9 @@
-# Stromschlag Comic Studio 0.9.2
+# Stromschlag Comic Studio 0.9.3
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
 - **Datei → Neues Projekt** öffnet eine leere Seite. Unter Panels die Aufteilung und Abstände wählen. Unten über die Seitenzahl Seiten duplizieren oder löschen.
-- Bilder in Panels ziehen, unter Bilder einpassen und verschieben. Zeichnungen werden mit dem Bild bewegt. Der Radierer wirkt ausschließlich auf die Zeichnung.
+- Bilder in Panels ziehen, unter Bilder einpassen und verschieben. Während des Ziehens erscheint der Bildüberstand mit 35 % Deckkraft bis zum Rand der Arbeitsfläche. Beim Loslassen verschwindet die Vorschau. Zeichnungen werden mit dem Bild bewegt. Der Radierer wirkt ausschließlich auf die Zeichnung.
 - Sprechblase aufziehen und schreiben. Gelb bewegt die Spitze, Blau biegt den Schweif. Die Spitze in eine zweite Blase ziehen, um sie zu verbinden.
 - In der Schriftbibliothek Dateien importieren, mit Pfeiltasten durchblättern und per Häkchen Kandidaten für den Filter Vergleich auswählen. Schriftprofile ändern alle Verwendungen im Browser. OpenType-Funktionen hängen von Schrift und Browser ab.
 - Die Projekte bleiben im lokalen Browserspeicher, soweit verfügbar. Über Datei zusätzlich als .comic sichern. Enthält verwendete importierte Schriften und Bilder. Vor Weitergabe Lizenzen prüfen. Keine Synchronisation zwischen Geräten.

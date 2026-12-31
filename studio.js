@@ -237,6 +237,61 @@ function transform(p, [x, y, w, h]) {
     z,
   ];
 }
+// A viewport-sized overlay also shows parts outside the page, without adding
+// scrollable space or changing any of the canvases used for saving and printing.
+function showCropPreview(d) {
+  const panel = active(),
+    im = assets[panel.img];
+  if (!im || mode !== "Bilder") return;
+  const r = rects()[pi],
+    [X, Y, z] = transform(panel, r);
+  const w = im.crop[2] * z,
+    h = im.crop[3] * z;
+  if (
+    !r.poly &&
+    X >= r[0] &&
+    Y >= r[1] &&
+    X + w <= r[0] + r[2] &&
+    Y + h <= r[1] + r[3]
+  ) {
+    d.cropPreview?.remove();
+    return;
+  }
+
+  const view = $("#view"),
+    frame = view.getBoundingClientRect();
+  const paper = canvas.getBoundingClientRect();
+  const width = view.clientWidth,
+    height = view.clientHeight;
+  if (!width || !height) return;
+  const preview = (d.cropPreview ??= document.createElement("canvas"));
+  if (!preview.isConnected) {
+    preview.id = "cropPreview";
+    preview.setAttribute("aria-hidden", "true");
+    $("#vector").before(preview);
+  }
+  const left = frame.left - paper.left,
+    top = frame.top - paper.top;
+  preview.style.cssText = `left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
+  const density = Math.min(2, window.devicePixelRatio || 1);
+  const pw = Math.round(width * density),
+    ph = Math.round(height * density);
+  if (preview.width !== pw) preview.width = pw;
+  if (preview.height !== ph) preview.height = ph;
+  const c = preview.getContext("2d");
+  c.clearRect(0, 0, pw, ph);
+  c.save();
+  c.beginPath();
+  c.rect(0, 0, pw, ph);
+  c.scale(pw / width, ph / height);
+  c.translate(-left, -top);
+  c.scale(paper.width / 1000, paper.height / H);
+  vertices(r).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+  c.closePath();
+  c.clip("evenodd");
+  c.drawImage(im.image, ...im.crop, X, Y, w, h);
+  c.restore();
+}
 const ink = document.createElement("canvas");
 ink.width = canvas.width;
 ink.height = canvas.height;
@@ -665,7 +720,7 @@ function panelUI() {
             "Originalgröße",
           ]) +
             range("Bildgröße", "scale", p.scale, p.fit ? 25 : 100, 400, " %") +
-            "<p>Zieh das Bild im Panel, um den Ausschnitt zu verschieben.</p>",
+            "<p>Zieh das Bild, um den Ausschnitt zu wählen. Außerhalb des Panels siehst du dabei das restliche Motiv leicht durchscheinend.</p>",
         ) +
         wide("reset", "maximize", "Panel ausfüllen") +
         wide("remove", "trash-2", "Bild entfernen");
@@ -1614,6 +1669,9 @@ function resizeSide(b, { rect, sx, sy, original }, w, h) {
   delete b.minH;
   Object.assign(b, result || original);
 }
+window.addEventListener("blur", () => {
+  if (drag?.kind === "pan") canvas.onpointercancel({ pointerId: drag.id });
+});
 canvas.onpointerleave = clearCutHover;
 canvas.onpointermove = (e) => {
   if (!drag && mode === "Panels" && cutter && cutDirection) {
@@ -1805,6 +1863,7 @@ canvas.onpointermove = (e) => {
       );
       active().dx = cx - midX;
       active().dy = cy - midY;
+      showCropPreview(d);
     }
   }
   if (d.kind === "height" || d.kind === "pan" || d.kind === "divider") draw();
@@ -1855,6 +1914,7 @@ canvas.onpointerup =
             draw();
           }
         }
+        drag.cropPreview?.remove();
         const refresh = drag.kind === "guide" || drag.matches?.length;
         drag = null;
         if (refresh) drawVectors();

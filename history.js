@@ -1,6 +1,11 @@
 // Add the newest entry first. Its version also labels the title, menu bar and help.
 const studioReleases = [
   [
+    "0.9.3",
+    "Bildausschnitt mit Vorschau",
+    "Beim Verschieben eines Bildes siehst du das übrige Motiv mit 35 % Deckkraft außerhalb des Panels. Beim Loslassen verschwindet die Vorschau. Das funktioniert auch bei schrägen Panelkanten.",
+  ],
+  [
     "0.9.2",
     "Stiftbibliothek und Zeichenhilfen",
     "Unter Zeichnen stehen acht Stifte bereit. Probiere Comic-Tusche für weiche Bögen und feine Spitzen oder schraffiere direkt auf einer eigenen Ebene.",

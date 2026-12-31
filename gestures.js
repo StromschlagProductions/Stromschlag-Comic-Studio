@@ -230,6 +230,7 @@ function installGestures(view) {
       }
       ({ pi, selected, mode } = action);
       if (drag?.path) releaseInkPath(drag);
+      drag?.cropPreview?.remove();
       drag = null;
       ui();
       persist();
