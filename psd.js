@@ -72,10 +72,20 @@ async function exportPSD() {
         fn();
         ctx.restore();
       }
+      function artwork(behind) {
+        for (const [key, names] of Object.entries(artTracks)) {
+          const a = p[key];
+          if (!a || a.behind !== behind) continue;
+          clipped(() => paintArt(ctx, r, key, { ...a, hidden: false, opacity: 100 }));
+          push(prefix + names[a.kind], region, {visible: !a.hidden, opacity: a.opacity});
+        }
+      }
+      artwork(true);
       if (im) {
         clipped(() => paintPhoto(ctx, im, matrix));
         push(prefix + "Bild", region);
       }
+      artwork(false);
       for (const layer of p.layers || [newLayer(0)]) {
         const strokes = p.ink.filter((s) => (s.layer ?? 0) === layer.id);
         if (!strokes.length) continue;

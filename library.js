@@ -97,7 +97,7 @@ function validateProject(data) {
           Number.isFinite,
         ) ||
         !Array.isArray(q.ink) ||
-        !validLayers(q)
+        !validLayers(q) || !validArt(q)
       )
         throw Error();
       if (q.img && !/^(sample[012]|image[.0-9e-]+)$/.test(q.img)) throw Error();
@@ -718,6 +718,7 @@ function setupChrome() {
       ["out", "Verkleinern"],
     ],
     Werkzeuge: [
+      ["tool:" + artMode, "Raster & Aktionslinien"],
       ["library", "Schriftbibliothek"],
       ...Object.keys(tools)
         .slice(0, -1)

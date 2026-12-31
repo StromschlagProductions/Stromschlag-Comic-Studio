@@ -86,7 +86,7 @@ function panelFrames(clean) {
   const { frameWidth = 6, frameStyle = 0 } = pg();
   return rects()
     .map((r, i) => {
-      const selected = !clean && mode === "Bilder" && pi === i;
+      const selected = !clean && (mode === "Bilder" || mode === artMode) && pi === i;
       return (
         frameSVG(r, frameStyle, frameWidth, pg().frameColor ?? "#101014", i) +
         (selected ? frameSVG(r, 0, 3, "var(--accent)", i) : "")

@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.9.6
+# Stromschlag Comic Studio 0.9.7
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -37,6 +37,18 @@ Du kannst Projekte kopieren, das geöffnete Heft umbenennen und andere Hefte in 
 
 **Lesen** unten links oder **R** öffnet die aktuelle Seite ohne Werkzeuge, Hilfslinien oder Auswahlmarkierungen. Mit **D** zwischen Einzel- und Doppelseiten wechseln. Die Einstellung zur ersten linken oder rechten Seite entspricht der Druckausgabe. Blättern per Wischen, Tippen am Rand, Pfeiltasten oder Bild auf/ab. Pos1 und Ende springen an den Anfang und Schluss. In die Mitte tippen, um die Bedienelemente umzuschalten. Vollbild steht in unterstützten Browsern zur Verfügung. Mit **Esc** oder **R** zur bisherigen Bearbeitung zurückkehren. **Bearbeiten** öffnet die aktuelle Leseposition im Editor.
 
+## Comic-Raster und Aktionslinien
+
+Über **Effekte → Raster & Aktionslinien** oder **Bilder** ein Panel auswählen. Die obere Reihe zeigt Punkte, Schraffur und Kreuzschraffur. Die untere zeigt die Aktionslinien. Pro Panel können gleichzeitig ein Raster und ein Linieneffekt aktiv sein. Die goldene Fläche markiert den bearbeiteten Effekt, der goldene Rand den zweiten. Tippe auf die Vorschau, um wieder zu seinen Einstellungen zu wechseln. Die Wahl eines anderen Stils derselben Reihe ersetzt den bisherigen Effekt. Über das Auge kannst du ihn ausblenden, über den Papierkorb entfernen.
+
+- Unter **Verlauf** stehen ein gleichmäßiger, ein linearer und zwei radiale Verläufe zur Wahl. Der Verlauf verändert die Punktgröße bzw. Strichstärke. Abstand und Winkel bestimmen die Ausrichtung des Rasters.
+- **Tempo** zeichnet parallele Bewegungslinien. **Fokus** lässt Linien nach innen spitz zulaufen. **Explosion** richtet die Spitzen nach außen. Der Regler **Freie Mitte** schafft Platz für das Motiv. **Neu mischen** ändert nur die Verteilung der Striche.
+- Tippe oder ziehe im aktiven Panel, um den Mittelpunkt von Verlauf oder Linien zu verschieben. Ein Tipp auf ein anderes Panel wechselt zunächst das Panel. **Zentrieren** setzt die Position zurück. **Esc** wechselt zur Auswahl.
+- Die Effekte bleiben innerhalb der Panelform und liegen unter den Zeichenebenen und dem Lettering. **Hinter das Bild legen** eignet sich für freigestellte Motive mit transparentem Hintergrund. Bei einem deckenden Foto kannst du die Effekte über das Bild legen und mit der Deckkraft abschwächen.
+- Die Projektdatei speichert die Einstellungen. Bei der Ausgabe werden die Effekte in der Auflösung der Bilddaten berechnet, auch beim PDF mit Vektorpfaden. PSD enthält pro Effekt eine eigene Pixelebene, einschließlich ausgeblendeter Effekte. Prüfe feine Raster vor dem Auflagendruck mit einem Ausdruck in Originalgröße auf Moiré.
+
+Zum Weiterlesen gibt es Anwendungsbeispiele für [Rasterfolien](https://help.clip-studio.com/en-us/manual_en/540_comic/Screentones.htm), [Bewegung und Fokus](https://help.clip-studio.com/en-us/manual_en/540_comic/Speed_lines_and_Focus_lines.htm) und [Halbtonmuster](https://docs.krita.org/en/reference_manual/filters/artistic.html#halftone).
+
 ## Raster und Hilfslinien
 
 Unter **Raster** unten links oder **Ansicht → Raster & Hilfslinien** die Hilfen einzeln aktivieren. Außerhalb von Textfeldern stehen folgende Tastenkürzel zur Verfügung.
@@ -44,6 +56,10 @@ Unter **Raster** unten links oder **Ansicht → Raster & Hilfslinien** die Hilfe
 - **G** zeigt ein Gitter mit einstellbarem Abstand zwischen 2 und 50 mm.
 - **H** zeigt die Seiten- und Panelmitten, Innenränder sowie eigene horizontale und vertikale Linien. Bei schrägen Panels beziehen sich Mitte und Innenrand auf das umschließende Rechteck. Die Linien enden an der Panelform.
 - **M** lässt Sprechblasen und Schriftzüge an Mittelpunkten, Kanten, Innenrändern, anderen Textobjekten sowie sichtbaren Hilfslinien und Rasterpunkten einrasten. Pink markiert das jeweilige Ziel. Halte beim Ziehen **Alt** für freie Bewegung.
+
+Mit **M** erkennt das Studio beim Verschieben einer Blase, eines Textobjekts oder einer Auswahl gleiche Lücken zwischen benachbarten Objekten in derselben Reihe oder Spalte. Zwei pinke Maßlinien zeigen den Abstand in Millimetern an. Bei drei oder mehr markierten Objekten unter **Gleiche Abstände** horizontal oder vertikal verteilen. Eine Gruppe zählt als Einheit. Die beiden äußeren Objekte bleiben an Ort und Stelle. Gemessen wird zwischen den umschließenden Rechtecken ohne Schweife.
+
+Beim Ziehen einer Schweifspitze oder des Kurvengriffs zeigt eine gestrichelte Verlängerung die Zielrichtung. Als Orientierung empfiehlt [Blambot](https://blambot.com/pages/comic-book-grammar-tradition), den Schweif auf den Mund auszurichten und etwa auf halbem Weg dorthin enden zu lassen. Bei einer Gedankenblase ist der Kopf das Ziel.
 
 Die Position eigener Linien in Millimetern von links bzw. von oben eintragen und auf **+** drücken. Mit der Auswahl an einem freien Abschnitt verschieben oder den Wert in der Liste bearbeiten. **Linien sperren** verhindert versehentliches Verschieben. Eigene Linien gehören zur jeweiligen Seite und unterstützen Rückgängig. Die Anzeigeoptionen bleiben auf dem Gerät. In den Exporten, im Lesemodus und in der Seitenvorschau erscheinen keine Bearbeitungshilfen.
 

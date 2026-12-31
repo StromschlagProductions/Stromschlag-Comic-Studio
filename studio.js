@@ -169,6 +169,8 @@ function snap() {
         panels: p.panels.map((q) => ({
           ...q,
           mask: structuredClone(q.mask),
+          tone: structuredClone(q.tone),
+          lines: structuredClone(q.lines),
           layers: structuredClone(q.layers),
           ink: q.ink.slice(),
         })),
@@ -346,10 +348,12 @@ function drawPanel(r, i, clean, ctx = canvas.getContext("2d"), scratch = ink) {
     matrix = transform(p, r);
   ctx.save();
   clipPanel(ctx, r);
+  for (const key of Object.keys(artTracks))
+    if (p[key]?.behind) paintArt(ctx, r, key, p[key]);
   if (im) paintPhoto(ctx, im, matrix);
   else if (
     !clean &&
-    !p.ink.length &&
+    !p.ink.length && !p.tone && !p.lines && mode !== artMode &&
     !["Zeichnen", "Radierer"].includes(mode)
   ) {
     ctx.fillStyle = "#f7f7f8";
@@ -359,6 +363,8 @@ function drawPanel(r, i, clean, ctx = canvas.getContext("2d"), scratch = ink) {
     ctx.textAlign = "center";
     ctx.fillText("+ Bild einfügen", x + w / 2, y + h / 2);
   }
+  for (const key of Object.keys(artTracks))
+    if (!p[key]?.behind) paintArt(ctx, r, key, p[key]);
   paintLayers(
     p,
     r,
@@ -722,7 +728,9 @@ function panelUI() {
         imageTools(p) +
         wide("reset", "maximize", "Bild zurücksetzen") +
         wide("remove", "trash-2", "Bild entfernen");
-  } else if (mode === "Zeichnen" || mode === "Radierer") {
+    body += artButton();
+  } else if (mode === artMode) body = panelArtUI(p);
+  else if (mode === "Zeichnen" || mode === "Radierer") {
     let er = mode === "Radierer";
     body =
       group(
@@ -776,7 +784,7 @@ function panelUI() {
       "> Nur Stift und Maus zum Zeichnen</label>" +
       layerUI(p) +
       "<p>Ein Finger verschiebt bei aktiver Stiftoption die Seite. Zwei Finger zoomen. Der Radierer wirkt nur auf die gewählte Ebene.</p>";
-  } else if (mode === "Effekte") body = fxToolbar(null);
+  } else if (mode === "Effekte") body = artButton() + fxToolbar(null);
   else if (mode === "Caption")
     body = group(
       "<p>Ziehe einen Erzählkasten auf und schreibe direkt hinein. Wähle anschließend Ort &amp; Zeit, Gedanke oder Off als Vorlage.</p>",
@@ -809,6 +817,7 @@ function panelUI() {
     "</div>" +
     (mode === "Auswahl" ? objectToolbar() : "") +
     body;
+  if (mode === artMode) paintArtTiles();
   const chars = a.querySelector('[data-fx-section="glyph"]');
   if (chars) chars.ontoggle = () => drawVectors();
 }
@@ -888,7 +897,7 @@ function ui() {
     .map(
       ([name, k]) =>
         (name === "Zeichnen" ? "<hr>" : "") +
-        btn("tool:" + name, k, name, mode === name ? "on" : ""),
+        btn("tool:" + name, k, name, mode === name || (mode === artMode && name === "Effekte") ? "on" : ""),
     )
     .join("");
   $("#title").innerHTML =
@@ -908,7 +917,7 @@ function ui() {
   $("[data-act=prev]").disabled = !page;
   $("[data-act=next]").disabled = page === doc.pages.length - 1;
   canvas.style.cursor =
-    mode === "Panels" && cutter
+    mode === artMode || (mode === "Panels" && cutter)
       ? "crosshair"
       : mode === "Hand"
         ? "grab"
@@ -975,6 +984,9 @@ function selectTool(t) {
       studioTitle,
       wide("news", "book-open", "Was ist neu?") +
         studioWebsite +
+        "<p>Unter Effekte oder Bilder öffnet „Raster &amp; Aktionslinien“ die Panel-Effekte. Wähle ein Panel, dann ein Raster und bei Bedarf Linien dazu. Tempo betont Bewegung, Fokus lenkt den Blick nach innen und Explosion strahlt nach außen. Tippe ins Panel, um den Mittelpunkt zu versetzen. Auf undurchsichtigen Bildern bleibt die Option „Hinter das Bild legen“ am besten aus.</p>" +
+        "<p>Ziehe eine Sprechblasenspitze so, dass die gestrichelte Verlängerung auf den Mund zeigt. Bei Gedankenblasen ziele auf den Kopf. Vermeide Stellen, an denen sich zwei Umrisse gerade eben berühren.</p>" +
+        "<p>Mit M siehst du beim Verschieben gleiche Abstände als pinke Maßlinien. Ab drei Objekten oder Gruppen kannst du sie in der Auswahl gleichmäßig verteilen. Die beiden äußeren bleiben stehen.</p>" +
         "<p>Unter Auswahl kannst du mehrere Textobjekte mit Umschalt-Klick oder über Mehrfachauswahl markieren. Ziehe einen Rahmen um die Mittelpunkte oder tippe einzelne Objekte an. Unter Bearbeiten kannst du sie gruppieren und auf andere Seiten kopieren.</p>" +
         "<p>Unten links öffnet „Projekte“ deine Comics und Sicherungen. Mit „Lesen“ (R) kannst du blättern und mit D Doppelseiten ansehen. Tippe in die Mitte für die Bedienelemente, an den Rand zum Blättern. „Raster“ bietet ein Gitter (G), Hilfslinien (H) und Einrasten (M). Beim Verschieben setzt Alt das Einrasten aus.</p><p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Der Pfeil bei „Seiten“ oben rechts oder die Seitenzahl unten blendet die Seitenvorschau ein und aus. Mit dem Pfeil am Rand steuerst du die Eigenschaften. Ziehe die Trennlinien, um die Größe zu ändern. Ein Doppelklick setzt sie zurück. Am Griff unter einem Vorschaubild kannst du die Seite verschieben. Über „Einzelseiten“ wechselst du zu Doppelseiten. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber. Wähle zum Tuschen „Comic-Tusche“. In „Stift einstellen“ kannst du die Druckkurve ändern, eigene Stifte speichern und Formen beim Halten erkennen lassen.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
@@ -983,7 +995,8 @@ function selectTool(t) {
   reshape = false;
   cutter = false;
   pendingCue = null;
-  if (t === "Skript") toggleProperties(true);
+  if (t === "Skript" || t === artMode) toggleProperties(true);
+  if (t === artMode && !active()[artTrack]) artTrack = active().lines ? "lines" : "tone";
   mode = t;
   clearObjectSelection();
   $("aside").scrollTop = 0;
@@ -1011,7 +1024,7 @@ document.addEventListener("click", (e) => {
     refreshPalette();
     return persist();
   }
-  if (objectAction(a, v)) return;
+  if (artAction(a, v, p) || objectAction(a, v)) return;
   if (imageAction(a, v, p)) return;
   if (a === "brushEdit") return openBrushEditor();
   if (a === "projects") return openProjects();
@@ -1095,7 +1108,7 @@ document.addEventListener("click", (e) => {
       pg().panels[0].mask ||
       pg()
         .panels.slice(1, rects().length)
-        .some((q) => q.img || q.ink.length)
+        .some((q) => q.img || q.ink.length || q.tone || q.lines)
     ) {
       doc.pages.splice(page, 0, blank());
       switchPage(page);
@@ -1199,6 +1212,8 @@ let editing = null;
 document.addEventListener("input", (e) => {
   let el = e.target,
     k = el.dataset.key;
+  if (el.id === "artPanel") return selectArtPanel(+el.value);
+  if (k?.startsWith("art_")) return artInput(el, k.slice(4));
   if (k === "tailMode" || k === "dash") {
     save();
     item()[k] = +el.value;
@@ -1449,6 +1464,7 @@ canvas.onpointerdown = (e) => {
   let start = (kind, data = {}) => {
     drag = { id: e.pointerId, x, y, kind, ...data };
   };
+  if (mode === artMode) return artPointer(i, x, y, start);
   if (mode === "Panels") {
     if (reshape) {
       const dist = (g) => Math.hypot(g.x - x, g.y - y);
@@ -1787,6 +1803,7 @@ canvas.onpointermove = (e) => {
       save();
       d.saved = true;
     }
+    if (d.kind === "artCenter") return setArtCenter(x, y);
     if (d.kind === "guide") {
       const g = pg().guides[d.guide];
       g.pos = clamp(
@@ -1977,7 +1994,7 @@ canvas.onpointerup =
           }
         }
         drag.cropPreview?.remove();
-        const refresh = drag.kind === "guide" || drag.matches?.length;
+        const refresh = ["tail", "bend", "guide"].includes(drag.kind) || drag.matches?.length;
         drag = null;
         if (refresh) drawVectors();
         persist();

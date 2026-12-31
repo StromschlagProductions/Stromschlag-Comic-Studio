@@ -453,6 +453,10 @@ dialog button.wide {
   aside {
     padding: 0 14px 20px;
   }
+  aside .head {
+    margin-inline: -14px;
+    padding-left: 14px;
+  }
   footer {
     left: 6px;
     right: 6px;
@@ -2530,3 +2534,40 @@ button.paletteButton {width: 42px; flex:none}
 .objectRow button[aria-pressed=true] svg {color:var(--accent);}
 .objectRow span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .objectRow small {margin:0 0 3px;letter-spacing:1px;color:#bcc7d6;}
+.artTiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.artTiles button {
+  flex-direction: column;
+  padding: 5px 3px;
+  min-width: 0;
+  gap: 4px;
+  font-size: clamp(11px, 4.5cqi, 14px);
+}
+.artTiles button.artUsed {
+  border-color: var(--accent);
+}
+.artTiles canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.artBehind {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  gap: 8px;
+  cursor: pointer;
+}
+aside .artBehind input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+}
+.artTiles button.muted canvas {
+  opacity: .4;
+}

@@ -61,7 +61,7 @@ function guideDialog() {
     <div class="guideOptions">${toggle("grid", "Raster (G)")}${field("step", 2, 50, "Abstand in mm")}
     ${toggle("show", "Hilfslinien (H)")}${field("inset", 0, 30, "Innenrand in mm")}
     ${toggle("snap", "Einrasten (M)")}${toggle("lock", "Linien sperren")}</div>
-    <p>Ziehe Schrift oder Sprechblasen an die Seiten- und Panelmitte, Ränder oder andere Texte. Alt setzt das Einrasten kurz aus.</p>
+    <p>Ziehe Schrift oder Sprechblasen an die Seiten- und Panelmitte, Ränder oder andere Texte. Beim Einrasten zeigen pinke Maßlinien gleiche Abstände zwischen drei Objekten. Alt setzt das Einrasten kurz aus.</p>
     <h3>Eigene Linien · Seite ${page + 1}</h3>
     <form id="newGuide"><select aria-label="Richtung" id="guideAxis"><option value="0">Vertikal</option><option value="1">Horizontal</option></select>
     <input id="guidePosition" type="number" aria-label="Position in Millimetern" min="0" max="210" step="any" value="105" required>
@@ -228,6 +228,13 @@ function alignPoint(d, x, y, k, bypass, extent = [0, 0]) {
       test(center - half, size);
       test(center + half, -size);
     });
+    if (size && d.kind === "move") {
+      const match = gapSnap(axis, x, y, extent, 5 * k);
+      if (match && Math.abs(match.pos - pos) <= best) {
+        d.matches.push(match);
+        return match.pos;
+      }
+    }
     if (target === null && guidePrefs.grid) {
       const step = guidePrefs.step / mmUnit;
       test(Math.round(pos / step) * step);
@@ -273,7 +280,109 @@ function alignmentOverlay() {
       html += line(g.axis, g.pos, "#00bcff", 1.5);
   }
   for (const match of drag?.matches || [])
-    html += line(match.axis, match.pos, "#ff4db4", 1.65);
+    html += match.gaps
+      ? gapMarks(match)
+      : line(match.axis, match.pos, "#ff4db4", 1.65);
   return html + "</g>";
 }
 let rectClipIndex = 0;
+
+// Compare edge gaps, including the space on either side of the moving box.
+// Only neighbors in the same row/column participate.
+function gapSnap(axis, x, y, extent, tolerance) {
+  const pos = axis ? y : x,
+    cross = axis ? x : y,
+    half = extent[axis];
+  const before = [],
+    after = [];
+  boxes.forEach((box, i) => {
+    if (i === selected || moreSelected.includes(i)) return;
+    const size = guideBounds(box, pg().items[i].angle);
+    if (
+      Math.abs((axis ? box.x : box.y) - cross) >=
+      size[1 - axis] + extent[1 - axis]
+    )
+      return;
+    const mid = axis ? box.y : box.x;
+    const lo = mid - size[axis],
+      hi = mid + size[axis];
+    if (hi <= pos - half + tolerance) before.push({ lo, hi });
+    else if (lo >= pos + half - tolerance) after.push({ lo, hi });
+  });
+  before.sort((a, b) => b.hi - a.hi);
+  after.sort((a, b) => a.lo - b.lo);
+  const [l, ll] = before,
+    [r, rr] = after;
+  let result;
+  function candidate(mid, gaps) {
+    const gap = gaps[0][1] - gaps[0][0];
+    if (
+      gap <= 0 ||
+      Math.abs(mid - pos) >= tolerance ||
+      mid - half < 0 ||
+      mid + half > guideLimit(axis)
+    )
+      return;
+    if ((l && mid - half < l.hi) || (r && mid + half > r.lo)) return;
+    tolerance = Math.abs(mid - pos);
+    result = { axis, pos: mid, cross, gaps };
+  }
+  if (l && r) {
+    const mid = (l.hi + r.lo) / 2;
+    candidate(mid, [
+      [l.hi, mid - half],
+      [mid + half, r.lo],
+    ]);
+  }
+  if (ll) {
+    const end = l.hi + l.lo - ll.hi;
+    candidate(end + half, [
+      [ll.hi, l.lo],
+      [l.hi, end],
+    ]);
+  }
+  if (rr) {
+    const start = r.lo - (rr.lo - r.hi);
+    candidate(start - half, [
+      [start, r.lo],
+      [r.hi, rr.lo],
+    ]);
+  }
+  return result;
+}
+function gapMarks(match) {
+  const { axis, cross, gaps } = match;
+  const k = 1000 / ($("#paper").getBoundingClientRect().width || 1000);
+  return gaps
+    .map(([start, end]) => {
+      const mid = (start + end) / 2,
+        tick = 5 * k;
+      const point = (a, b) => (axis ? b + " " + a : a + " " + b);
+      const label =
+        Number(guideMM(end - start).toFixed(1)).toLocaleString("de-DE") + " mm";
+      const x = axis ? cross + 34 * k : mid,
+        y = axis ? mid : cross - 15 * k;
+      return `<g data-equal-gap=""><path d="M${point(start, cross)}L${point(end, cross)}M${point(start, cross - tick)}L${point(start, cross + tick)}M${point(end, cross - tick)}L${point(end, cross + tick)}" stroke="#ff4db4" stroke-width="1.7" vector-effect="non-scaling-stroke"/><g transform="translate(${x} ${y}) scale(${k})"><rect x="-28" y="-9" width="56" height="18" rx="4" fill="#932861"/><text y="4" text-anchor="middle" fill="white" font-family="DM,sans-serif" font-size="11">${label}</text></g></g>`;
+    })
+    .join("");
+}
+// Show the continuation of the tip while aiming at a speaker's mouth.
+function tailAim() {
+  const b = item();
+  if (
+    !["bend", "tail"].includes(drag?.kind) ||
+    !b ||
+    linked(b) ||
+    b.tailMode === 2
+  )
+    return "";
+  const { control, ax, ay } = curve(b, boxes[selected]);
+  const straight = b.tailMode === 1 || b.shape === 2;
+  const dx = b.tx - (straight ? ax : control[0]),
+    dy = b.ty - (straight ? ay : control[1]);
+  const scale =
+    (0.8 * Math.hypot(b.tx - ax, b.ty - ay)) / (Math.hypot(dx, dy) || 1);
+  const x = b.tx + dx * scale,
+    y = b.ty + dy * scale;
+  return `<g data-tail-aim="" pointer-events="none" fill="none" stroke="#ff4db4"><path d="M${b.tx} ${b.ty}L${x} ${y}" stroke-dasharray="5 4" stroke-width="1.7" vector-effect="non-scaling-stroke"/><circle cx="${x}" cy="${y}" r="6" stroke-width="1.5" vector-effect="non-scaling-stroke"/></g>`;
+}

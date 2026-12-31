@@ -1,6 +1,14 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "0.9.7",
+    "Comic-Raster, Aktionslinien und gleiche Abstände",
+    "Unter Effekte oder Bilder öffnet „Raster & Aktionslinien“ sechs Vorschauen. Kombiniere pro Panel Punkte, Schraffur oder Kreuzschraffur mit Tempo, Fokus oder Explosion. Den Mittelpunkt kannst du direkt im Panel setzen.",
+    "Raster und Linien lassen sich separat einblenden und vor oder hinter das Bild legen. In der Photoshop-Datei erhält jeder Effekt eine eigene Ebene.",
+    "Mit M einrasten und gleiche Abstände in Millimetern sehen. Ab drei markierten Objekten oder Gruppen verteilt „Gleiche Abstände“ die Auswahl horizontal oder vertikal.",
+    "Beim Ziehen einer Schweifspitze zeigt eine gestrichelte Hilfslinie, wohin sie weist. Sie verschwindet beim Loslassen.",
+  ],
+  [
     "0.9.6",
     "Objekte gemeinsam auswählen und kopieren",
     "Die Versionsnummer steht jetzt klein neben dem Logo. Ein Klick darauf öffnet die Versionsgeschichte.",

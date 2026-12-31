@@ -17,6 +17,8 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     p.locator('#paper').click()
     p.fill('#content', 'KRACH!')
     p.keyboard.press('Escape')
+    # Keep one screen and one action effect independently editable in Photoshop.
+    p.evaluate('active().tone=newArt("tone",0);active().lines=newArt("lines",1);active().lines.hidden=true;draw()')
     p.click('#export')
     with p.expect_download(timeout=90000) as dl:
         p.click('[data-act=psd]')
@@ -24,6 +26,10 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     dl.value.save_as(path)
     psd = PSDImage.open(path)
     assert psd.size == (2480,3508)
+    dots = next(layer for layer in psd if layer.name.endswith(' · Punkte'))
+    focus = next(layer for layer in psd if layer.name.endswith(' · Fokus'))
+    assert dots.visible and 164 <= dots.opacity <= 167 and not focus.visible
+    assert dots.topil().getbbox() and focus.topil().getbbox()
     assert any(layer.name=='Effekt · KRACH!' for layer in psd)
     assert sum(layer.name.endswith(' · Bild') for layer in psd)==3
     assert sum(layer.name.startswith('Sprechblase') for layer in psd)==2

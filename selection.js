@@ -219,7 +219,9 @@ function pasteObjects(clip) {
 }
 function objectAction(a, v) {
   const indices = selectionIndices();
-  if (a === "multiPick") {
+  if (a === "distribute") {
+    distributeObjects(indices, v === "vertical");
+  } else if (a === "multiPick") {
     if (mode !== "Auswahl") selectTool("Auswahl");
     pickMany = !pickMany;
     if (pickMany) setObjectSelection(withGroups(selectionIndices()));
@@ -369,8 +371,64 @@ function selectionPanel() {
       return `<div class="objectRow"><button data-act="toggleObject:${i}" aria-pressed="${on}" title="${esc(b.text)}">${icon(on ? "check" : "square-dashed")}<span><small>${label}${b.groupId ? " · Gruppe" : ""}</small>${esc(b.text || "Ohne Text")}</span></button>${btn("member:" + i, "pen-line", "", "", "Einzeln bearbeiten")}</div>`;
     })
     .join("");
-  return `<div class="objectActions">${actions}</div>
+  const distribute =
+    distributionUnits(indices).length >= 3
+      ? group(
+          "<label>Gleiche Abstände</label>" +
+            row(
+              btn("distribute:horizontal", null, "Horizontal", "border") +
+                btn("distribute:vertical", null, "Vertikal", "border"),
+            ),
+        )
+      : "";
+  return `<div class="objectActions">${actions}</div>${distribute}
     <p>${grouped ? "Zum Verschieben ein Gruppenmitglied ziehen. Mit dem Stift-Symbol einzeln bearbeiten." : pickMany ? "Objekte antippen oder einen Rahmen um ihre Mittelpunkte ziehen. Zum Verschieben ein markiertes Objekt ziehen." : "Zum Verschieben ein markiertes Objekt ziehen. Umschalt-Klick ändert die Auswahl."}</p>
     <div class="row"><label>Auf dieser Seite</label>${btn("selectObjects", null, "Alle auswählen")}</div>
     ${members || "<p>Noch keine Textobjekte auf dieser Seite.</p>"}`;
+}
+
+// A saved group counts as a single unit. Keep the two outside units fixed.
+function distributionUnits(indices) {
+  const units = new Map();
+  for (const i of indices) {
+    const key = pg().items[i].groupId || "item" + i;
+    if (!units.has(key)) units.set(key, []);
+    units.get(key).push(i);
+  }
+  return [...units.values()];
+}
+function distributeObjects(indices, vertical) {
+  const units = distributionUnits(indices)
+    .map((members) => {
+      const b = selectionBounds(members);
+      const length = vertical ? b.h : b.w;
+      return { members, length, start: (vertical ? b.y : b.x) - length / 2 };
+    })
+    .sort((a, b) => a.start - b.start);
+  if (units.length < 3) return;
+  const last = units.at(-1);
+  const gap =
+    (last.start +
+      last.length -
+      units[0].start -
+      units.reduce((n, u) => n + u.length, 0)) /
+    (units.length - 1);
+  if (gap < 0)
+    return toast(
+      "Zu wenig Platz. Ziehe die äußeren Objekte weiter auseinander.",
+    );
+  save();
+  let pos = units[0].start + units[0].length + gap;
+  for (const u of units.slice(1, -1)) {
+    const delta = pos - u.start;
+    for (const i of u.members) {
+      const b = pg().items[i];
+      if (u.members.length > 1)
+        translateObject(b, b, vertical ? 0 : delta, vertical ? delta : 0);
+      else b[vertical ? "y" : "x"] += delta;
+    }
+    pos += u.length + gap;
+  }
+  ui();
+  persist();
 }
