@@ -2196,3 +2196,90 @@ dialog:has(#alignment) {
     width: 60px;
   }
 }
+
+/* Brush library and live scratch pad */
+#brushPicker { font-weight: 700; }
+dialog:has(#brushEditor) {
+  zoom: 1;
+  width: min(890px, 96vw);
+  padding: 18px 22px;
+  max-height: 95dvh;
+}
+#brushEditor {
+  display: grid;
+  grid-template-columns: minmax(265px, .85fr) minmax(300px, 1.15fr);
+  gap: 16px 24px;
+  margin-top: 12px;
+}
+.brushTools, .brushPreview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 10px;
+}
+#brushTitle {
+  font-size: 19px;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+#brushControls {
+  height: clamp(245px, 100dvh - 315px, 430px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 10px;
+  scrollbar-color: #596372 transparent;
+  scrollbar-width: thin;
+}
+#brushControls .row {min-height: 29px;}
+#brushControls input[type="range"] {height: 23px; margin: 0 0 7px;}
+#brushEditor p {
+  margin: 0;
+  color:#bbc7d7;
+  font-size:14px;
+}
+#brushEditor .brushCheck {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 9px 0;
+}
+#brushEditor input[type="checkbox"] { width: 18px; height: 18px; }
+#responseGraph {
+  display:block;
+  width:100%;
+  height:auto;
+  touch-action:none;
+  background: #171b20;
+  border-radius: 9px;
+  cursor: crosshair;
+}
+#brushPad {
+  flex: 1;
+  height: 0;
+  min-height: 180px;
+  border-radius: 10px;
+  cursor: crosshair;
+  background: #faf8f3;
+}
+#brushName {flex:1}
+#brushEditor #copyBrush, #brushHatch {width:auto;}
+#brushMessage {color:var(--accent);font-size:14px}
+.brushActions {
+  display:flex;
+  grid-column:1 / -1;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  padding-top:12px;
+  border-top: 1px solid var(--line);
+}
+#applyBrush { margin-left:auto; padding: 0 18px; }
+#removeBrush {color:#ffa097;}
+@media (max-width: 685px) {
+  dialog:has(#brushEditor) {padding: 12px;}
+  #brushEditor {grid-template-columns: minmax(0, 1fr);}
+  #brushControls {height:240px;}
+  #brushPad {min-height:160px;}
+  #brushEditor #copyBrush {font-size:14px;}
+  .brushActions {position: sticky; bottom:0; background:var(--panel);}
+}

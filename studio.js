@@ -88,17 +88,7 @@ const base = {
   italic: false,
 };
 let defaults = { ...base },
-  pen = {
-    type: 0,
-    smooth: 0,
-    mouseSmooth: 45,
-    sensitivity: 100,
-    nib: 40,
-    color: "#121212",
-    size: mouseFirst ? 4 : 9,
-    opacity: 100,
-    pressure: true,
-  },
+  pen = { ...brushes[0], color: "#121212" },
   rubber = { size: 45 };
 const panel = () => ({ img: null, scale: 100, dx: 0, dy: 0, ink: [] });
 const blank = () => ({
@@ -271,10 +261,11 @@ function beginInk(ic, rect, [X, Y, z], matrix) {
   ic.scale(z, z);
   ic.lineCap = "round";
 }
-function paintSegments(ic, s, start) {
+function paintSegments(ic, s, start, region) {
   ic.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
   ic.globalAlpha = s.opacity / 100;
   ic.strokeStyle = s.color;
+  if (s.brushPath) return paintBrushPath(ic, s, region);
   if (s.mouseCurve && s.brush !== 3) return paintMouseCurve(ic, s.points);
   let prev = s.points[Math.max(0, start - 1)];
   for (let i = start; i < s.points.length; i++) {
@@ -684,10 +675,13 @@ function panelUI() {
       group(
         (er
           ? ""
-          : seg("type", pen.type, ["pen-tool", "pencil", "brush", "pen-line"]) +
-            "<label>" +
-            ["Fineliner", "Bleistift", "Pinsel", "Breitfeder"][pen.type] +
-            "</label>" +
+          : seg("type", brushIndex, [
+              "pen-tool",
+              "pencil",
+              "brush",
+              "pen-line",
+            ]) +
+            brushPicker() +
             row(
               color("Farbe", "color", pen.color) +
                 btn("pick", "pipette", "Pipette", "border"),
@@ -714,7 +708,7 @@ function panelUI() {
                 100,
                 " %",
               ) +
-              range("Stiftglättung", "smooth", pen.smooth, 0, 80, " %") +
+              range("Stiftglättung", "smooth", pen.smooth, 0, 100, " %") +
               range(
                 "Druckkurve",
                 "sensitivity",
@@ -929,7 +923,7 @@ function selectTool(t) {
     return dialog(
       studioTitle,
       wide("news", "book-open", "Was ist neu?") +
-        "<p>Unten links öffnet „Projekte“ deine Comics und Sicherungen. Mit „Lesen“ (R) kannst du blättern und mit D Doppelseiten ansehen. Tippe in die Mitte für die Bedienelemente, an den Rand zum Blättern. „Raster“ bietet ein Gitter (G), Hilfslinien (H) und Einrasten (M). Beim Verschieben setzt Alt das Einrasten aus.</p><p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Der Pfeil bei „Seiten“ oben rechts oder die Seitenzahl unten blendet die Seitenvorschau ein und aus. Mit dem Pfeil am Rand steuerst du die Eigenschaften. Ziehe die Trennlinien, um die Größe zu ändern. Ein Doppelklick setzt sie zurück. Am Griff unter einem Vorschaubild kannst du die Seite verschieben. Über „Einzelseiten“ wechselst du zu Doppelseiten. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
+        "<p>Unten links öffnet „Projekte“ deine Comics und Sicherungen. Mit „Lesen“ (R) kannst du blättern und mit D Doppelseiten ansehen. Tippe in die Mitte für die Bedienelemente, an den Rand zum Blättern. „Raster“ bietet ein Gitter (G), Hilfslinien (H) und Einrasten (M). Beim Verschieben setzt Alt das Einrasten aus.</p><p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Der Pfeil bei „Seiten“ oben rechts oder die Seitenzahl unten blendet die Seitenvorschau ein und aus. Mit dem Pfeil am Rand steuerst du die Eigenschaften. Ziehe die Trennlinien, um die Größe zu ändern. Ein Doppelklick setzt sie zurück. Am Griff unter einem Vorschaubild kannst du die Seite verschieben. Über „Einzelseiten“ wechselst du zu Doppelseiten. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber. Wähle zum Tuschen „Comic-Tusche“. In „Stift einstellen“ kannst du die Druckkurve ändern, eigene Stifte speichern und Formen beim Halten erkennen lassen.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
         "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
         wide("open", "folder-open", "Projekt öffnen"),
     );
@@ -957,6 +951,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (modal.open) modal.close();
+  if (a === "brushEdit") return openBrushEditor();
   if (a === "projects") return openProjects();
   if (a === "versions")
     return projectTask(async () => {
@@ -1088,11 +1083,7 @@ document.addEventListener("click", (e) => {
     pg().layout = +v;
     pi = 0;
   }
-  if (a === "type") {
-    pen.type = +v;
-    pen.opacity = [100, 55, 85, 100][v];
-    pen.size = [mouseFirst ? 4 : 7, 4, 26, 20][v];
-  }
+  if (a === "type") return selectBrush(+v);
   if (a === "pick") {
     mode = "Pipette";
     draw();
@@ -1167,6 +1158,7 @@ document.addEventListener("input", (e) => {
     cutDirection = +el.value;
     return ui();
   }
+  if (el.id === "brushPicker") return selectBrush(+el.value);
   if (el.id === "pencilOnly") {
     pencilOnly = el.checked;
     persist();
@@ -1223,7 +1215,7 @@ document.addEventListener("input", (e) => {
     ui();
     return;
   }
-  if (editing !== el) {
+  if (target !== pen && target !== rubber && editing !== el) {
     save();
     editing = el;
   }
@@ -1262,6 +1254,7 @@ document.addEventListener("input", (e) => {
   if (el.type === "range")
     el.previousElementSibling.querySelector("output").textContent =
       el.value + el.dataset.unit;
+  if (target === pen || target === rubber) return;
   if (k === "frameWidth") drawVectors();
   else draw();
 });
@@ -1312,37 +1305,6 @@ function point(e) {
   return [(e.clientX - r.left) * k, (e.clientY - r.top) * k, k];
 }
 const hitPanel = (x, y) => rects().findIndex((r) => inPanel(r, x, y));
-// Update the active ink layer without layout reads, SVG updates or full-page replay.
-function addStroke(e) {
-  if (drag.mouseInk) return updateMouseInk(drag, e);
-  const { stroke, transform, rect, bounds } = drag;
-  const [X, Y, z] = transform,
-    k = 1000 / bounds.width,
-    start = stroke.points.length;
-  const batch = e.getCoalescedEvents?.();
-  for (const sample of batch?.length ? batch : [e]) {
-    const pressure =
-      sample.pointerType === "pen" && pen.pressure
-        ? Math.max(0.09, sample.pressure ** (100 / pen.sensitivity))
-        : 1;
-    const width = stroke.erase ? rubber.size : pen.size * pressure;
-    const next = [
-      ((sample.clientX - bounds.left) * k - X) / z,
-      ((sample.clientY - bounds.top) * k - Y) / z,
-      width / z,
-    ];
-    const previous = stroke.points.at(-1);
-    if (pen.smooth && previous && e.type !== "pointerup") {
-      for (let j = 0; j < 3; j++)
-        next[j] += ((previous[j] - next[j]) * pen.smooth) / 100;
-    }
-    stroke.points.push(next);
-  }
-  const c = drag.surface.getContext("2d");
-  beginInk(c, rect, transform);
-  paintSegments(c, stroke, start);
-  c.restore();
-}
 function hitLetter(x, y, k) {
   return boxes.findLastIndex((r, i) => {
     const a = ((pg().items[i].angle || 0) * Math.PI) / 180;
@@ -1491,9 +1453,8 @@ canvas.onpointerdown = (e) => {
       rect,
       bounds: canvas.getBoundingClientRect(),
     });
-    if (e.pointerType === "mouse")
-      startMouseInk(drag, stroke.erase ? 0 : pen.mouseSmooth, hasInk);
-    return addStroke(e);
+    startInkPath(drag, pen, e.pointerType, hasInk);
+    return updateInkPath(drag, e);
   }
   if (mode === "Skript") {
     if (pendingCue !== null) placeCue(pendingCue, x, y);
@@ -1669,7 +1630,7 @@ canvas.onpointermove = (e) => {
     return;
   }
   if (!drag || drag.id !== e.pointerId) return;
-  if (drag.kind === "stroke") return addStroke(e);
+  if (drag.kind === "stroke") return updateInkPath(drag, e);
   let d = drag,
     [x, y] = point(e),
     dx = x - d.x,
@@ -1860,30 +1821,9 @@ canvas.onpointerup =
           if (e.type === "pointerup") finishCut(d, e);
           return ui();
         }
-        if (drag.mouseInk) {
-          if (e.type === "pointerup") updateMouseInk(drag, e);
-          if (drag.mouseInk.base) drag.mouseInk.base.width = 0;
-        } else if (drag.kind === "stroke" && e.type === "pointerup") {
-          const {
-            stroke,
-            bounds,
-            transform: [X, Y, z],
-          } = drag;
-          const [x, y, w] = stroke.points.at(-1),
-            k = 1000 / bounds.width;
-          if (
-            Math.hypot(
-              (e.clientX - bounds.left) * k - X - x * z,
-              (e.clientY - bounds.top) * k - Y - y * z,
-            ) > 0.5
-          )
-            addStroke({
-              type: "pointerup",
-              clientX: e.clientX,
-              clientY: e.clientY,
-              pointerType: e.pointerType,
-              pressure: (w * z) / pen.size,
-            });
+        if (drag.kind === "stroke") {
+          if (e.type === "pointerup") updateInkPath(drag, e);
+          releaseInkPath(drag);
         }
         if (drag.kind === "move" && !drag.saved && e.type === "pointerup")
           editHere(drag.x, drag.y);

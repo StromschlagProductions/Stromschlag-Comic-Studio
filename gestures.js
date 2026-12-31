@@ -229,6 +229,7 @@ function installGestures(view) {
         future = action.future;
       }
       ({ pi, selected, mode } = action);
+      if (drag?.path) releaseInkPath(drag);
       drag = null;
       ui();
       persist();

@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.9.1
+# Stromschlag Comic Studio 0.9.2
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -53,7 +53,18 @@ Die Position eigener Linien in Millimetern von links bzw. von oben eintragen und
 
 Unter **Zeichnen → Mausglättung** stellst du die Stabilisierung von 0 bis 100 % ein. Der Startwert beträgt 45 %. Für kleine Details eignet sich eine niedrigere Einstellung, für weite Bögen eine höhere. Auch bei 0 % verbindet das Studio die Punkte zu einer durchgehenden Kurve. Anfang und Ende folgen der Maus. Zum Zeichnen feiner Details am besten vor dem Strich hineinzoomen. Der Fineliner startet auf Geräten mit präzisem Hauptzeiger ohne Touchscreen bei 4 px.
 
-Die Maus zeichnet mit der gewählten Breite. Die Regler **Stiftglättung** und **Druckkurve** steuern die Stifteingabe unabhängig davon. Die Mausglättung bleibt in diesem Browser gespeichert. Sie gilt für neue Striche. Gespeicherte Zeichnungen behalten ihre Form. Für identische Darstellung neuer Mausstriche beim Öffnen einer .comic-Datei Version 0.9.1 oder neuer verwenden.
+Unter **Zeichnen** stehen Fineliner, Bleistift, Pinsel, Breitfeder, Comic-Tusche, Manga-Feder, Marker und Schraffierstift zur Wahl. Die vier Symbole dienen der Schnellauswahl. Der Farbwähler gilt für alle Stifte. Für die druckabhängigen Funktionen brauchst du einen Stift und einen Browser, der die entsprechenden Messwerte liefert.
+
+### Stift einstellen
+
+Wähle **Comic-Tusche → Stift einstellen** und zeichne im Testfeld. Die Regler berechnen auch bereits gezeichnete Testlinien neu. **Beispiel** simuliert einen druckempfindlichen Stift. **Übernehmen** ändert das gewählte Profil. **Kopie speichern** legt unter einem neuen Namen einen eigenen Stift an. Die Profile bleiben im aktuellen Browser. Die fertigen Striche gehören zur Seite und behalten beim Öffnen ab Version 0.9.2 ihre Form, auch ohne das ursprüngliche Stiftprofil. Frühere Zeichnungen werden unverändert mit ihrem bisherigen Verfahren wiedergegeben.
+
+- **Linie** regelt Glättung je Eingabegerät, zusätzliche Stabilisierung bei schnellen Strichen und den Filter für kleine Ausreißer. „Ausdruck erhalten“ reduziert den Filter an engen Richtungswechseln.
+- **Formen beim Halten erkennen** ist pro Stift zuschaltbar. Am Strichende gut eine halbe Sekunde stillhalten. Loslassen übernimmt die erkannte Form, Weiterziehen bringt den Freihandstrich zurück. Die Erkennung unterstützt Geraden, Bögen, Linienzüge, Kreise, achsenparallele Ellipsen und einfache Drei- und Vierecke. Das Ergebnis ist ein Strich auf der Zeichenebene.
+- **Druck** trennt Mindestbreite und Deckkraft. Die drei weißen Punkte in der Kurve kannst du nach oben oder unten ziehen. Weiter oben reagiert der Stift stärker. „Linear“ setzt die Kurve zurück.
+- **Spitze** bestimmt Breite, Deckkraft, Verjüngung an beiden Enden, Geschwindigkeit, Neigung, Körnung und Schraffur. Beim Zeichnen mit der Maus funktionieren auch Verjüngung und die Geschwindigkeitssteuerung.
+
+`python3 tests/brushes.py` prüft Profile, Testfeld, Druckkurve, Formen, Ebenen und erneutes Öffnen in Chromium.
 
 `python3 tests/mouse_ink.py` prüft unter anderem stufige Mausbewegungen, unterschiedlich gebündelte Eingaben, Ecken, Deckkraft, Radieren und die Übereinstimmung nach dem erneuten Öffnen.
 

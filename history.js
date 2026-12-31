@@ -1,6 +1,14 @@
 // Add the newest entry first. Its version also labels the title, menu bar and help.
 const studioReleases = [
   [
+    "0.9.2",
+    "Stiftbibliothek und Zeichenhilfen",
+    "Unter Zeichnen stehen acht Stifte bereit. Probiere Comic-Tusche für weiche Bögen und feine Spitzen oder schraffiere direkt auf einer eigenen Ebene.",
+    "Mit Stift einstellen kannst du im Testfeld zeichnen, die Druckkurve ziehen und denselben Strich mit verschiedenen Einstellungen vergleichen. Eigene Stifte bleiben in diesem Browser gespeichert.",
+    "Maus und Stift haben getrennte Glättungsregler. Zusätzlich lassen sich Zittern, Tempo, Neigung, Körnung und Strichenden pro Stift einstellen.",
+    "Unter Linie kannst du Formen beim Halten erkennen lassen. Am Ende kurz innehalten und zum Übernehmen loslassen. Weiterziehen bringt die freie Linie zurück.",
+  ],
+  [
     "0.9.1",
     "Ruhigere Linien mit der Maus",
     "Das Studio glättet neue Mausstriche entlang des Zeichenwegs. Der Anfang und das Ende bleiben am Mauszeiger. Bei engen Richtungswechseln wird weniger geglättet.",
