@@ -656,6 +656,7 @@ function choice(label, key, value, list) {
 function setScale(value) {
   uiScale = +value;
   $("#scale").value = value;
+  $(".actions").classList.toggle("enlarged", uiScale >= 125);
   document.documentElement.style.setProperty("--ui", value / 100);
   if (ready) layoutDocks();
   persist();
@@ -773,8 +774,9 @@ function setupChrome() {
     btn("open", "folder-open", "", "", "Öffnen") +
     btn("save", "save", "", "", "Speichern") +
     "<i></i>";
+  $("#stripToggle").innerHTML =
+    icon("files") + "<span>Seiten</span>" + icon("chevron-down");
   $("#more").innerHTML =
-    "<i></i>" +
     btn("library", "book-open", "Schriften") +
     btn("toggle", "settings-2", "", "", "Eigenschaften");
   $("#scale").onchange = (e) => setScale(e.target.value);

@@ -50,6 +50,12 @@ function sizeDock(handle, kind) {
 function layoutDocks() {
   sizeDock(stripGrip, "strip");
   sizeDock(sideGrip, dockBelow.matches ? "lower" : "side");
+  const stripToggle = $("#stripToggle");
+  stripToggle.title = pageStrip.hidden
+    ? "Seitenleiste einblenden"
+    : "Seitenleiste ausblenden";
+  stripToggle.setAttribute("aria-label", stripToggle.title);
+  stripToggle.setAttribute("aria-expanded", !pageStrip.hidden);
   const open = !document.body.classList.contains("collapsed");
   const label = "Eigenschaften " + (open ? "ausblenden" : "einblenden");
   const toggle = $("#sideToggle");

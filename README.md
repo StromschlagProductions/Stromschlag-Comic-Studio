@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.8.0
+# Stromschlag Comic Studio 0.8.1
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -34,13 +34,13 @@ Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in ass
 
 ## Arbeitsfläche einstellen
 
-Die Seitenzahl unten blendet die Seitenleiste ein oder aus. An ihrer Unterkante ziehen, um die Höhe und die Größe der Vorschaubilder zu ändern. Der Pfeil am rechten Rand öffnet oder schließt die Eigenschaften. Ihre Breite lässt sich an der linken Kante einstellen. Auf schmalen Bildschirmen sitzt das Menü unten und hat einen Griff an der Oberkante.
+Der Pfeil bei **Seiten** oben rechts blendet die Seitenleiste ein und aus. Auf schmalen Bildschirmen bleibt das Seitensymbol mit Pfeil sichtbar. Auch die Seitenzahl unten schaltet die Leiste um. An ihrer Unterkante ziehen, um die Höhe und die Größe der Vorschaubilder zu ändern. Der Pfeil am rechten Rand öffnet oder schließt die Eigenschaften. Ihre Breite lässt sich an der linken Kante einstellen. Auf schmalen Bildschirmen sitzt das Menü unten und hat einen Griff an der Oberkante.
 
 Ein Doppelklick auf einen Griff stellt die Standardgröße wieder her. Mit der Tastatur den Griff per Tab auswählen, mit den Pfeiltasten verschieben oder mit Enter zurücksetzen. Der Browser merkt sich die Aufteilung lokal und unabhängig von der Comicdatei.
 
 ## Seitenverwaltung
 
-Auf die Seitenzahl unten klicken oder **Ansicht → Seitenleiste ein-/ausblenden** wählen. Über die Vorschaubilder horizontal wischen oder mit dem Mausrad blättern. Antippen öffnet die Seite. Zum Sortieren mit der Maus die Miniatur oder mit dem Finger die Beschriftung darunter ziehen. Die Pfeile rechts verschieben die Auswahl. Das Plus unten hängt eine Seite an, das Blattsymbol oben fügt sie nach der Auswahl ein.
+Oben auf **Seiten** oder unten auf die Seitenzahl tippen. Alternativ **Ansicht → Seitenleiste ein-/ausblenden** wählen. Über die Vorschaubilder horizontal wischen oder mit dem Mausrad blättern. Antippen öffnet die Seite. Zum Sortieren mit der Maus die Miniatur oder mit dem Finger die Beschriftung darunter ziehen. Die Pfeile rechts verschieben die Auswahl. Das Plus unten hängt eine Seite an, das Blattsymbol oben fügt sie nach der Auswahl ein.
 
 Über **Einzelseiten** zu **Doppelseiten** wechseln. Mit Seite 1 rechts steht der Titel einzeln. Dann folgen die Paare 2 und 3, 4 und 5 usw. Eine letzte linke Seite steht als Rückseite einzeln. Die erste Seite kann unter Druckausgabe auch links beginnen. Die Paare ergeben sich aus der Reihenfolge. Zum Ändern der Zuordnung in der Einzelansicht Seiten verschieben oder eine Leerseite einfügen.
 

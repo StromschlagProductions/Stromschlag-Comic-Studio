@@ -1,6 +1,12 @@
 // Add the newest entry first. Its version also labels the title, menu bar and help.
 const studioReleases = [
   [
+    "0.8.1",
+    "Seitenvorschau per Pfeil",
+    "Oben rechts neben den Schriften öffnet und schließt „Seiten“ die Vorschauleiste. Der Pfeil bleibt auch bei geschlossener Leiste sichtbar. Auf kleinen Bildschirmen siehst du das Seitensymbol mit Pfeil.",
+    "Der Projekttitel passt sich an den freien Platz in der Kopfzeile an. So bleiben die Schaltflächen auch bei langen Titeln erreichbar.",
+  ],
+  [
     "0.8.0",
     "Effekte, Cover und Ebenenexport",
     "Unter Effekte Titel und Geräusche direkt auf die Seite setzen. Farbverlauf, Doppelkontur, Schatten, Tiefe, Perspektive, Bogen, Welle und Explosion kombinieren. Einzelne Buchstaben verschieben, drehen und skalieren. Eigene Vorlagen im Browser speichern.",

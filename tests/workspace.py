@@ -25,7 +25,20 @@ with sync_playwright() as pw:
             p.mouse.down()
             p.mouse.move(x+dx,y+dy,steps=6)
             p.mouse.up()
+    def check_strip(opened):
+        toggle=p.locator('#stripToggle')
+        assert toggle.is_visible() and toggle.get_attribute('aria-controls')=='pageStrip'
+        assert toggle.get_attribute('aria-expanded')==str(opened).lower()
+        assert toggle.get_attribute('aria-label')=='Seitenleiste '+('ausblenden' if opened else 'einblenden')
+        assert bool(box('#pageStrip'))==opened
+        assert toggle.locator('svg:last-child').evaluate('(el)=>getComputedStyle(el).transform!=="none"')==opened
+    check_strip(False)
+    p.tap('#stripToggle')
+    check_strip(True)
+    p.press('#stripToggle','Enter')
+    check_strip(False)
     p.click('#pages [data-act=pageOptions]')
+    check_strip(True)
     initial=box('[data-thumb]')['width']
     drag('#stripGrip',0,70)
     assert box('#pageStrip')['height']==210 and box('[data-thumb]')['width']>initial
@@ -34,12 +47,20 @@ with sync_playwright() as pw:
     p.click('#sideToggle')
     assert not box('#properties') and box('#stripGrip')
     p.click('#hideStrip')
-    assert not box('#pageStrip')
+    check_strip(False)
+    p.get_by_text('Ansicht',exact=True).click()
+    p.get_by_text('Seitenleiste ein-/ausblenden',exact=True).click()
+    check_strip(True)
+    assert box('#pageStrip')['height']==210
+    p.click('#stripToggle')
+    check_strip(False)
+    assert not box('#properties')
     p.click('#sideToggle')
     assert box('#properties')['width']==345
     p.click('#pages [data-act=pageOptions]')
     p.reload()
     p.wait_for_selector('#stripGrip')
+    check_strip(True)
     assert box('#properties')['width']==345 and box('#pageStrip')['height']==210
     drag('#stripGrip',0,-55,True)
     assert box('#pageStrip')['height']==155
@@ -49,6 +70,10 @@ with sync_playwright() as pw:
     assert box('#pageStrip')['height']==147
     p.set_viewport_size(dict(width=420,height=900))
     p.wait_for_function('sideGrip.getAttribute("aria-orientation")==="horizontal"')
+    p.tap('#stripToggle')
+    check_strip(False)
+    p.tap('#stripToggle')
+    check_strip(True)
     height=box('#properties')['height']
     drag('#sideGrip',0,40,True)
     assert box('#properties')['height']==height-40
@@ -59,5 +84,11 @@ with sync_playwright() as pw:
     p.set_viewport_size(dict(width=1024,height=768))
     p.wait_for_function('sideGrip.getAttribute("aria-orientation")==="vertical"')
     assert box('#properties')['width']==280
+    p.select_option('#scale','140')
+    for width in [1440,1024,981,768,375,320]:
+        p.set_viewport_size(dict(width=width,height=820))
+        check_strip(True)
+        assert box('#export')['x']+box('#export')['width']<=width+1
+        assert box('#title')['x']+box('#title')['width']<=box('.actions')['x']+1
     assert not errors,errors
     print('Resize with mouse, touch and keyboard, toggle, reload, reset and stacked layout passed')

@@ -106,9 +106,7 @@ svg {
   flex-shrink: 0;
 }
 #title {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  flex: 0 1 auto;
   font-size: 17px;
   gap: 12px;
   max-width: 31%;
@@ -123,7 +121,33 @@ svg {
   color: #686970;
 }
 .actions {
+  flex: none;
   gap: 5px;
+}
+#stripToggle {
+  gap: 6px;
+  min-height: 42px;
+  padding-inline: 8px;
+}
+#stripToggle svg:last-child {
+  width: 16px;
+  height: 16px;
+}
+#stripToggle[aria-expanded="true"] {
+  color: var(--accent);
+  background: #e0aa5a1a;
+}
+#stripToggle[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+@media (max-width: 540px) {
+  #stripToggle span {
+    display: none;
+  }
+  #stripToggle {
+    gap: 2px;
+    padding-inline: 4px;
+  }
 }
 i {
   height: 25px;
@@ -450,7 +474,6 @@ dialog button.wide {
     display: none;
   }
   #title {
-    left: 40%;
     max-width: 41%;
   }
   main {
@@ -514,7 +537,6 @@ dialog button.wide {
   }
   #title {
     font-size: 14px;
-    left: 36%;
     max-width: 35%;
   }
   #export {
@@ -625,7 +647,6 @@ header {
   padding: 0 19px;
 }
 #title {
-  left: 41%;
   max-width: 23%;
 }
 #title svg,
@@ -842,18 +863,25 @@ dialog.library:not([open]) {
   #quick {
     display: none;
   }
-  #title {
-    left: 40%;
-  }
 }
 @media (max-width: 1100px) and (min-width: 741px) {
   main {
     --nav-size: calc(85px * var(--ui));
   }
 }
+@media (max-width: 1150px) {
+  .actions.enlarged #export span,
+  .actions.enlarged i {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  header {
+    padding-inline: 6px;
+  }
+}
 @media (max-width: 980px) {
   #more button:first-of-type,
-  #more i,
   #hint,
   .brand div,
   .actions i,
@@ -861,7 +889,6 @@ dialog.library:not([open]) {
     display: none;
   }
   #title {
-    left: 35%;
     max-width: 42%;
   }
 }
@@ -959,7 +986,6 @@ dialog.library:not([open]) {
     display: block;
   }
   #title {
-    left: 42%;
     max-width: 24%;
   }
 }
