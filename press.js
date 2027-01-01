@@ -14,15 +14,55 @@ function pressOptions(p = doc.press) {
     left: p?.left === true,
   };
 }
-// Enlarge only the cover artwork into the bleed. Keep type at its original size.
+// Outside panels can extend beyond trim on a per-page basis. Work only on
+// export rectangles. Keep internal gutters, type positions and page data fixed.
+function printToEdge(p, o) {
+  return (
+    p.edgeBleed === true &&
+    o?.bleed > 0 &&
+    o.format !== "booklet" &&
+    (p.layout !== 6 || !!p.cuts?.[0])
+  );
+}
+function printFrames(p, o) {
+  const frames = rects(p);
+  if (!printToEdge(p, o)) return frames;
+  const margin = p.layout === 6 ? 0 : 34;
+  // Move the entire outer stroke past the bleed box, including ragged edges.
+  const pad = (o.bleed + o.binding) / mmUnit + (p.frameWidth ?? 6) + 1;
+  return frames.map((r) => {
+    if (r.poly) return r;
+    const [x, y, w, h] = r;
+    const left = x <= margin + 0.001 ? -pad : x;
+    const top = y <= margin + 0.001 ? -pad : y;
+    const right = x + w >= 1000 - margin - 0.001 ? 1000 + pad : x + w;
+    const bottom = y + h >= H - margin - 0.001 ? H + pad : y + h;
+    const out = [left, top, right - left, bottom - top];
+    out.source = r;
+    out.magnify = Math.max(out[2] / w, out[3] / h);
+    return out;
+  });
+}
+function paintPrintPanel(ctx, r, j, scratch) {
+  if (!r.source) return drawPanel(r, j, true, ctx, scratch);
+  const [x, y, w, h] = r.source;
+  ctx.save();
+  clipPanel(ctx, r);
+  ctx.translate(r[0] + r[2] / 2, r[1] + r[3] / 2);
+  ctx.scale(r.magnify, r.magnify);
+  ctx.translate(-x - w / 2, -y - h / 2);
+  drawPanel(r.source, j, true, ctx, scratch);
+  ctx.restore();
+}
 function coverZoom(i, o) {
   const sheet = doc.pages[i];
+  if (printToEdge(sheet, o)) return 1 + (2 * (o.bleed + o.binding)) / 210;
   return sheet?.layout === 6 && !sheet.cuts?.[0] && !sheet.panels[0].mask
     ? 1 + (2 * o.bleed) / 210
     : 1;
 }
 function pressGeometry(o, i) {
-  const extra = o.marks ? 6 : 0,
+  const extra = o.controlStrip ? 10 : o.marks ? 6 : 0,
     edge = o.bleed + extra;
   const right = (i % 2 === 0) !== o.left;
   const shift = doc.pages[i]?.layout === 6 ? 0 : right ? o.binding : -o.binding;
@@ -55,15 +95,30 @@ function pressCheck(o, indices) {
   for (const i of indices) {
     const sheet = doc.pages[i],
       { shift } = pressGeometry(o, i);
-    rects(sheet).forEach((r, j) => {
+    printFrames(sheet, o).forEach((r, j) => {
       const p = sheet.panels[j];
+      if (printToEdge(sheet, o)) {
+        if (r.poly)
+          notes.push([
+            i,
+            `Panel ${j + 1} · freie Kontur bleibt im ursprünglichen Rahmen`,
+          ]);
+        else if (r.magnify > 1.0001 && (!p.img || p.fit))
+          notes.push([i, `Panel ${j + 1} · Bildfüllung am Rand prüfen`]);
+      }
       if (!p.img) return;
       if (!assets[p.img]) {
         notes.push([i, `Panel ${j + 1} · Bild fehlt`]);
         return;
       }
-      const z = transform(p, r)[2];
-      const ppi = Math.floor(25.4 / (mmUnit * z * coverZoom(i, o)) + 1e-6);
+      const z = transform(p, r.source || r)[2];
+      const ppi = Math.floor(
+        25.4 /
+          (mmUnit *
+            z *
+            (r.magnify || (printToEdge(sheet, o) ? 1 : coverZoom(i, o)))) +
+          1e-6,
+      );
       min = Math.min(min, ppi);
       if (ppi < o.dpi) notes.push([i, `Panel ${j + 1} · ${ppi} ppi`]);
     });
@@ -111,15 +166,19 @@ function pressDialog() {
     ${field("binding", "Bundversatz (mm)", 5)}
     <label>Seite 1<select id="pressSide"><option>Rechts</option><option ${o.left ? "selected" : ""}>Links</option></select></label>
     ${toggle("marks", "Schnittmarken")}${toggle("guides", "Hilfslinien im Editor")}</div>
+    <label class="artBehind"><input id="edgeBleed" type="checkbox" ${pg().edgeBleed ? "checked" : ""} ${pg().layout === 6 && !pg().cuts?.[0] ? "disabled" : ""}>Außenpanels bis in den Beschnitt · Seite ${page + 1}</label>
     <div id="pressInfo"></div>
     <details id="pressNotes"><summary></summary><div></div></details>
     <button class="wide border" data-act="review">Gesamten Comic prüfen</button>
     ${productionUI(o)}
+    <details><summary>Druckkontrollstreifen · PDF</summary>
+    <label class="artBehind"><input id="controlStrip" type="checkbox" ${o.controlStrip ? "checked" : ""}>Passermarken, Farbfelder und Seiteninfo</label>
+    <p>Nur auf Wunsch der Druckerei. Reserviert 10 mm außerhalb des Beschnitts. Für vier Farbauszüge CMYK einschalten. Entfällt bei Broschüre und Browserdruck.</p></details>
     <button class="wide border" id="pressPreview">Doppelseiten ansehen</button>
     <button class="wide yellow" id="pressSave">PDF herunterladen</button>
     <button class="wide border" id="pressVector">PDF mit Vektorpfaden</button>
     <button class="wide border" id="pressPrint">Browserdruck · Vektorlettering</button>
-    <p>Standard-PDF als RGB-Rasterbild. Vektor-PDF mit Schriftpfaden für unterstützte Schriften. Browserdruck mit 300 ppi für Bilder, Maßstab 100 % wählen. Für CMYK oben ein Druckprofil laden.</p>
+    <p>Das erste PDF erhält die Schriftgestaltung als Bild. Für unterstützte Schriften gibt es Vektorpfade. Mit aktivem CMYK-Profil gelten die Druckfarben für beide PDFs. Browserdruck mit 100 % Maßstab und 300 ppi für Bilder.</p>
     </div><div id="spread" hidden></div>`,
   );
   const all = doc.pages.map((_, i) => i);
@@ -144,6 +203,7 @@ function pressDialog() {
       o.bleed,
       o.safe,
       o.binding,
+      pg().edgeBleed,
       o.left,
       $("#pressRange").selectedIndex,
     ].join("/");
@@ -153,7 +213,7 @@ function pressDialog() {
     }
     const { notes, min } = findings;
     $("#pressInfo").innerHTML =
-      `<strong>A4 · 210 × 297 mm</strong> · PDF ${+w.toFixed(2)} × ${+h.toFixed(2)} mm<br>Seite ${page + 1} ${right ? "rechts" : "links"} · ${Math.abs(shift)} mm nach ${right ? "rechts" : "links"}${o.bleed ? "<br>Der Beschnitt verwendet die Seitenfarbe. Beim ungeteilten Cover wird das Bild mit Zeichnungen dafür leicht vergrößert." : ""}${min < Infinity ? "<br>Niedrigste Bildauflösung · " + min + " ppi" : ""}`;
+      `<strong>A4 · 210 × 297 mm</strong> · PDF ${+w.toFixed(2)} × ${+h.toFixed(2)} mm<br>Seite ${page + 1} ${right ? "rechts" : "links"} · ${Math.abs(shift)} mm nach ${right ? "rechts" : "links"}${printToEdge(pg(), o) ? "<br>Rechteckige Außenpanels wachsen mit ihren Zeichnungen bis über die Schnittkante. Ausschnitt in der Doppelseite prüfen." : coverZoom(page, o) > 1 ? "<br>Das Coverbild füllt den Beschnitt automatisch." : o.bleed ? "<br>Der Beschnitt hat die Seitenfarbe." : pg().edgeBleed ? "<br>Für den Bildüberstand oben einen Beschnitt größer als 0 mm wählen." : ""}${min < Infinity ? "<br>Niedrigste Bildauflösung · " + min + " ppi" : ""}`;
     $("#pressNotes summary").textContent = notes.length
       ? `Druckprüfung · ${notes.length} Hinweise`
       : "Druckprüfung · keine Hinweise";
@@ -184,13 +244,34 @@ function pressDialog() {
     apply();
     spreadPreview(o);
   };
-  $("#press").oninput = update;
+  $("#edgeBleed").oninput = (e) => {
+    pg().edgeBleed = e.target.checked;
+  };
+  $("#press").oninput = (e) => {
+    if (
+      [
+        "pureK",
+        "iccInput",
+        "press-bleed",
+        "edgeBleed",
+        "press-binding",
+        "pressSide",
+      ].includes(e.target.id) ||
+      e.target.id.startsWith("folio") ||
+      e.target.id === "hideFolio"
+    ) {
+      const proof = $("#proofView");
+      proof.dataset.revision = String(+(proof.dataset.revision || 0) + 1);
+      proof.replaceChildren();
+    }
+    update();
+  };
   $("#press").onchange = (e) => {
     if (e.target.type === "number") {
       const k =
         { spine: "spine", folioFrom: "from", folioStart: "number" }[
           e.target.id
-        ] || e.target.id.slice(6);
+        ] || e.target.id.replace(/^press-/, "");
       e.target.value = o[k];
     }
     apply();
@@ -212,8 +293,9 @@ function pressDialog() {
       runPress(
         {
           ...o,
+          controlStrip: id !== "pressPrint" && o.controlStrip,
           vector: id === "pressVector",
-          icc: id === "pressSave" && $("#useICC").checked ? printICC : null,
+          icc: id !== "pressPrint" && $("#useICC").checked ? printICC : null,
         },
         pages,
         id !== "pressPrint",
@@ -254,7 +336,9 @@ async function runPress(o, pages, pdf) {
   } catch (error) {
     if (!job.cancelled) {
       if (o.vector) {
-        toast("Vektorpfade nicht verfügbar. Bitte Browserdruck verwenden.");
+        toast(
+          "Schrift nicht als Pfad verfügbar. Nutze das PDF ohne Vektorpfade.",
+        );
         return;
       }
       if (o.format || o.icc)
@@ -287,47 +371,67 @@ function onSheet(i, fn) {
     boxes = old;
   }
 }
-function sheetVector(i, items = doc.pages[i].items) {
+function sheetVector(i, items = doc.pages[i].items, options) {
   return onSheet(i, () => {
     const svg = $("#vector").cloneNode(false);
     svg.removeAttribute("id");
     const { bridges, letters } = letteringParts(items, true);
     svg.innerHTML =
-      panelFrames(true) +
+      panelFrames(true, printFrames(pg(), options)) +
       bridges +
       letters.map((svg, j) => `<g data-letter="${j}">${svg}</g>`).join("");
     return svg;
   });
 }
-function paintStrip(i, target, scratch, width, height, y) {
+function paintStrip(i, target, scratch, width, height, y, options, zoom = 1) {
   const c = target.getContext("2d", { willReadFrequently: true });
   c.resetTransform();
   c.fillStyle = doc.pages[i].paperColor || "#fff";
   c.fillRect(0, 0, width, target.height);
-  c.setTransform(width / 1000, 0, 0, height / H, 0, -y);
+  // Covers scale as a unit. Extended panels already have individual scales.
+  const extended = printToEdge(doc.pages[i], options);
+  const span = extended
+    ? zoom
+    : options?.trimPreview
+      ? 1 / coverZoom(i, options)
+      : 1;
+  const top = (height * (1 - 1 / span)) / 2;
+  const shift = options?.trimPreview
+    ? (pressGeometry(options, i).shift * width) / 210
+    : 0;
+  c.setTransform(
+    width / (1000 * span),
+    0,
+    0,
+    height / (H * span),
+    (width * (1 - 1 / span)) / 2 + shift,
+    top - y,
+  );
   onSheet(i, () =>
-    rects().forEach((r, j) => {
+    printFrames(pg(), options).forEach((r, j) => {
       if (
-        (r[1] * height) / H < y + target.height &&
-        ((r[1] + r[3]) * height) / H > y
+        top + (r[1] * height) / (H * span) < y + target.height &&
+        top + ((r[1] + r[3]) * height) / (H * span) > y
       )
-        drawPanel(r, j, true, c, scratch);
+        paintPrintPanel(c, r, j, scratch);
     }),
   );
   c.resetTransform();
   return c;
 }
 // Feed a single lossless image per page in strips to avoid a 35 MP canvas at 600 ppi.
-async function imageStream(i, dpi, job, paths, zoom, icc) {
+async function imageStream(i, dpi, job, paths, zoom, o) {
+  const { icc } = o;
   const width = Math.round((210 * zoom * dpi) / 25.4),
     height = Math.round((297 * zoom * dpi) / 25.4);
   const target = document.createElement("canvas"),
     scratch = document.createElement("canvas");
-  const svg = sheetVector(i);
+  const svg = sheetVector(i, undefined, o);
   if (!paths)
     await embedFonts(svg, new Set(doc.pages[i].items.flatMap(objectFonts)));
   svg.setAttribute("preserveAspectRatio", "none");
   svg.setAttribute("width", width);
+  const mask = !paths && icc && o.pureK !== false ? blackMask(svg) : null;
   const zip = new CompressionStream("deflate"),
     writer = zip.writable.getWriter();
   const result = new Response(zip.readable).blob();
@@ -337,7 +441,7 @@ async function imageStream(i, dpi, job, paths, zoom, icc) {
       checkJob(job, i);
       const h = Math.min(1024, height - y);
       target.height = scratch.height = h;
-      const c = paintStrip(i, target, scratch, width, height, y);
+      const c = paintStrip(i, target, scratch, width, height, y, o, zoom);
       svg.setAttribute("height", h);
       svg.setAttribute(
         "viewBox",
@@ -348,13 +452,8 @@ async function imageStream(i, dpi, job, paths, zoom, icc) {
         c.drawImage(vector, 0, 0);
       }
       const data = c.getImageData(0, 0, width, h).data;
-      for (let a = 0, b = 0; a < data.length; a += 4) {
-        data[b++] = data[a];
-        data[b++] = data[a + 1];
-        data[b++] = data[a + 2];
-      }
-      const rgb = new Uint8Array(data.buffer, 0, width * h * 3);
-      await writer.write(icc ? icc.convert(rgb) : rgb);
+      const coverage = mask && (await maskCoverage(mask, svg, scratch));
+      await writer.write(printPixels(data, icc, coverage));
     }
   } finally {
     target.width = scratch.width = 0;
@@ -400,14 +499,14 @@ async function buildPDF(o, indices, job) {
       const { i, x, y, scale, shift, zoom } = slot;
       if (i == null) continue;
       checkJob(job, i);
-      const paths = o.vector ? exportPaths(i) : null;
+      const paths = o.vector ? exportPaths(i, o) : null;
       const { width, height, bytes } = await imageStream(
         i,
         o.dpi,
         job,
         paths,
         zoom,
-        o.icc,
+        o,
       );
       const im = next++;
       const name = "Art" + j;
@@ -423,7 +522,7 @@ async function buildPDF(o, indices, job) {
           const ref = next++;
           object(
             ref,
-            `/Type /XObject /Subtype /Form /BBox [0 0 1000 ${H}] /Group << /S /Transparency /I true /CS /DeviceRGB >> /Resources << ${paths.resources} >>`,
+            `/Type /XObject /Subtype /Form /BBox [0 0 1000 ${H}] /Group << /S /Transparency /I true /CS /${o.icc ? "DeviceCMYK" : "DeviceRGB"} >> /Resources << ${paths.resources} >>`,
             stream,
           );
           refs += ` /Bubble${k} ${ref} 0 R`;
@@ -442,6 +541,8 @@ q ${pt(210 * scale * zoom)} 0 0 ${pt(297 * scale * zoom)} ${pt(x + shift - 105 *
 ${paths ? `${pt(0.21)} 0 0 -${pt(0.21)} ${pt(x + shift)} ${pt(y + 297)} cm\n${paths.content}` : ""} Q\n`;
     }
     content += pdfExtras(o, sheet, pt);
+    if (o.controlStrip && o.format !== "booklet")
+      content += controlMarks(o, sheet, pt);
     content +=
       (o.icc ? "0 0 0 1 K" : "0 G") +
       " 0.25 w\n" +
@@ -482,10 +583,10 @@ async function printPages(
     for (const i of indices) {
       checkJob(job, i);
       const { edge, extra, marks, shift } = pressGeometry(o, i);
-      paintStrip(i, target, scratch, 2480, 3508, 0);
+      paintStrip(i, target, scratch, 2480, 3508, 0, o, coverZoom(i, o));
       const sheet = document.createElement("div"),
         img = new Image(),
-        svg = sheetVector(i);
+        svg = sheetVector(i, undefined, o);
       img.src = target.toDataURL();
       const color = doc.pages[i].paperColor || "#fff";
       sheet.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 ${w} ${h}" style="position:absolute;inset:0"><rect x="${extra}" y="${extra}" width="${w - 2 * extra}" height="${h - 2 * extra}" fill="${color}"/>${marks.map(([x, y, u, v]) => `<path d="M${x} ${y}L${u} ${v}" stroke="black" stroke-width=".09"/>`).join("")}</svg>`;
@@ -495,13 +596,15 @@ async function printPages(
       trim.style.cssText = `position:absolute;overflow:hidden;left:${edge - bleed}mm;top:${edge - bleed}mm;width:${210 + 2 * bleed}mm;height:${297 + 2 * bleed}mm`;
       for (const el of [img, svg])
         el.style.cssText = `position:absolute;top:${bleed}mm;left:${shift + bleed}mm;width:210mm;height:297mm`;
+      if (printToEdge(doc.pages[i], o)) svg.style.overflow = "visible";
       img.style.transform = "scale(" + zoom + ")";
       trim.append(img, svg);
       sheet.append(trim);
-      if (folio(o, i))
+      const number = folioSVG(o, i);
+      if (number)
         sheet.insertAdjacentHTML(
           "beforeend",
-          `<svg viewBox="0 0 210 297" style="position:absolute;left:${edge}mm;top:${edge}mm;width:210mm;height:297mm">${folioSVG(o, i)}</svg>`,
+          `<svg viewBox="0 0 210 297" style="position:absolute;left:${edge}mm;top:${edge}mm;width:210mm;height:297mm">${number}</svg>`,
         );
       root.append(sheet);
       await img.decode();
@@ -539,17 +642,27 @@ function spreadPreview(o) {
       const { shift, right } = pressGeometry(o, i);
       labels.push(`S. ${i + 1} ${right ? "rechts" : "links"}`);
       const canvas = document.createElement("canvas"),
-        svg = sheetVector(i);
+        svg = sheetVector(i, undefined, o);
       canvas.width = scratch.width;
       canvas.height = scratch.height;
-      paintStrip(i, canvas, scratch, canvas.width, canvas.height, 0);
+      paintStrip(
+        i,
+        canvas,
+        scratch,
+        canvas.width,
+        canvas.height,
+        0,
+        o,
+        coverZoom(i, o),
+      );
       side.style.background = doc.pages[i].paperColor || "#fff";
       side.style.setProperty("--shift", (shift / 210) * 100 + "%");
       canvas.style.transform = "scale(" + coverZoom(i, o) + ")";
-      if (folio(o, i))
+      const number = folioSVG(o, i);
+      if (number)
         svg.insertAdjacentHTML(
           "beforeend",
-          `<g transform="scale(${1 / mmUnit})">${folioSVG(o, i)}</g>`,
+          `<g transform="scale(${1 / mmUnit}) translate(${-shift} 0)">${number}</g>`,
         );
       side.append(canvas, svg);
     }

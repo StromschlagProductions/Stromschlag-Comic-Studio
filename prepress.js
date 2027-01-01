@@ -47,13 +47,23 @@ async function loadPrinterProfile(file) {
   if (!forward || !reverse)
     throw Error("Profil unterstützt die Umrechnung nicht.");
   const convert = (data) => cms.cmsDoTransform(forward, data, data.length / 3);
-  const simulate = (data) =>
-    cms.cmsDoTransform(reverse, convert(data), data.length / 3);
-  simulate(new Uint8Array([0, 0, 0]));
+  const simulate = (plates) =>
+    cms.cmsDoTransform(reverse, plates, plates.length / 4);
+  simulate(convert(new Uint8Array([0, 0, 0])));
   return { name, bytes, convert, simulate };
 }
 function productionOptions(p) {
   return {
+    pureK: p?.pureK !== false,
+    controlStrip: p?.controlStrip === true,
+    folioFont: [0, 1, 2].includes(p?.folioFont) ? p.folioFont : 2,
+    folioInk: ["white", "auto"].includes(p?.folioInk) ? p.folioInk : "black",
+    folioTop: p?.folioTop === true,
+    folioSize: Number.isFinite(p?.folioSize) ? clamp(p.folioSize, 6, 24) : 10,
+    folioInset: Number.isFinite(p?.folioInset)
+      ? clamp(p.folioInset, 5, 90)
+      : 15,
+    folioGap: Number.isFinite(p?.folioGap) ? clamp(p.folioGap, 5, 90) : 7,
     numbers: ["outside", "center"].includes(p?.numbers) ? p.numbers : "off",
     from: Number.isInteger(p?.from) ? clamp(p.from, 1, 9999) : 1,
     number: Number.isInteger(p?.number) ? clamp(p.number, 1, 9999) : 1,
@@ -69,8 +79,15 @@ function productionUI(o) {
   return `<details id="production"><summary>Seitenzahlen, Umschlag & Broschüre</summary>
  <div class="pressGrid"><label>Seitenzahlen<select id="folio"><option value="off">Aus</option><option value="outside">Außen</option><option value="center">Mittig</option></select></label>
  <label>Ab Seite<input type="number" id="folioFrom" min="1" max="9999" value="${o.from}"></label>
- <label>Erste Nummer<input type="number" id="folioStart" min="1" max="9999" value="${o.number}"></label></div>
- <p>Für die PDF-Ausgabe und den Browserdruck. Cover bleiben ohne Zahl. Unten 7 mm Platz lassen.</p>
+ <label>Erste Nummer<input type="number" id="folioStart" min="1" max="9999" value="${o.number}"></label>
+ <label>Schrift<select id="folioFont"><option value="2">DM Sans</option><option value="0">Comic Neue</option><option value="1">Bangers</option></select></label>
+ <label>Größe (pt)<input id="folioSize" type="number" min="6" max="24" value="${o.folioSize}"></label>
+ <label>Farbe<select id="folioInk"><option value="black">Schwarz</option><option value="white">Weiß</option><option value="auto">Automatisch</option></select></label>
+ <label>Abstand außen (mm)<input type="number" id="folioInset" min="5" max="90" value="${o.folioInset}"></label>
+ <label>Abstand zum Rand (mm)<input type="number" id="folioGap" min="5" max="90" value="${o.folioGap}"></label>
+ <label><input id="folioTop" type="checkbox" ${o.folioTop ? "checked" : ""}> Oben platzieren</label>
+ <label><input id="hideFolio" type="checkbox" ${pg().hideFolio ? "checked" : ""}> Auf S. ${page + 1} ausblenden</label></div>
+ <p>Cover und ausgeblendete Seiten zählen mit. Automatisch wählt Schwarz oder Weiß nach der Helligkeit des Bildes an der Zahl.</p>
  <button class="wide border" id="booklet">Broschüre · A4 quer als PDF</button>
  <p>Alle Seiten in Falzreihenfolge, ergänzt auf ein Vielfaches von vier. Beidseitig an der kurzen Kante wenden, mittig falten. Start rechts, 5 mm Druckrand, keine Marken.</p>
  <h3>Umschlag</h3><div class="pressGrid">
@@ -84,12 +101,22 @@ function productionUI(o) {
  <p>Druckprofil der Druckerei auswählen. Die Datei bleibt in diesem Tab und wird in die CMYK-Ausgabe eingebettet. Verwende nur vertrauenswürdige, dafür freigegebene Profile.</p>
  <input id="iccInput" type="file" accept=".icc,.icm"><p id="iccInfo" role="status"></p>
  <label class="artBehind"><input id="useICC" type="checkbox"> PDF/X-4 mit CMYK für PDF und Umschlag</label>
- <button class="wide border" id="softProof">Farbvergleich · aktuelle Seite</button>
+ <label class="artBehind"><input id="pureK" type="checkbox" ${o.pureK ? "checked" : ""}>Schwarzes Lettering nur auf der Schwarzplatte</label>
+ <p>Gilt für reines Schwarz und das voreingestellte Studioschwarz in Text, Blasen und Rahmen. Bilder und Zeichnungen behalten die Profilumrechnung.</p>
+ <button class="wide border" id="softProof">Farbvergleich &amp; Farbauszüge · S. ${page + 1}</button>
  <div id="proofView"></div>
- <p>Relativ farbmetrisch mit Tiefenkompensation. Simulation ohne Papierweiß. Die CMYK-Ausgabe enthält auch Schrift als Bild. Vor Druck extern auf PDF/X-4 prüfen. Broschüre, Browserdruck und Vektor-PDF bleiben RGB.</p></details>`;
+ <p>Relativ farbmetrisch mit Tiefenkompensation. Simulation ohne Papierweiß. Vorschau der Seite als Raster, ohne Marken. PDF/X-4 vor der Abgabe extern prüfen. Broschüre und Browserdruck bleiben RGB.</p></details>`;
 }
 function getProduction() {
   return productionOptions({
+    pureK: $("#pureK").checked,
+    controlStrip: $("#controlStrip").checked,
+    folioSize: +$("#folioSize").value,
+    folioInset: +$("#folioInset").value,
+    folioGap: +$("#folioGap").value,
+    folioFont: +$("#folioFont").value,
+    folioInk: $("#folioInk").value,
+    folioTop: $("#folioTop").checked,
     numbers: $("#folio").value,
     from: +$("#folioFrom").value,
     number: +$("#folioStart").value,
@@ -106,7 +133,14 @@ function jacketPreview(o) {
       ? "Für den Umschlag sind mindestens zwei Seiten nötig."
       : `Endformat ${+(420 + o.spine).toFixed(1)} × 297 mm · plus ${o.bleed} mm Beschnitt`;
   if (doc.pages.length < 2) return;
-  const key = o.spine + "|" + o.spineText + "|" + o.spineColor;
+  const key = [
+    o.spine,
+    o.spineText,
+    o.spineColor,
+    o.bleed,
+    o.binding,
+    pg().edgeBleed,
+  ].join("|");
   if (el.dataset.key === key) return;
   el.dataset.key = key;
   el.replaceChildren();
@@ -139,8 +173,12 @@ function jacketPreview(o) {
       scratch = document.createElement("canvas");
     c.width = scratch.width = 420;
     c.height = scratch.height = 594;
-    paintStrip(i, c, scratch, 420, 594, 0);
-    side.append(c, sheetVector(i));
+    paintStrip(i, c, scratch, 420, 594, 0, {
+      ...o,
+      binding: 0,
+      trimPreview: true,
+    });
+    side.append(c, sheetVector(i, undefined, o));
     el.append(side);
   }
 }
@@ -153,16 +191,25 @@ function spineInk(o) {
 }
 function setupProduction(o, apply) {
   $("#folio").value = o.numbers;
+  $("#folioInk").value = o.folioInk;
+  $("#folioFont").value = o.folioFont;
+  $("#hideFolio").oninput = (e) => {
+    pg().hideFolio = e.target.checked;
+  };
   $("#production").ontoggle = () => jacketPreview(getCurrent());
-  const getCurrent = () => ({
-    ...o,
-    ...getProduction(),
-    bleed: +$("#press-bleed").value,
-  });
+  const getCurrent = () =>
+    pressOptions({
+      ...o,
+      ...getProduction(),
+      bleed: +$("#press-bleed").value,
+      binding: +$("#press-binding").value,
+      left: !!$("#pressSide").selectedIndex,
+    });
   const check = $("#useICC"),
     info = $("#iccInfo"),
     proof = $("#softProof"),
     input = $("#iccInput"),
+    vectorButton = $("#pressVector"),
     saveButton = $("#pressSave"),
     coverButton = $("#jacket");
   check.checked =
@@ -175,6 +222,10 @@ function setupProduction(o, apply) {
       printICC.enabled = check.checked;
       printICC.project = currentBook?.id;
     }
+    vectorButton.disabled = input.disabled;
+    vectorButton.textContent = check.checked
+      ? "PDF/X-4 · CMYK mit Vektorpfaden"
+      : "PDF mit Vektorpfaden";
     saveButton.disabled = input.disabled;
     coverButton.disabled = input.disabled || doc.pages.length < 2;
     coverButton.textContent = check.checked
@@ -204,6 +255,7 @@ function setupProduction(o, apply) {
       status(e.message);
     } finally {
       input.disabled = false;
+      vectorButton.disabled = false;
       saveButton.disabled = false;
       coverButton.disabled = doc.pages.length < 2;
       input.value = "";
@@ -213,11 +265,12 @@ function setupProduction(o, apply) {
     const target = $("#proofView");
     proof.disabled = true;
     try {
-      await showProof(target, page, printICC);
+      target.textContent = "Farbauszüge werden berechnet …";
+      await showProof(target, page, printICC, getCurrent());
     } catch {
       target.textContent = "Farbvergleich nicht verfügbar.";
     } finally {
-      proof.disabled = false;
+      proof.disabled = !printICC;
     }
   };
   for (const name of ["booklet", "jacket"])
@@ -236,34 +289,91 @@ function setupProduction(o, apply) {
       );
     };
 }
-async function showProof(target, i, icc) {
+async function showProof(target, i, icc, o) {
   const c = document.createElement("canvas"),
-    scratch = document.createElement("canvas");
-  c.width = scratch.width = 600;
-  c.height = scratch.height = 849;
-  const ctx = paintStrip(i, c, scratch, 600, 849, 0),
-    svg = sheetVector(i);
-  svg.setAttribute("width", 600);
-  svg.setAttribute("height", 849);
+    scratch = c.cloneNode();
+  const w = (c.width = scratch.width = 800),
+    h = (c.height = scratch.height = Math.round((w * 297) / 210));
+  const ctx = paintStrip(i, c, scratch, w, h, 0, { ...o, trimPreview: true });
+  const svg = sheetVector(i, undefined, o);
+  svg.setAttribute("width", w);
+  svg.setAttribute("height", h);
+  const { shift } = pressGeometry(o, i);
+  svg.innerHTML = `<g transform="translate(${shift / mmUnit} 0)">${svg.innerHTML}</g><g transform="scale(${1 / mmUnit})">${folioSVG(o, i)}</g>`;
+  const key = target.dataset.revision;
   await embedFonts(svg, new Set(doc.pages[i].items.flatMap(objectFonts)));
-  ctx.drawImage(await decodeVector(svg), 0, 0);
-  const proof = c.cloneNode(),
-    image = ctx.getImageData(0, 0, 600, 849),
-    data = image.data;
-  const rgb = new Uint8Array((data.length / 4) * 3);
-  for (let j = 0, k = 0; j < data.length; j += 4) {
-    rgb[k++] = data[j];
-    rgb[k++] = data[j + 1];
-    rgb[k++] = data[j + 2];
+  const original = await decodeVector(svg);
+  const mask = o.pureK && blackMask(svg);
+  const print = c.cloneNode(),
+    printContext = print.getContext("2d");
+  printContext.drawImage(c, 0, 0);
+  printContext.drawImage(mask ? await decodeVector(svg) : original, 0, 0);
+  ctx.drawImage(original, 0, 0);
+  const image = printContext.getImageData(0, 0, w, h);
+  const plates = printPixels(
+    image.data,
+    icc,
+    mask && (await maskCoverage(mask, svg, scratch)),
+  );
+  const result = icc.simulate(plates);
+  function output(label, channel) {
+    const canvas = c.cloneNode(),
+      dest = canvas.getContext("2d");
+    for (let j = 0, k = 0; j < plates.length; j += 4) {
+      for (let n = 0; n < 3; n++)
+        image.data[j + n] =
+          channel == null ? result[k++] : 255 - plates[j + channel];
+      image.data[j + 3] = 255;
+    }
+    dest.putImageData(image, 0, 0);
+    canvas.setAttribute("aria-label", label);
+    return canvas;
   }
-  const result = icc.simulate(rgb);
-  for (let j = 0, k = 0; j < data.length; j += 4) {
-    data[j] = result[k++];
-    data[j + 1] = result[k++];
-    data[j + 2] = result[k++];
+  if (key !== target.dataset.revision || !target.isConnected) return;
+  const caption = (text) => {
+    const span = document.createElement("span");
+    span.textContent = text;
+    return span;
+  };
+  target.replaceChildren(
+    c,
+    output("Drucksimulation"),
+    caption("Original"),
+    caption("Drucksimulation"),
+  );
+  const controls = document.createElement("div");
+  controls.className = "plates";
+  const plate = output("Schwarz", 3);
+  const names = ["Cyan", "Magenta", "Gelb", "Schwarz"];
+  const view = document.createElement("div");
+  view.className = "plateView";
+  view.append(plate);
+  for (const [j, label] of names.entries()) {
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.setAttribute("aria-pressed", j === 3);
+    button.onclick = () => {
+      for (const b of controls.children)
+        b.setAttribute("aria-pressed", b === button);
+      view.replaceChildren(output(label, j));
+    };
+    controls.append(button);
   }
-  proof.getContext("2d").putImageData(image, 0, 0);
-  target.replaceChildren(c, proof, "Original", "Drucksimulation");
+  view.tabIndex = 0;
+  view.setAttribute("role", "button");
+  view.setAttribute("aria-label", "Farbauszug vergrößern oder verkleinern");
+  view.onclick = () =>
+    view.setAttribute("aria-pressed", view.classList.toggle("enlarged"));
+  view.onkeydown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      view.click();
+    }
+  };
+  const hint = document.createElement("p");
+  hint.textContent =
+    "Dunkel bedeutet viel Farbe auf der gewählten Platte. Zum Vergrößern antippen.";
+  target.append(controls, view, hint);
 }
 
 // Millimetre coordinates measured from the bottom left of the output sheet.
@@ -340,18 +450,45 @@ function folio(o, i) {
     o.numbers === "off" ||
     i + 1 < o.from ||
     doc.pages[i].layout === 6 ||
+    doc.pages[i].hideFolio ||
     o.format === "jacket"
   )
     return null;
   const right = (i % 2 === 0) !== (o.format !== "booklet" && o.left);
-  return {
-    text: String(o.number + i + 1 - o.from),
-    x: o.numbers === "center" ? 105 : right ? 195 : 15,
-  };
+  const text = String(o.number + i + 1 - o.from);
+  const size = ((o.folioSize || 10) * 25.4) / 72;
+  const font = o.folioFont ?? 2;
+  const half = (fxFonts.get(font)?.getAdvanceWidth(text, size) || 0) / 2;
+  const inset = Math.max(o.folioInset || 15, half + 1);
+  const x = o.numbers === "center" ? 105 : right ? 210 - inset : inset;
+  const gap = o.folioGap || 7,
+    y = o.folioTop ? gap : 297 - gap;
+  const white =
+    o.folioInk === "auto"
+      ? darkUnderNumber(i, o, x, y)
+      : o.folioInk === "white";
+  return { x, y, text, font, size, white };
 }
-function typePath(text, size) {
-  const font = fxFonts.get(2);
-  if (!font || Array.from(text).some((ch) => !hasMappedGlyph(font, ch)))
+function darkUnderNumber(i, o, x, y) {
+  const c = document.createElement("canvas"),
+    scratch = c.cloneNode();
+  c.width = scratch.width = 210;
+  c.height = scratch.height = 5;
+  const preview = o.format === "booklet" ? { ...o, binding: 0, bleed: 0 } : o;
+  const ctx = paintStrip(i, c, scratch, 210, 297, Math.round(y) - 2, {
+    ...preview,
+    trimPreview: true,
+  });
+  const data = ctx.getImageData(clamp(Math.round(x) - 3, 0, 203), 0, 7, 5).data;
+  let brightness = 0;
+  for (let j = 0; j < data.length; j += 4)
+    brightness += data[j] * 0.299 + data[j + 1] * 0.587 + data[j + 2] * 0.114;
+  return brightness < 35 * 145;
+}
+function typePath(text, size, face = 2) {
+  const font = fxFonts.get(face);
+  if (!font) throw Error("Schrift für den Aufdruck fehlt.");
+  if (Array.from(text).some((ch) => !hasMappedGlyph(font, ch)))
     throw Error("Rückentitel enthält nicht unterstützte Zeichen.");
   const width = font.getAdvanceWidth(text, size);
   return font.getPath(text, -width / 2, size * 0.34, size).toPathData(4);
@@ -359,23 +496,34 @@ function typePath(text, size) {
 function folioSVG(o, i) {
   const n = folio(o, i);
   return n
-    ? `<path d="${typePath(n.text, 3.5)}" transform="translate(${n.x} 290)" fill="black" stroke="white" stroke-width=".34" paint-order="stroke"/>`
+    ? `<path d="${typePath(n.text, n.size, n.font)}" transform="translate(${n.x} ${n.y})" fill="${n.white ? "#ffffff" : "#000000"}" stroke="${n.white ? "#000000" : "#ffffff"}" stroke-width=".34" paint-order="stroke"/>`
     : "";
 }
-function pdfColor(color, icc) {
+function pdfComponents(color, icc) {
   const rgb = new Uint8Array(
     color
       .slice(1)
       .match(/../g)
       .map((s) => parseInt(s, 16)),
   );
-  return (
-    Array.from(icc ? icc.convert(rgb) : rgb, (n) => (n / 255).toFixed(5)).join(
-      " ",
-    ) + (icc ? " k" : " rg")
-  );
+  return Array.from(icc ? icc.convert(rgb) : rgb, (n) =>
+    (n / 255).toFixed(5),
+  ).join(" ");
 }
-function pdfLabel(o, text, size, x, y, pt, rotate = false, white = false) {
+function pdfColor(color, icc) {
+  return pdfComponents(color, icc) + (icc ? " k" : " rg");
+}
+function pdfLabel(
+  o,
+  text,
+  size,
+  x,
+  y,
+  pt,
+  rotate = false,
+  white = false,
+  face = 2,
+) {
   const scale = pt(1);
   const matrix = rotate ? `0 -${scale} -${scale} 0` : `${scale} 0 0 -${scale}`;
   const ink = o.icc
@@ -385,8 +533,15 @@ function pdfLabel(o, text, size, x, y, pt, rotate = false, white = false) {
     : white
       ? "1 g"
       : "0 g";
-  const path = pdfPath(typePath(text, size));
-  return `q ${matrix} ${pt(x)} ${pt(y)} cm ${ink} ${rotate ? "" : (o.icc ? "0 0 0 0 K" : "1 G") + " .34 w 1 j " + path + "S"} ${path} f Q\n`;
+  const path = pdfPath(typePath(text, size, face));
+  const outline = o.icc
+    ? white
+      ? "0 0 0 1 K"
+      : "0 0 0 0 K"
+    : white
+      ? "0 G"
+      : "1 G";
+  return `q ${matrix} ${pt(x)} ${pt(y)} cm ${ink} ${rotate ? "" : outline + " .34 w 1 j " + path + "S"} ${path} f Q\n`;
 }
 function pdfExtras(o, s, pt) {
   let content = "";
@@ -415,15 +570,18 @@ function pdfExtras(o, s, pt) {
       content += pdfLabel(
         o,
         n.text,
-        3.5 * slot.scale,
+        n.size * slot.scale,
         slot.x + n.x * slot.scale,
-        slot.y + 7 * slot.scale,
+        slot.y + (297 - n.y) * slot.scale,
         pt,
+        false,
+        n.white,
+        n.font,
       );
   }
   return content;
 }
-// PDF/X-4 (PDF 1.6), flattened CMYK artwork, one embedded output intent.
+// PDF/X-4 (PDF 1.6), CMYK artwork and optional vector paths, one embedded output intent.
 // Keep all variable-length UTF-8 data inside byte-counted streams.
 function pdfXHeader(icc, object) {
   const iso = new Date().toISOString().slice(0, 19) + "Z";

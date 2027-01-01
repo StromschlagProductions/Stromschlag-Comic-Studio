@@ -2591,7 +2591,7 @@ aside .artBehind input[type="checkbox"] {
 #jacketPreview {margin-top:14px;display:flex;align-items:stretch;container-type:inline-size}
 #jacketPreview svg {position:absolute;inset:0;width:100%;height:100%}
 #proofView {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;text-align:center;font-size:13px}
-#proofView canvas {height:auto}
+#proofView canvas {height:auto;touch-action:auto}
 .manageTools,.manageRow {display:flex;gap:6px;align-items:center;margin:10px 0}
 .manageTools button:not(:first-child) {width:42px;flex:none}
 .manageRow {border-bottom:1px solid var(--line);padding-bottom:8px}
@@ -3346,3 +3346,10 @@ body:has(#status[data-warning]) #web-update-notice .save-warning {display:block}
 }
 #web-update-notice button:hover {background:#343e48}
 @media print {#web-update-notice {display:none}}
+#proofView :is(.plates,.plateView,p) {grid-column:1/-1}
+#proofView .plates {display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.plates button {flex:1;padding:7px;font-size:14px;border:1px solid var(--line)}
+.plates [aria-pressed=true] {color:var(--accent);border-color:currentColor}
+#proofView .plateView {overflow:auto;max-height:46vh;cursor:zoom-in}
+#proofView .plateView.enlarged {cursor:zoom-out}
+#proofView .enlarged canvas {width:800px;max-width:none}

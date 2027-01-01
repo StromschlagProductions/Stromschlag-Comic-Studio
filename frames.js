@@ -82,9 +82,9 @@ function frameSVG(r, style, weight, color, index) {
   return rect(color, weight);
 }
 
-function panelFrames(clean) {
+function panelFrames(clean, frames = rects()) {
   const { frameWidth = 6, frameStyle = 0 } = pg();
-  return rects()
+  return frames
     .map((r, i) => {
       const selected = !clean && (mode === "Bilder" || mode === artMode) && pi === i;
       return (

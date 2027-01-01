@@ -141,7 +141,7 @@ function touchesFrame(obj, frame, width) {
 }
 function reviewSheet(i, notes, o) {
   onSheet(i, () => {
-    const frames = rects(),
+    const frames = printFrames(pg(), o),
       balloons = [];
     const add = (j, message) => notes.push([i, message, j]);
     frames.forEach((r, k) => {

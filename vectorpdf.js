@@ -74,8 +74,9 @@ function shapePath(el) {
       throw Error(el.localName);
   }
 }
-function exportPaths(index) {
-  const svg = sheetVector(index);
+function exportPaths(index, options = {}) {
+  const { icc, pureK = true } = options;
+  const svg = sheetVector(index, undefined, options);
   svg.style.cssText =
     "position:fixed;left:-2000px;top:0;width:1000px;height:" +
     H +
@@ -87,12 +88,15 @@ function exportPaths(index) {
   const forms = [],
     gradients = [],
     alpha = [];
-  const rgb = (s) =>
-    s
-      .slice(1)
-      .match(/../g)
-      .map((c) => (parseInt(c, 16) / 255).toFixed(5))
-      .join(" ");
+  const colors = new Map();
+  function colorValues(s) {
+    if (!colors.has(s)) {
+      const values =
+        icc && pureK && isPrintBlack(s) ? "0 0 0 1" : pdfComponents(s, icc);
+      colors.set(s, values);
+    }
+    return colors.get(s);
+  }
   function walk(el, parent = {}) {
     if (el.localName === "defs") return;
     const get = (k) => el.getAttribute(k);
@@ -180,20 +184,20 @@ function exportPaths(index) {
         }
         const line =
           stroke && stroke !== "none" && weight
-            ? `${rgb(stroke)} RG ${weight} w\n${path}S\n`
+            ? `${colorValues(stroke)} ${icc ? "K" : "RG"} ${weight} w\n${path}S\n`
             : "";
         if (props["paint-order"] === "stroke") content += line;
         if (fill.startsWith("url(")) {
           const stops = svg.querySelector(fill.slice(4, -1)).children;
           const bounds = el.getBBox();
           gradients.push(
-            `/G${seq} << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [0 ${precise(bounds.y)} 0 ${precise(bounds.y + bounds.height)}] /Function << /FunctionType 2 /Domain [0 1] /C0 [${rgb(stops[0].getAttribute("stop-color"))}] /C1 [${rgb(stops[1].getAttribute("stop-color"))}] /N 1 >> /Extend [true true] >>`,
+            `/G${seq} << /ShadingType 2 /ColorSpace /${icc ? "DeviceCMYK" : "DeviceRGB"} /Coords [0 ${precise(bounds.y)} 0 ${precise(bounds.y + bounds.height)}] /Function << /FunctionType 2 /Domain [0 1] /C0 [${colorValues(stops[0].getAttribute("stop-color"))}] /C1 [${colorValues(stops[1].getAttribute("stop-color"))}] /N 1 >> /Extend [true true] >>`,
           );
           content += "q\n" + path + "W n /G" + seq++ + " sh Q\n";
         } else if (fill !== "none")
           content +=
-            rgb(fill) +
-            " rg\n" +
+            colorValues(fill) +
+            (icc ? " k\n" : " rg\n") +
             path +
             (get("fill-rule") === "evenodd" ? "f*" : "f") +
             "\n";

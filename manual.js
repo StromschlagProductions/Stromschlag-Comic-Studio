@@ -124,7 +124,11 @@ function manualDialog() {
       "Das Standard-PDF enthält RGB-Bildseiten. Pfade eignen sich für unterstütztes Lettering im Vektor-PDF. Kontrolliere komplexe Schriften in der PDF-Datei. Für eine einzelne Seite mit Ebenen wähle PSD.",
       "Unter <b>Exportieren</b> kannst du die aktuelle Seite als PNG oder als PSD mit Pixelebenen speichern. Unter <b>Panels als PNG oder PSD</b> auf ein Vorschaubild tippen oder alle Panels dieser Seite als ZIP laden. Rahmen, Lettering und Papier lassen sich separat weglassen. Texte werden am Panelrand abgeschnitten.",
       "Für <b>CMYK</b> das ICC-Ausgabeprofil der Druckerei in diesem Tab laden. Vergleiche die aktuelle Seite mit der Simulation. Sie zeigt die angenäherte Farbwiedergabe ohne Papierweiß. Für eine verbindliche Beurteilung braucht es einen kalibrierten Monitor oder einen Andruck.",
-      "Prüfe vor dem Download, dass der Knopf <b>PDF/X-4 · CMYK</b> anzeigt. Diese Ausgabe enthält die Seite einschließlich Lettering als Bild und bettet das Druckprofil ein. Sehr feine schwarze Schrift kann aus mehreren Druckfarben aufgebaut sein. Vor der Auflage PDF/X-Konformität, Farbauftrag und Passer mit der Druckerei prüfen.",
+      "Prüfe vor dem Download, dass der Knopf <b>PDF/X-4 · CMYK</b> anzeigt. Das ICC-Profil wird eingebettet. Für unterstützte Schriften kannst du Vektorpfade wählen. Bei speziellen Zeichenvarianten ist das CMYK-PDF mit gerasterter Schrift oft die bessere Wahl.",
+      "Mit <b>Schwarzes Lettering nur auf der Schwarzplatte</b> bleiben schwarze Schrift und Konturen auf weißem Grund frei von Buntfarben. Öffne <b>Farbvergleich &amp; Farbauszüge</b>. Tippe nacheinander Cyan, Magenta und Gelb an. Die schwarze Schrift in einer weißen Blase sollte dort verschwinden und unter Schwarz deutlich zu sehen sein. Tippe zum Vergrößern auf den Auszug.",
+      "Für ein randloses Bild gib den Beschnitt in Millimetern ein. Schalte <b>Außenpanels bis in den Beschnitt</b> auf der gewünschten Seite ein. Prüfe den Ausschnitt in der Doppelseitenansicht. Freie Panelkonturen behalten ihre Form. Bei einem ungeteilten Cover wächst das Bild automatisch mit.",
+      "Unter <b>Seitenzahlen, Umschlag &amp; Broschüre</b> kannst du die Nummer auf einer Seite ausblenden, ohne die weiteren Seiten umzunummerieren. Die automatische Farbe folgt der Bildhelligkeit an der Zahl.",
+      "Den <b>Druckkontrollstreifen</b> und die Schnittmarken nur auf Wunsch der Druckerei zuschalten. Vor der Auflage PDF/X-Konformität, Farbauftrag und Passer mit der Druckerei prüfen.",
     ],
     [
       "Umschlag und Broschüre",

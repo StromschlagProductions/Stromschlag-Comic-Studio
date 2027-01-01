@@ -1,6 +1,15 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "1.3",
+    "Druckvorbereitung und Farbauszüge",
+    "Unter Exportieren → Druckausgabe & PDF → CMYK & PDF/X-4 kannst du das ICC-Profil deiner Druckerei laden. Schwarzes Lettering landet standardmäßig nur auf der Schwarzplatte. Für geeignete Schriften kannst du auch im CMYK-PDF Vektorpfade wählen.",
+    "Vergleiche die Seite mit der Drucksimulation und prüfe Cyan, Magenta, Gelb und Schwarz einzeln. Tippe auf einen Auszug zum Vergrößern.",
+    "Für randlose Innenseiten wählst du einen Beschnitt und aktivierst auf der betreffenden Seite „Außenpanels bis in den Beschnitt“. Prüfe den neuen Bildausschnitt in der Doppelseite.",
+    "Seitenzahlen lassen sich oben oder unten platzieren, gestalten und auf einzelnen Seiten ausblenden. Die automatische Farbe richtet sich nach dem Untergrund.",
+    "Auf Wunsch der Druckerei kannst du Passermarken, Farbfelder und Seiteninfos außerhalb des Beschnitts ergänzen.",
+  ],
+  [
     "1.2",
     "Lettering und Werkzeugwahl",
     "In der Auswahl markierst du eine Blase mit einem Klick. Entf löscht sie. Doppelklick, Doppeltipp oder F2 öffnet den Text. Ein Klick daneben hebt die Auswahl auf und lässt das Bild an seinem Platz.",
