@@ -1,6 +1,11 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "0.9.19",
+    "Blitz-Bleistift als App-Symbol",
+    "Wenn du Comic Studio zum Home-Bildschirm hinzufügst, erhält die Verknüpfung das Logo mit dem goldenen Ring. Falls du noch ein S siehst, lege die Verknüpfung neu an.",
+  ],
+  [
     "0.9.18",
     "Lettering, Geräuschtexte und flüssigere Panelbearbeitung",
     "Vergleiche Zeilenumbrüche direkt an der Blase. Die Schriftbibliothek zeigt OpenType-Varianten und druckt A4-Proben mit fünf Schriftgrößen. Das maximierte Fenster reagiert zuverlässiger auf schnelles Antippen.",

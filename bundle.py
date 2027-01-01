@@ -4,7 +4,12 @@ from base64 import b64encode
 import sys
 def embed(name, mime):
     return 'data:' + mime + ';base64,' + b64encode(Path(name).read_bytes()).decode()
-html = Path('index.html').read_text().replace('?v=0918','').replace('assets/blitzstift-ring.svg',embed('assets/blitzstift-ring.svg','image/svg+xml'))
+html = Path('index.html').read_text().replace('?v=0919','').replace('assets/blitzstift-ring.svg',embed('assets/blitzstift-ring.svg','image/svg+xml'))
+# The offline document has no server or app scope. Embed its icons directly.
+html = html.replace('  <link rel="manifest" href="comic-studio.webmanifest" />', '')
+for size in (32, 180, 192):
+    icon = f'assets/blitzstift-{size}.png'
+    html = html.replace(icon, embed(icon, 'image/png'))
 css = Path('style.css').read_text()
 for f in Path('assets').glob('*.ttf'):
     css = css.replace(str(f), embed(f, 'font/ttf'))
