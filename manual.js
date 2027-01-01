@@ -38,6 +38,9 @@ function manualDialog() {
           text(117, 49, "Alles bereit?"),
       ),
       "Ziehe eine Sprechblase von Ecke zu Ecke auf und tippe den Text direkt ein. Das Werkzeug bleibt aktiv. Ziehe die nächste Blase auf einer freien Stelle über dem Bild auf. Die Seitengriffe verändern nur eine Richtung. Ziehe am gelben Punkt die Spitze zum Sprecher. Die Verlängerung soll auf den Mund weisen, bei Gedanken auf den Kopf. Der blaue Griff biegt den Schweif. Zum Verbinden ziehe die Spitze in eine zweite Blase. Für eine gebogene Verbindung wähle an der Ausgangsblase <b>Steg → Gebogen</b>. Mit <b>Krümmung</b> bestimmst du, wie weit und in welche Richtung sich der Steg biegt. Ziehe zum Lösen den gelben Griff aus dem Steg heraus.",
+      "Mit <b>Dialog teilen</b> verteilst du einen längeren Text auf zwei oder drei verbundene Blasen. Die Vorschau berücksichtigt Satzzeichen und zusammengehaltene Wörter. Wähle die Anordnung und entscheide, ob beim Ziehen Text mitwandern soll.",
+      "Bei vorhandenen Stegen kannst du an der ersten Blase <b>Textfluss einschalten</b>. Ziehe den Rahmen kleiner, um Wörter weiterzugeben, oder größer, um sie zurückzuholen. Jede Blase behält mindestens eine Wortgruppe. Eine gesperrte oder ausgeblendete Blase unterbricht den Textfluss.",
+      "Mit <b>Ansicht → Lesereihenfolge anzeigen</b> prüfst du den Weg durch deine Seite. Der Vorschlag folgt den Panels und darin von oben nach unten, bei ähnlicher Höhe von links nach rechts. Die Hilfslinien erscheinen nur im Editor.",
       "Mit <b>Auswahl</b> markierst du die Blase mit einem Tipp. <b>Entf</b> löscht sie. Doppeltippen, Doppelklicken oder <b>F2</b> öffnet den Text. Tippe daneben, um die Auswahl aufzuheben. Für den Bildausschnitt wählst du <b>Bilder</b>.",
       "Beim Schreiben kannst du eine Markierung mit <b>Wort</b> auf ganze Wörter erweitern. Markiere etwa „Dr. Müller“ und tippe auf <b>Zusammenhalten</b>. Der Name bleibt in einer Zeile. Mit <b>Umbruch erlauben</b> löst du die Bindung wieder.",
       "Neue Blasen richten den Dialog an den sichtbaren Ober- und Unterkanten der Buchstaben aus. Bei älteren Blasen kannst du unter <b>Typografie &amp; Abstände</b> die Option <b>Text optisch zentrieren</b> einschalten.",
@@ -70,6 +73,8 @@ function manualDialog() {
     [
       "Lettering-Editor",
       "",
+      "Über <b>Bearbeiten → Lettering vergleichen</b> kannst du auf der aktuellen Seite Schrift und Blasenstil testen. Zoome in eine Vorschau und verschiebe den Ausschnitt, um beide Fassungen an derselben Stelle zu prüfen. Erst <b>Übernehmen</b> ändert die Seite.",
+      "Beim Vergleichen und beim Schriftwechsel im Editor gleicht <b>Buchstabenhöhe angleichen</b> die Höhe typischer Großbuchstaben über die Punktgröße an. Die Breite und damit der Umbruch können sich trotzdem ändern.",
       "Öffne <b>Bearbeiten → Lettering-Editor</b> oder drücke <b>Umschalt + L</b>. Wähle einen Text in der Liste oder auf der Vorschauseite. <b>Detail</b> vergrößert den Ausschnitt. Über <b>Zur Seite</b> kommst du zur Platzierung im Comic.",
       "Im Reiter <b>Text</b> änderst du den Comic direkt. Der Skripttext bleibt erhalten. Markiere ein Wort für Fett, Kursiv oder Farbe. Ohne Markierung gelten die Einstellungen für den ganzen Text. Die Pfeile neben dem Schriftnamen wechseln die Familie. <b>Strg + Enter</b> springt zum nächsten Text, mit Umschalt zum vorherigen.",
       "Bei <b>Ersetzen</b> oder <b>Schriftwechsel</b> wählst du den Umfang über die Filter nach Seite, Auswahl, Textart und gegebenenfalls Rolle. Prüfe die Vorschau und entferne bei Bedarf einzelne Häkchen. Gesperrte und ausgeblendete Texte bleiben erhalten. Erst <b>Übernehmen</b> ändert den Comic. Der linke Rückgängig-Pfeil nimmt den ganzen Vorgang zurück.",

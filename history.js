@@ -1,6 +1,14 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "1.4",
+    "Dialoge teilen und Lettering vergleichen",
+    "Wähle eine Sprechblase und dann „Dialog teilen“. Prüfe in der Vorschau, ob zwei oder drei verbundene Blasen besser passen. Die letzte Spitze bleibt beim Sprecher.",
+    "Schalte den Textfluss an einer Verbindung ein. Ziehe die erste Blase kleiner oder größer, um Wörter bei gleicher Schriftgröße zwischen den Blasen zu verschieben. Hervorhebungen und einzelne Zeichenanpassungen wandern mit.",
+    "Unter Ansicht → Lesereihenfolge anzeigen siehst du einen Vorschlag für die Blickführung. Die Nummern und Linien erscheinen nur im Editor.",
+    "Unter Bearbeiten → Lettering vergleichen siehst du Original und Vorschlag nebeneinander. Probiere Schrift und Blasenstil auf der ganzen Seite oder für die Auswahl aus. Der optische Größenabgleich steht auch beim Schriftwechsel im Lettering-Editor zur Verfügung.",
+  ],
+  [
     "1.3",
     "Druckvorbereitung und Farbauszüge",
     "Unter Exportieren → Druckausgabe & PDF → CMYK & PDF/X-4 kannst du das ICC-Profil deiner Druckerei laden. Schwarzes Lettering landet standardmäßig nur auf der Schwarzplatte. Für geeignete Schriften kannst du auch im CMYK-PDF Vektorpfade wählen.",

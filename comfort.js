@@ -361,10 +361,10 @@ function paintFormat(hit) {
     delete b.tx2;
     delete b.ty2;
     if (b.shape === 2) delete b.tailMode;
-    else delete b.link;
+    else disconnectBalloon(b);
   }
   if (ok.includes("tail") && b.tailMode === 5) {
-    delete b.link;
+    disconnectBalloon(b);
     offPanel(b);
   }
   snapDock(b);

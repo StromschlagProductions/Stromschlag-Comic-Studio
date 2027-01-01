@@ -559,7 +559,7 @@ function proAction(v, b) {
     if (b.tailMode === 5) b.tailMode = 0;
     else {
       b.tailMode = 5;
-      delete b.link;
+      disconnectBalloon(b);
       offPanel(b);
     }
   }

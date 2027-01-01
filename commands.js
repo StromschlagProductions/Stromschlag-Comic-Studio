@@ -27,6 +27,9 @@ const commandGroups = {
   ],
   Lettering: [
     ["letterDesk", "Lettering-Editor", "Shift+L"],
+    ["readingPath", "Lesereihenfolge"],
+    ["compareLettering", "Lettering vergleichen"],
+    ["splitDialogue", "Dialog teilen"],
     ["mixer", "Font-Mixer"],
     ["editText", "Text bearbeiten", "F2"],
     ["styles", "Blasenvorlagen", "Shift+S"],

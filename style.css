@@ -3353,3 +3353,97 @@ body:has(#status[data-warning]) #web-update-notice .save-warning {display:block}
 #proofView .plateView {overflow:auto;max-height:46vh;cursor:zoom-in}
 #proofView .plateView.enlarged {cursor:zoom-out}
 #proofView .enlarged canvas {width:800px;max-width:none}
+
+/* Dialog teilen und ganze Seiten vergleichen */
+dialog[open]:has(#dialogueSplit, #letterCompare) {
+  --compare-scale: clamp(.8, var(--ui), 1.15);
+  zoom: var(--compare-scale);
+  max-width: calc(96vw / var(--compare-scale));
+  max-height: calc(94dvh / var(--compare-scale));
+  overflow: auto;
+}
+#dialogueSplit input[type=checkbox], #letterCompare input[type=checkbox] {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--accent);
+}
+#dialogueSplit label.pencilOnly {gap:10px; justify-content:flex-start}
+#letterCompare .compareActions select {width:auto}
+#letterCompare .compareActions small {letter-spacing:normal; text-transform:none}
+#letterCompare .compareActions button {min-height:40px; padding:0 16px}
+#letterCompare .compareSettings button {min-height:40px}
+#letterCompare .compareSettings select {min-height:40px}
+
+#splitSample {
+  height: min(27vh, 205px);
+  background: #e6e8ec;
+  border-radius: 8px;
+  overflow: hidden;
+}
+#splitSample svg {display:block; width:100%; height:100%}
+#splitWords {max-height:20vh; overflow:auto; padding-left:26px; overflow-wrap:anywhere}
+#splitWords li {padding:4px 0}
+#splitWords li::marker {color:var(--accent)}
+#splitNote {font-size:14px}
+dialog[open]:has(#letterCompare) {
+  display:flex;
+  flex-direction:column;
+  width:min(1440px,calc(96vw / var(--compare-scale)));
+  height:min(1060px,calc(94dvh / var(--compare-scale)));
+  gap:10px;
+}
+#letterCompare, .comparePages section {
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+  gap:10px;
+}
+.compareSettings {
+  display:grid;
+  grid-template-columns:1.4fr 1fr 1fr;
+  gap:10px;
+  align-items:end;
+}
+.compareSettings :is(label,.compareFamily) {min-width:0; font-size:14px}
+.compareSettings select {width:100%; min-width:0}
+.compareSettings .fontChoices {display:flex; gap:4px}
+.compareSettings :is(.fontChoices,label > select) {margin-top:5px}
+.compareSettings button {flex:0 0 36px; padding:0}
+.compareActions, .compareActions label {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  font-size:14px;
+}
+.compareActions {justify-content:space-between}
+.compareActions small {flex:1; font-size:14px; color:#d5dbe5}
+.comparePages {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:minmax(0,1fr);
+  flex:1;
+  min-height:160px;
+  gap:12px;
+}
+.comparePages section {gap:6px; min-width:0; text-align:center}
+.comparePages section:last-child strong {color:var(--accent)}
+.comparePort {
+  flex:1;
+  min-height:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  background:#191d23;
+  border-radius:6px;
+}
+.compareSheet {position:relative; margin:auto; aspect-ratio:210/297; pointer-events:none}
+.compareSheet :is(canvas,svg) {position:absolute; inset:0; width:100%; height:100%}
+@media (max-width:640px) {
+  .compareSettings {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .compareSettings .compareFamily {grid-column:1/-1}
+  .comparePages {gap:5px}
+  dialog[open]:has(#letterCompare) {padding:10px}
+}

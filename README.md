@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 1.3
+# Stromschlag Comic Studio 1.4
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 

@@ -185,7 +185,7 @@ function balloonGallery() {
           b.tx = b.x + 75;
           b.ty = b.y + measure(b).h / 2 + 85;
         }
-        if (attrs.shape === 5 || attrs.tailMode === 2) delete b.link;
+        if (attrs.shape === 5 || attrs.tailMode === 2) disconnectBalloon(b);
         Object.assign(b, attrs);
         if (b.shape === 5 || b.shape === 2 || b.tailMode === 2) {
           delete b.tx2;
@@ -196,7 +196,7 @@ function balloonGallery() {
           delete b.anchorPanel;
         }
         if (b.tailMode === 5) {
-          delete b.link;
+          disconnectBalloon(b);
           offPanel(b);
         }
       } else {

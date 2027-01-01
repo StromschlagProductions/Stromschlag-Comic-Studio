@@ -574,6 +574,7 @@ function panelUI() {
     if (b.shape < 4)
       body +=
         wide("pro:wrap", "align-left", "Umbrüche vergleichen") +
+        flowControls(b) +
         balloonTools(b);
     if (b.fx) body += fxControls(b);
     else
@@ -1129,6 +1130,10 @@ function runAction(action) {
   if (a === "pickGlyph") return editGlyphs();
   if (a === "mixer") return mixSelection();
   if (a === "letterDesk") return openLetterDesk();
+  if (a === "readingPath") return toggleReadingPath();
+  if (a === "compareLettering") return compareLettering();
+  if (a === "splitDialogue") return openDialogueSplit();
+  if (a === "toggleFlow") return toggleDialogueFlow(b);
   if (a === "bindings") return keyDialog();
   if (a === "desks") return deskDialog(v === "extensions");
   if (a === "inspiration") return openInspiration();
@@ -1367,7 +1372,7 @@ document.addEventListener("input", (e) => {
     item()[k] = +el.value;
     if (k === "tailMode") {
       const b = item();
-      delete b.link;
+      disconnectBalloon(b);
       if (b.tailMode === 5) offPanel(b);
       if (b.tailMode === 4 && !b.bend) b.bend = 45;
       if (b.tailMode === 2) {
@@ -2170,7 +2175,7 @@ canvas.onpointermove = (e) => {
     }
     if (d.kind === "move" && b?.tailMode === 5 && !d.origins) offPanel(b);
     if (d.kind === "tail") {
-      delete b.link;
+      disconnectBalloon(b);
       b.tx = clamp(x, 0, 1000);
       b.ty = clamp(y, 0, H);
       if (b.tailMode === 5) offPanel(b);
@@ -2180,6 +2185,7 @@ canvas.onpointermove = (e) => {
       const { rect, sx, sy } = d;
       const w = clamp(rect.w + sx * dx, 60, 1500),
         h = clamp(rect.h + sy * dy, 40, H);
+      if (b.shape < 4 && resizeFlow(b, d, w, h)) return drawVectors();
       if (!sx || !sy) {
         resizeSide(b, d, w, h);
         return drawVectors();

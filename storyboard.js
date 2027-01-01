@@ -902,9 +902,15 @@ function openStoryboard(importFile) {
           );
         }
         save();
-        const next = { ...b, text: right, id: Math.random() };
+        const source = dialogueStream([b]);
+        const start = b.text.indexOf(left);
+        const next = dialogueSlice(
+          structuredClone(b), source, b.text.lastIndexOf(right), b.text.length,
+        );
+        next.id = Math.random();
         delete next.roleStyle;
-        b.text = left;
+        dialogueSlice(b, source, start, start + left.length);
+        delete b.flowTo;
         b.link = next.id;
         next.y = clamp(
           b.y + measure(b).h / 2 + measure(next).h / 2 + 15,

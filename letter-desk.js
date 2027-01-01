@@ -156,7 +156,8 @@ function openLetterDesk() {
  <div id="leFontFields">
  <label>Bisherige Schrift<select id="leFrom"></select></label>
  <label>Neue Schrift<select id="leTo"><option value="">Schrift wählen …</option>${allFonts}</select></label>
- <p>Größe, Schnitte und Hervorhebungen bleiben erhalten. Die neue Familie verwendet ihr eigenes Schriftprofil.</p>
+ <label class="leCheck"><input id="leHeight" type="checkbox">Buchstabenhöhe angleichen</label>
+ <p>Schnitte und Hervorhebungen bleiben erhalten. Der Abgleich passt die Punktgröße an die Höhe der Großbuchstaben an und berücksichtigt das Schriftprofil.</p>
  </div>
  <div id="leSummary" role="status"></div>
  <div class="leLine"><button id="leAll">Alle wählen</button><button id="leNone">Keine</button></div>
@@ -729,6 +730,8 @@ function openLetterDesk() {
     summary();
     if (!readyForPreview) return;
     const changes = new Map();
+    const heights = new Map();
+    const balance = $("#leHeight").checked;
     await document.fonts.ready;
     if (ticket !== revision || !alive()) return;
     let start = performance.now();
@@ -738,6 +741,7 @@ function openLetterDesk() {
         next = structuredClone(b);
       if (view === "font") {
         assignRecipe(next, targetFont());
+        if (balance) matchLetterSize(b, next, heights);
         if (
           next.font === b.font &&
           JSON.stringify(next.mix) === JSON.stringify(b.mix)
@@ -876,6 +880,7 @@ function openLetterDesk() {
     "Whole",
     "From",
     "To",
+    "Height",
     "Replacement",
   ])
     $("#le" + key).oninput = refresh;

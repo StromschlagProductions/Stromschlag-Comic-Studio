@@ -180,7 +180,7 @@ function removeObjects(indices) {
   const remove = new Set(indices);
   const ids = new Set(indices.map((i) => pg().items[i].id).filter(Boolean));
   pg().items = pg().items.filter((b, i) => !remove.has(i));
-  for (const b of pg().items) if (ids.has(b.link)) delete b.link;
+  for (const b of pg().items) if (ids.has(b.link)) disconnectBalloon(b);
   cleanGroups();
   clearObjectSelection();
 }
@@ -224,8 +224,10 @@ function copyForPaste(clip, dx, dy, copies = structuredClone(clip.items)) {
   for (const b of copies) {
     if (b.id) b.id = ids.get(b.id);
     // A copy must never accidentally point back to an original balloon.
-    if (ids.has(b.link)) b.link = ids.get(b.link);
-    else delete b.link;
+    if (ids.has(b.link)) {
+      if (flowEnabled(b)) b.flowTo = ids.get(b.link);
+      b.link = ids.get(b.link);
+    } else disconnectBalloon(b);
     if (b.groupId) b.groupId = groups.get(b.groupId);
     if (clip.sourceBook !== currentBook.id) delete b.cue;
     translateObject(b, b, dx, dy);

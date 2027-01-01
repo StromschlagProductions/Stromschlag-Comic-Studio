@@ -821,6 +821,7 @@ function setupChrome() {
     ],
     Bearbeiten: [
       ["letterDesk", "Lettering-Editor …"],
+      ["compareLettering", "Lettering vergleichen …"],
       ["mixer", "Font-Mixer …"],
       ["format", "Formatpinsel"],
       ["undo", "Rückgängig"],
@@ -840,6 +841,7 @@ function setupChrome() {
       ["objectManager", "Textobjekte verwalten"],
       ["artwork", "Nur Artwork"],
       ["letterFocus", "Lettering-Modus"],
+      ["readingPath", "Lesereihenfolge anzeigen"],
       ["reference", "Referenzfenster"],
       ["reader", "Lesemodus"],
       ["guides", "Raster & Hilfslinien"],

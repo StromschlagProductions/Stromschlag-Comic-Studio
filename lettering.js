@@ -493,8 +493,8 @@ function shape(b, r) {
       point(j, 1);
   return '<path d="' + d + 'Z"/>';
 }
-function svgItem(b, i, clean, layout, openings) {
-  const svg = letterSVG(b, i, clean, layout, openings);
+function svgItem(b, i, clean, layout, openings, connected) {
+  const svg = letterSVG(b, i, clean, layout, openings, connected);
   if (!svg || b.shape !== 4)
     return b.dock && b.shape < 4 ? clipDock(b, svg) : svg;
   return maskSound(b, svg);
@@ -505,6 +505,7 @@ function letterSVG(
   clean,
   r = measure(b, !clean && i === selected && !inline.hidden),
   openings = [],
+  connected = linked(b),
 ) {
   const { x, y, lines, lh, css, tw, size } = r;
   if (i !== null) boxes[i] = r;
@@ -514,7 +515,7 @@ function letterSVG(
   if (b.shape !== 4) {
     let body = shape(b, r),
       tail = "";
-    if (!linked(b) && b.shape === 2) {
+    if (!connected && b.shape === 2) {
       for (let j = 0; j < 3; j++)
         tail +=
           '<circle cx="' +
@@ -524,10 +525,10 @@ function letterSVG(
           '" r="' +
           (6 + j * 4) +
           '"/>';
-    } else if (b.shape !== 5 && !linked(b) && b.tailMode !== 2) {
+    } else if (b.shape !== 5 && !connected && b.tailMode !== 2) {
       tail = extraTail(b, r);
     }
-    if (b.tailMode === 1 && b.shape < 4 && b.shape !== 2 && !linked(b)) {
+    if (b.tailMode === 1 && b.shape < 4 && b.shape !== 2 && !connected) {
       const { ax, ay, nx, ny } = curve(b, r);
       const point = (t, k) =>
         [
@@ -722,6 +723,9 @@ function letteringParts(items, clean, layers = false) {
       clean,
       layouts[i],
       openings[i],
+      // Resolve links in the preview itself. A hidden target still suppresses
+      // the original tail, even though its connecting strip is invisible.
+      b.link && (ids.has(b.link) || items.some((t) => t.id === b.link)),
     ),
   );
   return { bridges, letters };
@@ -832,6 +836,7 @@ function drawVectors(clean = false) {
         alignmentOverlay() +
         (drawingMode() ? '<g id="inkOverlay">' + inkOverlay() + "</g>" : "") +
         liveLetterCheck() +
+        readingPath(items, boxes) +
         (masking ? '<g id="coverDraft">' + coverOverlay() + "</g>" : "") +
         tailAim() +
         (mode === "Panels"
