@@ -3018,7 +3018,7 @@ dialog:has(#formatEditor){width:min(450px,94vw)}
 #deskEditor input[type=checkbox],#formatEditor input{width:18px;height:18px;margin:0;flex:none}
 #deskEditor details{padding:9px 0 9px 27px;color:var(--accent)}
 #deskEditor details label{color:var(--ink)}
-#objectPopup,#studioTip,.modeBar,#leaveFocus{position:fixed;z-index:12000;background:#272e38;color:var(--ink);border:1px solid #505969;border-radius:11px;box-shadow:0 6px 24px #0006}
+#objectPopup,#studioTip,.modeBar{position:fixed;z-index:12000;background:#272e38;color:var(--ink);border:1px solid #505969;border-radius:11px;box-shadow:0 6px 24px #0006}
 #objectPopup:not([hidden]),.modeBar:not([hidden]){display:flex;align-items:center;gap:3px;padding:4px;max-width:calc(100vw - 12px)}
 #objectPopup button {height:37px;min-width:36px;justify-content:center;padding:7px;gap:12px;border-radius:7px;font-size:14px;white-space:nowrap}
 #objectPopup .on,#objectPopup button:hover,.modeBar button:hover{background:#465262;color:var(--accent)}
@@ -3039,8 +3039,43 @@ body.focusCanvas :is(#menubar,header,#pageStrip,nav,#inkDock,#bottom,aside,#side
 body.focusCanvas main{display:block!important;height:100dvh!important}
 body.focusCanvas main>section{position:fixed;inset:0}
 body.focusCanvas #view{inset:0}
-#leaveFocus{right:12px;top:12px;opacity:.8}
-#leaveFocus[hidden]{display:none}
+/* Reserve a thumb-sized spot outside the scrolling tool list, even at 50%. */
+#focusToggle {
+  position: fixed;
+  z-index: 8;
+  left: max(3px, calc((var(--nav-size) - 44px) / 2));
+  bottom: 40px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #e0aa5a1a;
+  color: var(--accent);
+  border: 1px solid #e0aa5a80;
+  border-radius: 12px;
+}
+#focusToggle svg {width: 23px; height: 23px}
+#focusToggle svg path:last-child,
+.focusCanvas #focusToggle svg path:first-child {display: none}
+.focusCanvas #focusToggle svg path:last-child {display: block}
+.focusCanvas #focusToggle {
+  background: #252c35ee;
+  box-shadow: 0 2px 8px #0004;
+}
+#focusToggle:hover {background: #40382f}
+#focusToggle:active {transform: none; background: var(--accent); color: #171717}
+@media (min-width: 741px) {
+  nav {margin-bottom: calc(56px / var(--ui))}
+}
+@media (max-width: 740px) {
+  #focusToggle {left: 5px; bottom: 4px}
+  #bottom {height: 52px; padding-left: 55px; gap: 4px}
+  #workspaceTools {overflow-x: auto; scrollbar-width: none}
+  #workspaceTools button, #bottom label {flex: none; white-space: nowrap}
+  main {height: calc(100dvh - var(--header) - 86px)}
+  #pageStrip:not([hidden]) + main {
+    height: calc(100dvh - var(--header) - 86px - var(--strip-size, 140px));
+  }
+}
 
 /* Project lettering window. The same three panes become tabs at tablet widths. */
 .letterDesk::backdrop {background:#0b0c1170}

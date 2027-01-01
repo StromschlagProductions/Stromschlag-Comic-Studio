@@ -188,10 +188,31 @@ function deskDialog() {
   };
   render();
 }
+let focusView = null;
 function toggleFocus(on = !document.body.classList.contains("focusCanvas")) {
   closeObjectMenu();
+  if (on === document.body.classList.contains("focusCanvas") || drag) return;
+  const view = $("#view");
+  const center = () => {
+    const { left, top } = view.getBoundingClientRect();
+    return [left + view.clientWidth / 2, top + view.clientHeight / 2];
+  };
+  // The enlarged viewport can fit an entire axis, clamping its scroll offset.
+  // Keep the original framing unless the artist has panned or zoomed meanwhile.
+  const unchanged = focusView && focusView.zoom === zoom && focusView.page === pg();
+  const here = zoomAnchor(...center());
+  const anchor = {
+    fx: unchanged && view.scrollLeft === focusView.x ? focusView.fx : here.fx,
+    fy: unchanged && view.scrollTop === focusView.y ? focusView.fy : here.fy,
+  };
   document.body.classList.toggle("focusCanvas", on);
-  $("#leaveFocus").hidden = !on;
+  const button = $("#focusToggle");
+  button.title = on ? "Leisten einblenden" : "Leisten ausblenden";
+  button.setAttribute("aria-label", button.title);
+  zoomAt(zoom, ...center(), anchor, true);
+  focusView = on
+    ? { ...anchor, zoom, page: pg(), x: view.scrollLeft, y: view.scrollTop }
+    : null;
 }
 let formatSource = null;
 const formatFields = {
@@ -618,7 +639,6 @@ function setupComfort() {
     "beforeend",
     `
  <div id="objectPopup" hidden></div><div id="studioTip" role="tooltip" hidden></div>
- <button id="leaveFocus" title="Leisten einblenden" hidden>${icon("maximize")}</button>
  <div id="paintBar" class="modeBar" hidden>Formatpinsel · Ziel antippen<button>Fertig</button></div>
  <div id="transformBar" class="modeBar" hidden>Transformieren<button>Abbrechen</button><button>Übernehmen</button></div>`,
   );
@@ -627,7 +647,7 @@ function setupComfort() {
     const b = e.target.closest("button");
     if (b) localCommand(b.dataset.local);
   };
-  $("#leaveFocus").onclick = () => toggleFocus(false);
+  $("#focusToggle").onclick = () => toggleFocus();
   $("#paintBar button").onclick = cancelFormat;
   $("#transformBar button").onclick = () => endTransform(true);
   $("#transformBar button:last-child").onclick = () => endTransform();

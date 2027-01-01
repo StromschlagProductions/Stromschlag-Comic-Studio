@@ -1,6 +1,11 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "1.0.3",
+    "Freie Sicht beim Zeichnen",
+    "Tippe links unten auf die beiden Pfeile, um alle Leisten auszublenden. Dein Werkzeug bleibt aktiv. Mit einem zweiten Tipp an derselben Stelle holst du die Leisten zurück.",
+  ],
+  [
     "1.0.2",
     "Mehr Platz für die Comicseite",
     "Unten rechts unter Oberfläche kannst du jetzt auch 50, 60, 70, 75 und 80 % wählen. Der Seitenzoom bleibt dabei erhalten.",

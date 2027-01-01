@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 1.0.2
+# Stromschlag Comic Studio 1.0.3
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -26,7 +26,7 @@ Version 1.0 verwendet weiterhin das .comic-Dateiformat der Version 0.9.23. Beim 
 
 - **Werkzeuge → Tastaturbefehle** zeigt die Standardbelegung. Befehl suchen, Kürzel anklicken und Tasten drücken. Bei einem Konflikt die bisherige Belegung mit dem Kreuz lösen. **Übernehmen** speichert im Browser. Über Exportieren und Importieren lässt sich die Belegung als JSON übertragen. Am Mac funktioniert auch ⌘ für Strg.
 - **V** wählt aus, **S** erstellt eine Blase, **C** eine Caption und **T** freien Text. **F2** bearbeitet den ausgewählten Text. **B** wählt den Pinsel, **E** den Radierer, **I** die Pipette und **M** die Rechteckauswahl zum Zeichnen. **D** setzt Schwarz und Weiß, **X** tauscht die beiden Farben.
-- **H** oder die gehaltene Leertaste verschiebt die Ansicht. **Z** und Klick vergrößern, Alt-Klick verkleinert. **Tab** blendet auf der Arbeitsfläche die Leisten aus und wieder ein.
+- **H** oder die gehaltene Leertaste verschiebt die Ansicht. **Z** und Klick vergrößern, Alt-Klick verkleinert. Mit den beiden diagonalen Pfeilen links unten oder **Tab** blendest du die Leisten aus und wieder ein. Dein Werkzeug bleibt aktiv.
 - Pfeiltasten verschieben die Auswahl, mit Umschalt in Zehnerschritten. **Alt beim Anpacken** zieht eine Kopie des Textobjekts oder der Gruppe auf. Umschalt beim Ziehen beschränkt die Bewegung auf eine Achse. **Umschalt+T** startet das Transformieren über die vorhandenen Griffe. Mit Enter übernehmen oder mit Esc verwerfen.
 - **Alt+←/→** ändert die Laufweite, **Alt+↑/↓** den Zeilenabstand. **Strg+Umschalt+Punkt/Komma** ändert die Schriftgröße um einen halben Punkt. Diese Kürzel wirken auch beim Tippen auf das ganze Textobjekt.
 - **Rechtsklick** oder langes Antippen in der Auswahl öffnet die passenden Aktionen für Text oder Panel. Über den **Formatpinsel** Schrift, Blasengestaltung und Schweif einzeln wählen, dann weitere passende Ziele antippen. **Fertig** oder **Esc** beendet den Pinsel.
