@@ -2497,6 +2497,7 @@ button.paletteButton {width: 42px; flex:none}
 }
 #wordBar [hidden] {display: none}
 #wordBar .row button {flex:1}
+#wordBar .row [data-act="keep"] {flex:2}
 #wordBar .on {color:var(--accent); background:#e0aa5a20}
 #wordBar .swatches {margin-top:5px}
 #paper #content span {user-select:text; -webkit-user-select:text;}

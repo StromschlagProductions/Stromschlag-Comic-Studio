@@ -64,6 +64,10 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
           balloon(n===2 ? 360 : 600, y + (n===1 ? 80 : 0),'B',
             {...attrs, id:n+1, tailMode:2})];
       });
+      const attrs = {minW:140, minH:88, outline:6, tail:26, autoTail:0,
+          fill:'#ffffff', border:'#101010'};
+      pg().items.push(balloon(570,600,'C',{...attrs,link:4,joinBend:60}),
+        balloon(890,600,'D',{...attrs,id:4,tailMode:2}));
       draw();
     }""")
 
@@ -76,6 +80,10 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
             assert value(x, 370 + .2*(x-200)) > 240, (x, "diagonal")
         for x in range(235, 325):
             assert value(x, 610) > 240, (x, "overlap")
+        for x in range(600, 860):
+            u = (x - 570) / 320
+            assert value(x, 600 + 240*u*(1-u)) > 240, (x, "curved")
+        assert value(730, 674) < 120, "Missing curved outline"
         # A 6-unit centered stroke loses its inner half to the white fill.
         def thickness(x, y):
             return sum(value(x, y + k/scale) < 120 for k in range(round(10*scale)))

@@ -54,7 +54,9 @@ with sync_playwright() as pw:
     p.click('#undo')
     assert ev('boxes[0].lines')==small['lines']
     p.touchscreen.tap(*point(*ev('[item().x,item().y]')))
-    assert ev('inline.value')==original
+    assert ev('inline.hidden && selected===0')
+    p.touchscreen.tap(*point(*ev('[item().x,item().y]')))
+    assert ev('!inline.hidden && inline.value')==original
     p.keyboard.press('Escape')
     click('autoFrame')
     assert ev('!item().fixedFrame && !boxes[0].overflow')

@@ -81,6 +81,7 @@ const base = {
   words: 0,
   padding: 28,
   lettering: true,
+  optical: 1,
   marginPct: 110,
   radius: 34,
   align: 1,
@@ -439,7 +440,10 @@ function letterSpacingControls(b) {
         30,
         200,
         " %",
-      )
+      ) +
+        (b.shape < 4
+          ? `<label class="pencilOnly"><input type="checkbox" data-key="optical" ${b.optical ? "checked" : ""}> Text optisch zentrieren</label>`
+          : "")
     : range("Innenabstand", "padding", b.padding, 5, 90);
 }
 function panelUI() {
@@ -574,13 +578,15 @@ function panelUI() {
     if (b.fx) body += fxControls(b);
     else
       body +=
-        '<p class="wordTip">Markiere Text für Fett, Kursiv oder Farbe. Mit A⁺ wählst du die Form eines einzelnen Zeichens.</p>';
-    if ([0, 1, 3].includes(b.shape))
+        '<p class="wordTip">Markiere Text für Fett, Kursiv oder Farbe. Mit „Wort“ erweiterst du die Auswahl, mit A⁺ gestaltest du ein Zeichen. „Zusammenhalten“ verhindert einen Umbruch zwischen markierten Wörtern.</p>';
+    const connection = b.shape < 4 && linked(b);
+    if (connection || [0, 1, 3].includes(b.shape)) {
+      const bend = connection ? b.joinBend || 0 : b.bend;
       body += group(
         row(
-          "<label>Schweif</label>" +
-            btn("straight", null, "Gerade", !b.bend ? "on" : "") +
-            btn("curved", null, "Gebogen", b.bend ? "on" : ""),
+          (connection ? "<label>Steg</label>" : "<label>Schweif</label>") +
+            btn("straight", null, "Gerade", !bend ? "on" : "") +
+            btn("curved", null, "Gebogen", bend ? "on" : ""),
         ) +
           wide(
             "pro:autoTail",
@@ -589,11 +595,12 @@ function panelUI() {
             b.autoTail ? "on" : "border",
           ) +
           (b.autoTail ? "" : range("Breite", "tail", b.tail, 4, 90)) +
-          range("Krümmung", "bend", b.bend, -180, 180) +
-          (b.tailMode === 4
+          range("Krümmung", connection ? "joinBend" : "bend", bend, -180, 180) +
+          (!connection && b.tailMode === 4
             ? range("Zweite Krümmung", "bend2", b.bend2 ?? -45, -180, 180)
             : ""),
       );
+    }
     body += group(
       row(
         (b.shape === 4 ? "" : color("Füllung", "fill", b.fill)) +
@@ -609,7 +616,7 @@ function panelUI() {
     );
     if (b.shape < 4)
       body += group(
-        (b.shape === 2
+        (b.shape === 2 || connection
           ? ""
           : choice("Schweif", "tailMode", b.tailMode || 0, [
               "Klassisch",
@@ -842,7 +849,7 @@ function panelUI() {
               ? "Klick zum Vergrößern, Alt-Klick zum Verkleinern."
               : mode === "Hand"
                 ? "Zieh die vergrößerte Seite mit der Hand."
-                : "Wähle ein Bild oder eine Sprechblase auf der Seite aus.") +
+                : "Einmal tippen zum Markieren, doppelt zum Schreiben. Bilder bearbeitest du mit dem Bilder-Werkzeug.") +
           "</p>",
       ) +
       wide("add", "file-plus", "Neue leere Seite") +
@@ -861,7 +868,7 @@ function panelUI() {
         "</div>"
       : "") +
     "</div>" +
-    (mode === "Auswahl" || (mode === "Sprechblase" && b)
+    (mode === "Auswahl" || (b && mode !== "Skript")
       ? protectionToolbar() + (artworkOnly ? "" : objectToolbar())
       : "") +
     body;
@@ -1060,18 +1067,19 @@ $("#title").onclick = () =>
       wide("new", "file-plus", "Neues Projekt") +
       wide("open", "folder-open", "Projekt öffnen"),
   );
-function switchPage(n) {
+function switchPage(n, tool = "Auswahl") {
   reshape = false;
   cutter = false;
   artworkOnly = false;
   page = n;
   pi = 0;
   clearObjectSelection();
-  mode = "Auswahl";
+  mode = tool;
   zoom = 100;
   fit();
 }
 function selectTool(t) {
+  lastLetterTap = null;
   pendingBalloon = null;
   if (t === "Hilfe")
     return dialog(
@@ -1213,9 +1221,7 @@ function runAction(action) {
     mode = "Panels";
   }
   if (a === "next" || a === "prev") {
-    const fromScript = mode === "Skript";
-    switchPage(page + (a === "next" ? 1 : -1));
-    if (fromScript) mode = "Skript";
+    switchPage(page + (a === "next" ? 1 : -1), mode);
   }
   if (["in", "out", "fit"].includes(a)) return zoomView(a);
   if (a === "frameStyle" && (pg().frameStyle ?? 0) !== +v) {
@@ -1463,7 +1469,9 @@ document.addEventListener("input", (e) => {
   } else
     target[k] =
       el.type === "checkbox"
-        ? el.checked
+        ? k === "optical"
+          ? Number(el.checked)
+          : el.checked
         : typeof target[k] === "number" ||
             k === "frameWidth" ||
             k === "opacity" ||
@@ -1471,6 +1479,7 @@ document.addEventListener("input", (e) => {
             k === "angle" ||
             k === "marginPct" ||
             k === "bend2" ||
+            k === "joinBend" ||
             (k.startsWith("col") && k !== "color")
           ? +el.value
           : el.value;
@@ -1483,6 +1492,10 @@ document.addEventListener("input", (e) => {
         '[data-fx-section="glyph"]',
       ).innerHTML;
     }
+  }
+  if (k === "joinBend") {
+    $('aside [data-act="straight"]').classList.toggle("on", !target.joinBend);
+    $('aside [data-act="curved"]').classList.toggle("on", !!target.joinBend);
   }
   if (k === "font") rememberFont(target.font);
   if (k === "width" && target.minW) target.minW = target.width;
@@ -1585,9 +1598,29 @@ function hitLetter(x, y, k, includeLocked = false) {
   }
   return nearby;
 }
+// Single taps in selection mode always leave the object available to delete.
+// Track completed taps ourselves because pen and captured touch lack dblclick.
+let lastLetterTap;
+function tapLetter(d, e) {
+  const prior = lastLetterTap;
+  lastLetterTap = null;
+  if (mode === "Auswahl") {
+    const { clientX: x, clientY: y, timeStamp: time, pointerType } = e;
+    if (
+      !prior ||
+      prior.object !== item() ||
+      prior.pointerType !== pointerType ||
+      time - prior.time > 500 ||
+      Math.hypot(x - prior.x, y - prior.y) > 16
+    ) {
+      lastLetterTap = { object: item(), pointerType, x, y, time };
+      return;
+    }
+  }
+  editHere(d.x, d.y);
+}
 function selectLetter(hit, start) {
   setObjectSelection(withGroups([hit]));
-  if (mode !== "Sprechblase") mode = "Auswahl";
   startObjectMove(hit, start);
   ui();
 }
@@ -1616,6 +1649,7 @@ canvas.onpointerdown = (e) => {
     box = boxes[selected];
   if (e.pointerType !== "touch") canvas.setPointerCapture(e.pointerId);
   let start = (kind, data = {}) => {
+    if (kind !== "move") lastLetterTap = null;
     drag = {
       id: e.pointerId,
       x,
@@ -1777,10 +1811,12 @@ canvas.onpointerdown = (e) => {
     }
     return;
   }
+  if (transformStart(b, box, x, y, k, start)) return;
   if (mode === "Effekte") {
     e.preventDefault();
     const hit = hitLetter(x, y, k);
     if (hit >= 0 && pg().items[hit].shape === 4) {
+      if (pg().items[hit].fx) return selectLetter(hit, start);
       selected = hit;
       if (!item().fx) {
         save();
@@ -1800,7 +1836,6 @@ canvas.onpointerdown = (e) => {
         ) - 1;
     }
     fxIndex = 0;
-    mode = "Auswahl";
     ui();
     if (hit < 0 || pg().items[hit].shape !== 4) {
       editHere();
@@ -1818,7 +1853,6 @@ canvas.onpointerdown = (e) => {
     );
     if (existing >= 0) {
       selected = existing;
-      mode = "Auswahl";
       ui();
       editHere(x, y);
       return;
@@ -1828,12 +1862,10 @@ canvas.onpointerdown = (e) => {
       pg().items.push(
         balloon(x, y, "", { shape: 4, outline: 0, font: 1, size: 60 }),
       ) - 1;
-    mode = "Auswahl";
     ui();
     editHere();
     return;
   }
-  if (transformStart(b, box, x, y, k, start)) return;
   if (
     e.shiftKey &&
     !pickMany &&
@@ -1893,8 +1925,7 @@ canvas.onpointerdown = (e) => {
   const guide = guideHit(x, y, k);
   if (guide >= 0) return start("guide", { guide });
   const hit = hitLetter(x, y, k);
-  if (hit >= 0 && (mode !== "Bilder" || e.pointerType === "pen"))
-    return selectLetter(hit, start);
+  if (hit >= 0 && mode !== "Bilder") return selectLetter(hit, start);
   clearObjectSelection();
   // Existing balloon handles take priority. Empty space starts the next
   // balloon even when a photo fills the panel underneath.
@@ -1903,9 +1934,9 @@ canvas.onpointerdown = (e) => {
     [drag.x, drag.y] = alignPoint(drag, x, y, k, e.altKey);
     return;
   }
-  if (i >= 0) {
+  lastLetterTap = null;
+  if (mode === "Bilder" && i >= 0) {
     pi = i;
-    mode = "Bilder";
     if (active().locked) toast("Bild gesperrt");
     else if (active().img) start("pan", panStart(active(), rects()[i]));
     else $("#imageFile").click();
@@ -2253,15 +2284,14 @@ canvas.onpointerup =
           queueThumb();
           scheduleReference();
         }
+        if (drag.saved) lastLetterTap = null;
         if (drag.kind === "move" && !drag.saved && e.type === "pointerup") {
           if (pickMany || drag.toggleOnTap) {
             toggleObject(drag.hit);
             ui();
-          } else if (!drag.origins && !transformSession)
-            editHere(drag.x, drag.y);
+          } else if (!drag.origins && !transformSession) tapLetter(drag, e);
         }
         if (drag.kind === "create" && e.type !== "pointercancel") {
-          if (mode === "Caption" && drag.saved) mode = "Auswahl";
           ui();
           if (drag.saved) editHere();
           else toast("Mit Maus oder Stift eine Blase aufziehen");
@@ -2272,7 +2302,7 @@ canvas.onpointerup =
         }
         if (drag.kind === "tail" && drag.saved && item().tailMode !== 5) {
           let b = item(),
-            i = boxes.findIndex(
+            i = boxes.findLastIndex(
               (r, i) =>
                 i !== selected &&
                 editableObject(pg().items[i]) &&
@@ -2287,6 +2317,7 @@ canvas.onpointerup =
             toast("Verbunden · Am gelben Punkt wieder lösen");
             draw();
           }
+          panelUI();
         }
         drag.cropPreview?.remove();
         const local =
@@ -2355,7 +2386,6 @@ async function insert(file, i = pi) {
     save();
     pi = i;
     clearObjectSelection();
-    mode = "Bilder";
     setPanelImage(active(), im);
     ui();
   } catch {
@@ -2417,7 +2447,7 @@ $("#projectFile").onchange = async (e) => {
           if (panel.img) panel.img = map.get(panel.img) || panel.img;
         for (let [i, b] of p.items.entries()) {
           mapObjectFonts(b, (id) => (id < 6 ? id : fontIds[id - 6]));
-          p.items[i] = { ...base, ...b };
+          p.items[i] = { ...base, optical: 0, ...b };
         }
       }
       data.doc.fontProfiles = {};

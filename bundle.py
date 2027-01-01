@@ -14,7 +14,7 @@ html = re.sub(r'\?v=\d+(?=")', '', Path('index.html').read_text())
 html = html.replace('assets/blitzstift-ring.svg', embed('assets/blitzstift-ring.svg', 'image/svg+xml'))
 html = html.replace('  <link rel="manifest" href="comic-studio.webmanifest" />', '')
 for size in (32, 180, 192):
-    icon = f'assets/blitzstift-{size}.png'
+    icon = 'assets/blitzstift-180.png' if size == 180 else f'assets/blitzstift-ring-{size}.png'
     html = html.replace(icon, embed(icon, 'image/png'))
 
 css = Path('style.css').read_text()

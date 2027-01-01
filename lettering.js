@@ -40,7 +40,7 @@ probe.style.cssText =
 document.body.append(probe);
 const widths = new Map();
 // Score whole-word breaks against an oval silhouette, preserving hard returns.
-function stackDialogue(text, width, limit, fallback) {
+function stackDialogue(text, width, limit, fallback, balanced) {
   const words = text.split(" ");
   const count = fallback.length;
   if (count < 2 || words.length > 48 || words.includes("")) return fallback;
@@ -66,8 +66,33 @@ function stackDialogue(text, width, limit, fallback) {
           const pause = /[.,!?…:;]$/.test(line) && end < words.length;
           // Full-width outer lines force a wider balloon and hide extra art.
           const outer = Math.max(0, w / limit - weights[i]);
+          // Avoid dangling articles and isolated short words when the oval
+          // has room for a more natural phrase. Hard breaks always win.
+          let penalty = 0;
+          if (balanced) {
+            if (
+              end < words.length &&
+              /^(der|die|das|ein|eine|einen|einem|einer|dem|den|im|am|zum|zur|in|mit|von|zu|für|auf|an|und|oder|the|a|of|to)$/i.test(
+                words[end - 1],
+              )
+            )
+              penalty += 0.055;
+            if (
+              end === words.length &&
+              end === start + 1 &&
+              w < unit * 0.55 &&
+              !/[!?…]$/.test(line)
+            )
+              penalty += 0.09;
+            if (
+              end < words.length &&
+              (/[(„«»]$/.test(line) || /^[,.:;!?%)]/.test(words[end]))
+            )
+              penalty += 0.4;
+          }
           const cost =
             path.cost +
+            penalty +
             3 * outer ** 2 +
             ((w - unit * weights[i]) / limit) ** 2 -
             (pause ? 0.015 : 0);
@@ -88,11 +113,72 @@ function stackDialogue(text, width, limit, fallback) {
   return result;
 }
 
+// Measure visible ink, including ascenders, accents, descenders and mixed
+// faces. This affects placement only. The type size and line spacing stay fixed.
+const inkProbe = document.createElement("canvas").getContext("2d");
+function inkLayout(b, lines, starts, size, lh, pins) {
+  function ink(face, text, bold, italic) {
+    const px = typeStyle(face).size;
+    const font =
+      (italic ? "italic " : "") +
+      (bold ? "700 " : "") +
+      "512px " +
+      family(face.font);
+    const key = "ink:" + font + "|" + text;
+    if (!widths.has(key)) {
+      inkProbe.font = font;
+      const m = inkProbe.measureText(text);
+      if (widths.size > 5000) widths.clear();
+      widths.set(key, [m.actualBoundingBoxAscent, m.actualBoundingBoxDescent]);
+    }
+    // A common reference size avoids whole-pixel jumps at small point sizes.
+    const [a, d] = widths.get(key);
+    return [(a * px) / 512, (d * px) / 512];
+  }
+  const spans = lines.map((line, i) => {
+    const start = starts[i],
+      end = start + line.length;
+    let up = 0,
+      down = 0;
+    for (const m of styledRuns(b, start, end)) {
+      const [a, d] = ink(
+        mixFace(b, m.row),
+        b.text.slice(m.start, m.end),
+        m.bold ?? b.bold,
+        m.italic ?? b.italic,
+      );
+      up = Math.max(up, a);
+      down = Math.max(down, d);
+    }
+    if (pins)
+      for (const [at, pin] of pins) {
+        if (!pin || at < start || at >= end) continue;
+        const box = pin.glyph.getBoundingBox();
+        const scale = pin.size / pin.font.unitsPerEm;
+        up = Math.max(up, box.y2 * scale);
+        down = Math.max(down, -box.y1 * scale);
+      }
+    if (!Number.isFinite(up + down) || up + down <= 0) {
+      up = size * 0.68;
+      down = 0;
+    }
+    const y = (i - (lines.length - 1) / 2) * lh;
+    return [y - up, y + down];
+  });
+  const top = Math.min(...spans.map((s) => s[0])),
+    bottom = Math.max(...spans.map((s) => s[1]));
+  const baseline = -(top + bottom) / 2;
+  const edges = spans.map(([u, v]) =>
+    Math.max(Math.abs(u + baseline), Math.abs(v + baseline)),
+  );
+  return { baseline, edges, height: Math.max(size * 0.65, bottom - top) };
+}
+
 // Fit the ink rectangles plus a rounded margin, including the sloped sides.
-function fitOval(lines, width, b, size, lh, pad, tw, th) {
+function fitOval(lines, width, b, size, lh, pad, tw, th, ink) {
   const corners = lines.map((s, i) => [
     (b.align === 1 ? width(s, i) : tw) / 2,
-    Math.abs(i - (lines.length - 1) / 2) * lh + size / 2,
+    ink?.edges[i] ?? Math.abs(i - (lines.length - 1) / 2) * lh + size / 2,
   ]);
   let best = Infinity,
     fit;
@@ -104,7 +190,11 @@ function fitOval(lines, width, b, size, lh, pad, tw, th) {
       for (let j = 0; j <= 8; j++) {
         const a = (j * Math.PI) / 16;
         const dy = (2 * (y + pad * Math.sin(a))) / h;
-        w = Math.max(w, (2 * (x + pad * Math.cos(a))) / Math.sqrt(1 - dy * dy));
+        w = Math.max(
+          w,
+          (2 * (x + pad * Math.cos(a))) /
+            Math.sqrt(Math.max(1e-8, 1 - dy * dy)),
+        );
       }
     }
     if (b.sideFrame && w <= b.minW + 0.01 && h <= b.minH + 0.01)
@@ -184,28 +274,46 @@ function layoutText(b, editingText, factor) {
     pad = Math.min(pad, Math.max(b.outline / 2 + 2, pad * factor));
     limit = Math.max(size, b.width - 2 * pad);
   }
-  // Keep the entire dialogue when a corner sets a new wrapping width.
-  if (auto || (b.fixedFrame && !plain)) {
-    for (const word of b.text.matchAll(/[^ \n]+/g))
-      limit = Math.max(limit, width(word[0], word.index));
+  // Only the break opportunities change. Keep the original text and UTF-16
+  // offsets so glyphs, formatting, search, copy and export still line up.
+  let breaks = b.text;
+  if (b.shape < 4 && b.marks?.some((m) => m.keep)) {
+    const chars = breaks.split("");
+    for (const m of b.marks)
+      if (m.keep)
+        for (let i = m.start; i < m.end; i++)
+          if (chars[i] === " ") chars[i] = "\u00a0";
+    breaks = chars.join("");
+  }
+  if (auto || (b.fixedFrame && !plain) || breaks !== b.text) {
+    for (const word of breaks.matchAll(/[^ \n]+/g))
+      limit = Math.max(
+        limit,
+        width(
+          b.text.slice(word.index, word.index + word[0].length),
+          word.index,
+        ),
+      );
   }
   const starts = [];
   let paragraphStart = 0;
-  for (const paragraph of b.text.split("\n")) {
+  for (const paragraph of breaks.split("\n")) {
     const fallback = [];
     let line = "",
       lineStart = paragraphStart;
     for (const match of paragraph.matchAll(/[^ ]+/g)) {
       const word = match[0],
         at = paragraphStart + match.index;
-      const candidate = b.text.slice(lineStart, at + word.length);
-      if (line && width(candidate, lineStart) > limit) {
+      if (
+        line &&
+        width(b.text.slice(lineStart, at + word.length), lineStart) > limit
+      ) {
         fallback.push(line);
         line = "";
       }
       if (!line) lineStart = at;
-      if (width(word, at) <= limit)
-        line = b.text.slice(lineStart, at + word.length);
+      if (width(b.text.slice(at, at + word.length), at) <= limit)
+        line = breaks.slice(lineStart, at + word.length);
       else {
         for (const c of fxChars(word)) {
           if (line && width(line + c, lineStart) > limit) {
@@ -222,30 +330,38 @@ function layoutText(b, editingText, factor) {
       auto && round && b.align === 1 && !editingText
         ? stackDialogue(
             paragraph,
-            (s, i = 0) => width(s, paragraphStart + i),
+            (s, i = 0) =>
+              width(s.replaceAll("\u00a0", " "), paragraphStart + i),
             limit,
             fallback,
+            !!b.optical,
           )
         : fallback;
     let offset = 0;
     for (const s of wrapped) {
       const start = paragraph.indexOf(s, offset);
       starts.push(paragraphStart + start);
-      lines.push(s);
+      lines.push(
+        b.text.slice(paragraphStart + start, paragraphStart + start + s.length),
+      );
       offset = start + s.length;
     }
     paragraphStart += paragraph.length + 1;
   }
   const lineWidth = (s, i) => width(s, starts[i]);
   const lineWidths = lines.map(lineWidth);
+  const ink =
+    auto && b.optical && b.shape < 4 && !editingText && !b.erupt
+      ? inkLayout(b, lines, starts, size, lh, pins)
+      : null;
   let tw = Math.max(24, ...lineWidths),
-    th = size + (lines.length - 1) * lh;
+    th = ink?.height ?? size + (lines.length - 1) * lh;
 
   let h = Math.max(b.minH || 0, th + 2 * pad + (round ? th * 0.19 : 0));
   let w = Math.max(b.minW || 0, tw + 2 * pad);
   // Leave space for the corners of long lines near the top and bottom of the ellipse.
   if ((auto || b.fixedFrame) && round)
-    ({ w, h } = fitOval(lines, lineWidth, b, size, lh, pad, tw, th));
+    ({ w, h } = fitOval(lines, lineWidth, b, size, lh, pad, tw, th, ink));
   else if (round)
     lines.forEach((s, j) => {
       let f = (Math.abs(j - (lines.length - 1) / 2) * lh + size * 0.7) / h;
@@ -264,6 +380,7 @@ function layoutText(b, editingText, factor) {
     size,
     limit,
     lineWidths,
+    baseline: ink?.baseline ?? size * 0.34,
   };
   if (b.glyphs && !b.fx) r.details = lines.map((s, i) => details(s, starts[i]));
   const result = b.fx && !editingText ? calcFX(b, r, width) : r;
@@ -276,9 +393,45 @@ function layoutText(b, editingText, factor) {
 function linked(b) {
   return b.link && pg().items.find((t) => t.id === b.link);
 }
+// The bend is independent of the original speech tail. Offset both sides
+// along the curve normal so the connector stays equally wide around the turn.
+function bridgeAxis(b, t) {
+  const dx = t.x - b.x,
+    dy = t.y - b.y;
+  const length = Math.hypot(dx, dy) || 1;
+  const nx = -dy / length,
+    ny = dx / length;
+  const radius = tailWidth(b) / 2 + b.outline * (b.doubleLine ? 2.25 : 0.5);
+  const max = Math.min(180, length / 2, (length * length) / (8 * radius + 1));
+  const bend = clamp(b.joinBend || 0, -max, max);
+  return { dx, dy, nx, ny, bend };
+}
 function tip(b) {
-  let t = linked(b);
-  return t ? [(b.x + t.x) / 2, (b.y + t.y) / 2] : [b.tx, b.ty];
+  const t = linked(b);
+  if (!t) return [b.tx, b.ty];
+  const { nx, ny, bend } = bridgeAxis(b, t);
+  return [(b.x + t.x) / 2 + nx * bend, (b.y + t.y) / 2 + ny * bend];
+}
+function bridgePath(b, t) {
+  const { dx, dy, nx, ny, bend } = bridgeAxis(b, t);
+  const radius = tailWidth(b) / 2;
+  const sides = [[], []];
+  const steps = bend
+    ? Math.max(8, Math.ceil(Math.sqrt(Math.abs(bend) * 12)))
+    : 1;
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    const rise = 4 * bend * u * (1 - u),
+      slope = 4 * bend * (1 - 2 * u);
+    const x = b.x + dx * u + nx * rise,
+      y = b.y + dy * u + ny * rise;
+    const vx = dx + nx * slope,
+      vy = dy + ny * slope;
+    const scale = radius / Math.hypot(vx, vy);
+    sides[0].push([x - vy * scale, y + vx * scale]);
+    sides[1].push([x + vy * scale, y - vx * scale]);
+  }
+  return "M" + sides[0].concat(sides[1].reverse()).join("L") + "Z";
 }
 function curve(b, r) {
   let dx = b.tx - b.x,
@@ -447,7 +600,7 @@ function letterSVG(
               b,
               r.details[j],
               tx,
-              y + (j - (lines.length - 1) / 2) * lh + size * 0.34,
+              y + (j - (lines.length - 1) / 2) * lh + r.baseline,
               b.erupt &&
                 b.shape < 4 &&
                 lines.length > 1 &&
@@ -475,7 +628,7 @@ function letterSVG(
               : '<text x="') +
             tx +
             '" y="' +
-            (y + (j - (lines.length - 1) / 2) * lh + size * 0.34) +
+            (y + (j - (lines.length - 1) / 2) * lh + r.baseline) +
             '">' +
             markedText(b, s, r.starts[j], true) +
             "</text>",
@@ -553,10 +706,7 @@ function letteringParts(items, clean, layers = false) {
       openings[j].push(silhouette(i));
     }
     if (!length) return;
-    const width = tailWidth(b);
-    const x = (-dy * width) / (2 * length),
-      y = (dx * width) / (2 * length);
-    const gap = `M${b.x + x} ${b.y + y}L${t.x + x} ${t.y + y}L${t.x - x} ${t.y - y}L${b.x - x} ${b.y - y}Z`;
+    const gap = bridgePath(b, t);
     openings[i].push(gap);
     openings[j].push(gap);
 

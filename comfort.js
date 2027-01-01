@@ -297,6 +297,7 @@ const formatFields = {
       "erupt",
       "lettering",
       "marginPct",
+      "optical",
       "padding",
     ],
   ],
@@ -539,16 +540,19 @@ function openObjectMenu(e) {
     return;
   endTransform();
   const [x, y, k] = point(e),
-    hit = hitLetter(x, y, k, true),
+    hit = mode === "Bilder" ? -1 : hitLetter(x, y, k, true),
     panel = hitPanel(x, y);
   if (hit >= 0 && pg().items[hit].locked) return objectManager();
   if (hit >= 0) {
-    if (!selectionIndices().includes(hit) || mode !== "Auswahl") {
-      selectTool("Auswahl");
+    if (!selectionIndices().includes(hit)) {
+      if (
+        !["Auswahl", "Sprechblase", "Text", "Caption", "Effekte"].includes(mode)
+      )
+        selectTool("Auswahl");
       setObjectSelection(withGroups([hit]));
     }
   } else if (panel >= 0) {
-    selectTool("Bilder");
+    clearObjectSelection();
     pi = panel;
   } else return;
   ui();

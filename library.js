@@ -776,8 +776,11 @@ function extraAction(a, v) {
   }
   if (a === "straight" || a === "curved") {
     save();
-    if ([1, 2, 4].includes(item().tailMode)) item().tailMode = 0;
-    item().bend = a === "straight" ? 0 : 55;
+    if (linked(item())) item().joinBend = a === "straight" ? 0 : 55;
+    else {
+      if ([1, 2, 4].includes(item().tailMode)) item().tailMode = 0;
+      item().bend = a === "straight" ? 0 : 55;
+    }
   }
   if (a === "styles") {
     balloonGallery();

@@ -11,7 +11,7 @@ function validMarks(marks, text) {
         m.start >= (i ? marks[i - 1].end : 0) &&
         m.start < m.end &&
         m.end <= text.length &&
-        ["bold", "italic"].every(
+        ["bold", "italic", "keep"].every(
           (key) => m[key] === undefined || typeof m[key] === "boolean",
         ) &&
         (m.color === undefined ||
@@ -34,8 +34,11 @@ function textRuns(b, start, end) {
 }
 function setMarks(b, runs) {
   const result = [];
-  for (const { start, end, bold, italic, color } of runs) {
-    if (start >= end || [bold, italic, color].every((x) => x === undefined))
+  for (const { start, end, bold, italic, color, keep } of runs) {
+    if (
+      start >= end ||
+      [bold, italic, color, keep].every((x) => x === undefined)
+    )
       continue;
     const prev = result.at(-1);
     if (
@@ -43,10 +46,11 @@ function setMarks(b, runs) {
       prev.end === start &&
       prev.bold === bold &&
       prev.italic === italic &&
-      prev.color === color
+      prev.color === color &&
+      prev.keep === keep
     )
       prev.end = end;
-    else result.push({ start, end, bold, italic, color });
+    else result.push({ start, end, bold, italic, color, keep });
   }
   if (result.length) b.marks = result;
   else delete b.marks;
@@ -55,6 +59,7 @@ function formatText(b, start, end, key, value) {
   const range = textRuns(b, start, end);
   if (key === "bold" || key === "italic")
     value = !range.every((m) => m[key] ?? b[key]);
+  if (key === "keep") value = range.every((m) => m.keep) ? undefined : true;
   const edited = range.map((m) =>
     key === "clear"
       ? { start: m.start, end: m.end }
@@ -123,7 +128,7 @@ function ordinaryText(b, text, start, svg = false) {
         : "";
       return svg
         ? `<tspan${attr} font-weight="${weight}" font-style="${style}" fill="${color}">${content}</tspan>`
-        : `<span style="${extra}font-weight:${weight};font-style:${style};color:${color}">${content}</span>`;
+        : `<span style="${m.keep ? "white-space:pre;" : ""}${extra}font-weight:${weight};font-style:${style};color:${color}">${content}</span>`;
     })
     .join("");
 }
@@ -222,6 +227,25 @@ wordBar.onclick = (e) => {
   e.stopPropagation();
   const [key, v] = button.dataset.act.split(":");
   if (key === "pickGlyph") return editGlyphs(editorRange()?.[0]);
+  if (key === "wholeWord") {
+    const range = editorRange();
+    if (!range) return;
+    const [start, end] = range;
+    const text = item().text;
+    let left = start,
+      right = end;
+    for (const word of text.matchAll(
+      /[\p{L}\p{M}\p{N}]+(?:[’'‑-][\p{L}\p{M}\p{N}]+)*/gu,
+    )) {
+      if (word.index >= end) break;
+      if (word.index + word[0].length <= start) continue;
+      left = Math.min(left, word.index);
+      right = Math.max(right, word.index + word[0].length);
+    }
+    selectCharacters(left, right);
+    updateWordBar();
+    return;
+  }
   if (key === "wordColors") {
     const colors = wordBar.querySelector(".swatches");
     colors.hidden = !colors.hidden;
@@ -259,6 +283,17 @@ function updateWordBar() {
         btn("pickGlyph", null, "A⁺", "", "Glyphen und Kerning") +
         btn("wordColors", "palette", "", "", "Wortfarbe") +
         btn("clear", "rotate-ccw", "", "", "Hervorhebung entfernen"),
+    ) +
+    row(
+      btn("wholeWord", null, "Wort", "", "Auswahl auf ganze Wörter erweitern") +
+        (b.shape < 4 && /\S +\S/.test(b.text.slice(...range))
+          ? btn(
+              "keep",
+              null,
+              runs.every((m) => m.keep) ? "Umbruch erlauben" : "Zusammenhalten",
+              active("keep"),
+            )
+          : ""),
     ) +
     swatches(doc.palette || studioColors, runs[0]?.color ?? b.color, "color");
   wordBar.querySelector(".swatches").hidden = !opened;

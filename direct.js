@@ -18,7 +18,7 @@ function textGrip(b, r, x, y, k) {
     !inline.hidden ||
     moreSelected.length ||
     pickMany ||
-    mode !== "Auswahl"
+    !["Auswahl", "Text", "Effekte", "Sprechblase", "Caption"].includes(mode)
   )
     return;
   const [u, v] = turnPoint(x - b.x, y - b.y, -(b.angle || 0));

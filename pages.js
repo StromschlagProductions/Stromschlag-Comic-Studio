@@ -145,9 +145,7 @@ function makeStrip() {
     if (!button || stripDrag) return;
     const i = +button.dataset.sheet;
     if (i === page) return;
-    const script = mode === "Skript";
-    switchPage(i);
-    if (script) mode = "Skript";
+    switchPage(i, mode);
     ui();
     persist();
   };

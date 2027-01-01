@@ -56,7 +56,7 @@ with sync_playwright() as pw:
     before = ev('[JSON.stringify(doc),currentBook.id,fonts.length,Object.keys(assets),document.fonts.size]')
     data = ev('projectData()')
     data['doc']['name'] = 'Übernahme'
-    data['images']['image.123'] = source('assets/blitzstift-192.png', 'image/png')
+    data['images']['image.123'] = source('assets/blitzstift-ring-192.png', 'image/png')
     data['doc']['pages'][0]['panels'][0]['img'] = 'image.123'
     data['customFonts'] = [
         dict(name='Testfont', slot=0, src=source('assets/Comic.ttf','font/ttf')),

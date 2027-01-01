@@ -1,6 +1,16 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "1.2",
+    "Lettering und Werkzeugwahl",
+    "In der Auswahl markierst du eine Blase mit einem Klick. Entf löscht sie. Doppelklick, Doppeltipp oder F2 öffnet den Text. Ein Klick daneben hebt die Auswahl auf und lässt das Bild an seinem Platz.",
+    "Sprechblase, Caption, Text und Effekte bleiben für das nächste Objekt aktiv. Auch beim Blättern behältst du dein Werkzeug.",
+    "Neue Sprechblasen berücksichtigen beim Zentrieren die sichtbare Höhe der Buchstaben. Der Umbruch vermeidet nach Möglichkeit einzelne kurze Schlusswörter.",
+    "Markiere Text und tippe auf „Wort“, um ganze Wörter zu erfassen. Mit „Zusammenhalten“ bleiben zum Beispiel „Dr. Müller“ oder „12 Uhr“ in einer Zeile.",
+    "Wähle die Ausgangsblase einer Verbindung und dann „Steg → Gebogen“. Mit „Krümmung“ bestimmst du Richtung und Stärke der Biegung.",
+    "Beim Desktop-Symbol ist der Bereich außerhalb des goldenen Rings transparent.",
+  ],
+  [
     "1.1.2",
     "Offene Verbindungen und mehrere Sprechblasen hintereinander",
     "Verknüpfte Sprechblasen sind an beiden Enden des Stegs offen. Die Linie ist so fein wie der Rand der Ausgangsblase. Auch beim Überlappen verschwindet die innere Kontur.",
