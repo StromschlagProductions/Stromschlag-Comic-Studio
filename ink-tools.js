@@ -31,6 +31,16 @@ function validInkTools(q) {
   return (
     q.ink.every(
       (s) =>
+        s &&
+        (s.flood ||
+          (Array.isArray(s.points) &&
+            s.points.every(
+              (point) =>
+                Array.isArray(point) &&
+                point.length >= 3 &&
+                point.every(Number.isFinite) &&
+                point[2] >= 0,
+            ))) &&
         validStencil(s.area) &&
         flags(s, ["alphaLock", "flood"]) &&
         (!s.flood ||

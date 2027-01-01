@@ -97,43 +97,52 @@ function persist() {
     0,
     Math.min(700, 15000 - (performance.now() - pendingSince)),
   );
-  timer = setTimeout(() => {
-    if (!drag) storeSession();
+  timer = setTimeout(function whenIdle() {
+    if (drag) timer = setTimeout(whenIdle, 200);
+    else storeSession();
   }, due);
 }
-function storeSession(label = "") {
+function storeSession(label = "", staged = null) {
   clearTimeout(timer);
   if (!ready || !db) return Promise.resolve(false);
   pendingSince = 0;
   writing = writing
     .then(async () => {
-      const old = currentBook,
+      const old = staged?.book ?? currentBook,
+        source = staged?.documentData ?? doc,
+        at = staged?.page ?? page,
         count = changeCount;
-      if (old.rev && count === savedCount && !label && old.page === page)
+      if (
+        !staged &&
+        old.rev &&
+        count === savedCount &&
+        !label &&
+        old.page === page
+      )
         return true;
       const now = Date.now(),
         rev = projectId(),
         id = old.id;
       const images = [
         ...new Set(
-          doc.pages
+          source.pages
             .flatMap((p) => p.panels.map((q) => q.img))
             .filter((key) => key?.startsWith("image")),
         ),
       ];
       const book = {
         ...old,
-        name: doc.name,
+        name: source.name,
         updated: now,
-        pages: doc.pages.length,
-        page,
+        pages: source.pages.length,
+        page: at,
         images,
         rev,
         versions: old.versions.slice(),
       };
       const snapshot = {
         rev,
-        page,
+        page: at,
         images,
         updated: now,
         pages: book.pages,
@@ -153,11 +162,21 @@ function storeSession(label = "") {
       const keep = new Set([rev, ...book.versions.map((v) => v.rev)]);
       const before = mediaKeys(old),
         after = mediaKeys(book);
-      const draft = structuredClone(doc),
+      const draft = structuredClone(source),
         prefs = sessionPrefs(id);
+      // A project import is committed together with its new font families.
+      // Keep the live library unchanged until IndexedDB confirms the write.
+      if (staged?.batch) {
+        prefs.customFonts = staged.batch.library;
+        prefs.profiles = staged.profiles;
+      }
       await writeRecords((store) => {
         for (const key of images)
-          if (!before.has(key)) store.put(assets[key].src, mediaKey(id, key));
+          if (!before.has(key))
+            store.put(
+              (staged?.pictures[key] ?? assets[key]).src,
+              mediaKey(id, key),
+            );
         for (const key of before)
           if (!after.has(key)) store.delete(mediaKey(id, key));
         for (const v of [old, ...old.versions])
@@ -322,6 +341,7 @@ async function changeBook(
   book = null,
   pictures = {},
   newPage = false,
+  staged = null,
 ) {
   if (db) {
     if (!(await flushBook())) return localError();
@@ -331,15 +351,28 @@ async function changeBook(
     )
   )
     return;
-  const prev = { doc, page, currentBook, changeCount, savedCount };
-  currentBook = book || { id: projectId(), versions: [] };
-  Object.assign(assets, pictures);
+  // Continue showing the previous document until all its successor's
+  // media, font references and metadata have been written successfully.
+  const nextBook = book || { id: projectId(), versions: [] };
+  const index = clamp(at, 0, next.pages.length - 1);
+  if (db) {
+    if (
+      !(await storeSession("", {
+        ...staged,
+        pictures,
+        book: nextBook,
+        documentData: next,
+        page: index,
+      }))
+    )
+      return localError();
+  } else currentBook = nextBook;
   doc = next;
-  page = clamp(at, 0, doc.pages.length - 1);
-  changeCount++;
-  if (db && !(await storeSession())) {
-    ({ doc, page, currentBook, changeCount, savedCount } = prev);
-    return localError();
+  page = index;
+  Object.assign(assets, pictures);
+  if (staged) {
+    installFonts(staged.batch);
+    profiles = staged.profiles;
   }
   for (const key of Object.keys(assets))
     if (key.startsWith("image") && !currentBook.images?.includes(key) && db)
@@ -347,6 +380,7 @@ async function changeBook(
   past = [];
   future = [];
   pendingCue = null;
+  pendingBalloon = null;
   previewFont = null;
   editing = null;
   switchPage(page);

@@ -1,6 +1,14 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "1.0",
+    "Stromschlag Comic Studio 1.0",
+    "Von der ersten Skizze bis zum fertigen Heft kannst du Panels gestalten, Bilder einsetzen, in Ebenen zeichnen und Dialoge mit eigenen Comic-Schriften setzen. Unter Hilfe findest du einen kurzen Einstieg und das durchsuchbare Handbuch.",
+    "Beim Öffnen eines Comics werden Bilder und Schriften erst nach erfolgreicher Übernahme hinzugefügt. Unvollständige Dateien und unbekannte neuere Dateiformate werden frühzeitig erkannt.",
+    "Die automatische Sicherung holt Änderungen nach, sobald du mit dem Ziehen fertig bist. Verzögert geladene Bilder landen nach einem Panelwechsel nicht mehr im falschen Rahmen.",
+    "Die Werkzeugleiste behält beim Bearbeiten ihre Position. In schmalen Eigenschaftenfenstern bleibt Platz für die Aktionen neben dem Titel.",
+  ],
+  [
     "0.9.23",
     "Glyphen und Kerning",
     "Markiere einen Buchstaben und wähle A⁺. Vergleiche seine Varianten aus der Schrift und dem Font-Mixer oder suche im gesamten Zeichensatz. Eine fixierte Form gilt nur an dieser Stelle.",

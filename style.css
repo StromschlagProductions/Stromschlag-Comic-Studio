@@ -780,8 +780,19 @@ aside details {
   font-size: 14px;
 }
 aside .head {
-  height: 58px;
+  min-height: 58px;
+  height:auto;
+  gap:4px;
+  flex-wrap:wrap;
+  padding-block:5px;
 }
+aside .head h2 {min-width:0;overflow-wrap:anywhere}
+aside .head .actions {flex:none;gap:2px;margin-left:auto}
+aside .head .actions button {padding-inline:7px;min-width:34px}
+.quickHelp {font-size:15px;line-height:1.45}
+.quickHelp h3 {margin:20px 0 8px}
+.quickHelp p {margin:10px 0;color:#d0d6df}
+.quickHelp b {color:#f4f6fb}
 .group {
   gap: 10px;
   padding: 15px 0;

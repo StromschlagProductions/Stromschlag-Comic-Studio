@@ -20,13 +20,16 @@ async function commitFonts(batch, prefs = {}) {
       ),
     );
   }
+  installFonts(batch);
+  if (prefs.profiles)
+    ({ profiles, defaults, order, recent, sortMode, mixPresets } = prefs);
+}
+function installFonts(batch) {
   batch.library.forEach((f, i) => {
     customFonts[i] = f;
     fonts[i + 6] = f.name;
   });
   for (const font of batch.loaded) document.fonts.add(font);
-  if (prefs.profiles)
-    ({ profiles, defaults, order, recent, sortMode, mixPresets } = prefs);
   widths.clear();
 }
 function transferWindow(title) {

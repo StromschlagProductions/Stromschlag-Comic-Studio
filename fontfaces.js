@@ -122,11 +122,11 @@ async function addFont(filename, src, options = {}) {
   return i;
 }
 // Restore old single-file entries independently so saved numeric IDs stay valid.
-async function restoreFont(f, session = false) {
+async function restoreFont(f, session = false, batch = null) {
   if (!Array.isArray(f.extra ?? []) || f.extra?.length > 3) throw Error();
   const faces = facesOf(f);
   if (!session) {
-    const same = customFonts.findIndex((existing) =>
+    const same = (batch?.library ?? customFonts).findIndex((existing) =>
       faces.every((a) =>
         facesOf(existing).some(
           (b) => sameFontBytes(a.src, b.src) && (a.slot ?? 0) === b.slot,
@@ -136,12 +136,13 @@ async function restoreFont(f, session = false) {
     if (same >= 0) return same + 6;
   }
   const i = await addFont(f.name, f.src, {
+    batch,
     separate: true,
     name: f.name,
     slot: f.slot ?? 0,
   });
   for (const a of f.extra || [])
-    await addFont(f.name, a.src, { target: i, slot: a.slot });
+    await addFont(f.name, a.src, { target: i, slot: a.slot, batch });
   return i;
 }
 function faceSummary(i, cut) {

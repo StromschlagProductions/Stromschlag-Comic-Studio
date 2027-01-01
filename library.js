@@ -49,14 +49,35 @@ function projectData(portable = false) {
   };
 }
 function validateProject(data) {
-  if (!Array.isArray(data.doc?.pages) || !data.doc.pages.length) throw Error();
+  if (
+    ![0, 1, 2].includes(data?.version ?? 0) ||
+    !Array.isArray(data.doc?.pages) ||
+    !data.doc.pages.length
+  )
+    throw Error();
+  if (!data.version && data.doc.name == null) data.doc.name = "Mein Comic";
+  if (
+    typeof data.doc.name !== "string" ||
+    !Array.isArray(data.customFonts) ||
+    !data.images ||
+    typeof data.images !== "object" ||
+    Array.isArray(data.images)
+  )
+    throw Error();
   if (data.doc.palette != null && !validPalette(data.doc.palette))
     throw Error();
   if (data.doc.script && !validScript(data.doc.script)) throw Error();
   if (data.doc.scriptId != null && typeof data.doc.scriptId !== "string")
     throw Error();
   for (let p of data.doc.pages) {
-    if (!validPerspective(p.perspective)) throw Error();
+    if (
+      !Array.isArray(p.items) ||
+      !Array.isArray(p.panels) ||
+      !layouts[p.layout] ||
+      !validPanelTree(p) ||
+      !validPerspective(p.perspective)
+    )
+      throw Error();
     for (const c of [p.paperColor, p.frameColor])
       if (c != null && !/^#[a-f0-9]{6}$/i.test(c)) throw Error();
     if (
@@ -119,6 +140,7 @@ function validateProject(data) {
         ![q.dx, q.dy, q.scale, q.fit ?? 0, q.rotation ?? 0].every(
           Number.isFinite,
         ) ||
+        q.scale <= 0 ||
         !Array.isArray(q.ink) ||
         !validPlan(q.plan) ||
         !validLayers(q) ||
@@ -132,6 +154,11 @@ function validateProject(data) {
     for (let b of p.items) {
       if (
         typeof b.text !== "string" ||
+        !Number.isFinite(b.x) ||
+        !Number.isFinite(b.y) ||
+        !(Number.isFinite(b.size ?? base.size) && (b.size ?? base.size) > 0) ||
+        ![0, 1, 2].includes(b.align ?? base.align) ||
+        ![0, 1, 2, 3, 4, 5].includes(b.shape ?? base.shape) ||
         !Number.isInteger(b.font) ||
         b.font < 0 ||
         b.font >= 6 + data.customFonts.length
@@ -169,9 +196,18 @@ function validateProject(data) {
       }
     }
   }
-  for (let p of Object.values(data.profiles || {}))
+  for (const [id, p] of Object.entries(data.profiles || {})) {
+    if (
+      !/^(0|[1-9]\d*)$/.test(id) ||
+      +id >= 6 + data.customFonts.length ||
+      !p ||
+      typeof p !== "object" ||
+      Array.isArray(p)
+    )
+      throw Error();
     for (let key of ["scale", "leading", "tracking", "words"])
       if (p[key] != null && !Number.isFinite(p[key])) throw Error();
+  }
   return data;
 }
 async function exportPNG() {
@@ -814,8 +850,6 @@ function setupChrome() {
       ["bindings", "Tastaturbefehle …"],
       ["magnify", "Lupe"],
       ["tool:" + artMode, "Raster & Aktionslinien"],
-      ["letterDesk", "Lettering-Editor …"],
-      ["mixer", "Font-Mixer …"],
       ["storyboard", "Storyboard"],
       ["library", "Schriftbibliothek"],
       ...Object.keys(tools)

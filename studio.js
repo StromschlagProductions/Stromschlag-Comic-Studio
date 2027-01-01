@@ -972,18 +972,22 @@ function fit() {
 function ui() {
   closeObjectMenu();
   syncStrip();
-  $("nav").innerHTML = Object.entries(tools)
-    .map(
-      ([name, k]) =>
-        (name === "Zeichnen" ? "<hr>" : "") +
-        btn(
-          "tool:" + name,
-          k,
-          name,
-          mode === name || (mode === artMode && name === "Effekte") ? "on" : "",
-        ),
-    )
-    .join("");
+  // Keep the tool buttons and their focus, scroll position and shortcuts
+  // intact while changing pages or editing an object.
+  const rail = $("nav");
+  if (!rail.childElementCount)
+    rail.innerHTML = Object.entries(tools)
+      .map(
+        ([name, k]) =>
+          (name === "Zeichnen" ? "<hr>" : "") + btn("tool:" + name, k, name),
+      )
+      .join("");
+  for (const tool of rail.querySelectorAll("button")) {
+    const label = tool.dataset.act.slice(5);
+    const on = mode === label || (mode === artMode && label === "Effekte");
+    tool.classList.toggle("on", on);
+    if (label !== "Hilfe") tool.setAttribute("aria-pressed", on);
+  }
   $("#title").innerHTML =
     "<span>" + esc(doc.name) + "</span>" + icon("pen-line");
   $("#pages").innerHTML =
@@ -1073,15 +1077,14 @@ function selectTool(t) {
     return dialog(
       studioTitle,
       wide("manual", "book-open", "Bebildertes Handbuch · F1", "yellow") +
+        wide("bindings", "settings-2", "Tastaturbefehle") +
         wide("news", "book-open", "Was ist neu?") +
-        studioWebsite +
-        "<p>Unter Effekte oder Bilder öffnet „Raster &amp; Aktionslinien“ die Panel-Effekte. Wähle ein Panel, dann ein Raster und bei Bedarf Linien dazu. Tempo betont Bewegung, Fokus lenkt den Blick nach innen und Explosion strahlt nach außen. Tippe ins Panel, um den Mittelpunkt zu versetzen. Auf undurchsichtigen Bildern bleibt die Option „Hinter das Bild legen“ am besten aus.</p>" +
-        "<p>Ziehe eine Sprechblasenspitze so, dass die gestrichelte Verlängerung auf den Mund zeigt. Bei Gedankenblasen ziele auf den Kopf. Vermeide Stellen, an denen sich zwei Umrisse gerade eben berühren.</p>" +
-        "<p>Mit Umschalt+M siehst du beim Verschieben gleiche Abstände als pinke Maßlinien. Ab drei Objekten oder Gruppen kannst du sie in der Auswahl gleichmäßig verteilen. Die beiden äußeren bleiben stehen.</p>" +
-        "<p>Unter Auswahl kannst du mehrere Textobjekte mit Umschalt-Klick oder über Mehrfachauswahl markieren. Ziehe einen Rahmen um die Mittelpunkte oder tippe einzelne Objekte an. Unter Bearbeiten kannst du sie gruppieren und auf andere Seiten kopieren.</p>" +
-        "<p>Unten links öffnet „Projekte“ deine Comics und Sicherungen. Mit „Lesen“ (R) kannst du blättern und mit D Doppelseiten ansehen. Tippe in die Mitte für die Bedienelemente, an den Rand zum Blättern. „Raster“ bietet ein Gitter (G), Hilfslinien (Umschalt+H) und Einrasten (Umschalt+M). Halte Alt erst nach dem Anpacken, um das Einrasten auszusetzen.</p><p>Mit Strg + Mausrad zoomst du auf der Arbeitsfläche zum Mauszeiger. Ein Klick auf die Prozentzahl passt die ganze Seite ein.</p><p>Mit + neben der Seitenzahl startest du eine leere Seite. Der Pfeil bei „Seiten“ oben rechts oder die Seitenzahl unten blendet die Seitenvorschau ein und aus. Mit dem Pfeil am Rand steuerst du die Eigenschaften. Ziehe die Trennlinien, um die Größe zu ändern. Ein Doppelklick setzt sie zurück. Am Griff unter einem Vorschaubild kannst du die Seite verschieben. Über „Einzelseiten“ wechselst du zu Doppelseiten. Unter Panels wählst du die Aufteilung. „Panel teilen“ bleibt für weitere Schnitte aktiv. Mit Esc oder „Schneiden beenden“ kommst du zurück zu den gelben Griffen. Für einen einzelnen Schnitt halte beim Ziehen Umschalt gedrückt.</p><p>Ziehe Bilder direkt in die Panels. Mit Zeichnen malst du darüber. Wähle zum Tuschen „Comic-Tusche“. In „Stift einstellen“ kannst du die Druckkurve ändern, eigene Stifte speichern und Formen beim Halten erkennen lassen.</p><p>Wähle Sprechblase und ziehe eine Blase auf. Ziehe die Blase am Körper, die Spitze am gelben Punkt. Der blaue Punkt biegt den Schweif. Ziehe die Spitze in eine zweite Blase, um beide zu verbinden. An den Ecken veränderst du Breite und Höhe. Die mittleren Griffe ändern jeweils nur eine Richtung. Tippe auf den Text und schreib direkt auf der Seite. Escape beendet die Eingabe.</p><p>Speichere dein Projekt vor dem Schließen über Exportieren. Alle Bilder bleiben lokal.</p>" +
-        "<p>Comic-Lettering unter „Typografie &amp; Abstände“ passt den Rand an die Großbuchstabenhöhe der Schrift an. Nach dem Tippen ordnet die App zentrierten Dialog in runden Blasen möglichst oval an. Enter setzt einen festen Umbruch.</p><p>Beim Ziehen an einer Ecke bleibt die Schriftgröße fest. Der Text bricht sofort neu um. Die Blase wächst bei Bedarf mit.</p>" +
-        wide("open", "folder-open", "Projekt öffnen"),
+        '<div class="quickHelp"><h3>Deine erste Comicseite</h3>' +
+        "<p><b>1. Seite aufteilen</b><br>Unter Panels ein Layout wählen. Ziehe an den gelben Griffen oder teile ein Panel mit dem Schneidewerkzeug.</p>" +
+        "<p><b>2. Bilder einsetzen</b><br>Ziehe ein Bild in ein Panel und verschiebe den Ausschnitt. Auf dem iPad kannst du das Panel mit dem Bildwerkzeug antippen.</p>" +
+        "<p><b>3. Dialog schreiben</b><br>Ziehe eine Sprechblase auf und tippe direkt hinein. Ziehe die gelbe Spitze zur Figur. Markiere einen Buchstaben für A⁺.</p>" +
+        "<p><b>4. Comic sichern</b><br>Speichere über Datei eine .comic-Kopie auf deinem Gerät. Die automatische Sicherung bleibt in diesem Browser.</p></div>" +
+        studioWebsite,
     );
   reshape = false;
   cutter = false;
@@ -2300,10 +2303,11 @@ canvas.onpointerup =
             "resize",
             "rotate",
           ].includes(drag.kind) || drag.matches?.length;
+        const selectionOnly = drag.kind === "move" && !drag.saved;
         drag = null;
         if (refresh) drawVectors();
         if (local) showLocalActions(e.clientX, e.clientY, false);
-        persist();
+        if (!selectionOnly) persist();
       }
     };
 const read = (file) =>
@@ -2335,11 +2339,18 @@ function setPanelImage(q, im) {
 }
 async function insert(file, i = pi) {
   if (!file || i < 0) return;
-  const destination = pg();
-  if (destination.panels[i]?.locked) return toast("Bild gesperrt");
+  const destination = pg(),
+    target = destination.panels[i];
+  if (!target) return;
+  if (target.locked) return toast("Bild gesperrt");
   try {
     const im = await loadImage(await read(file));
-    if (destination !== pg() || destination.panels[i]?.locked || projectBusy)
+    if (
+      destination !== pg() ||
+      destination.panels[i] !== target ||
+      target.locked ||
+      projectBusy
+    )
       return toast("Seite gewechselt · Bild erneut einsetzen");
     save();
     pi = i;
@@ -2387,21 +2398,23 @@ $("#projectFile").onchange = async (e) => {
   e.target.value = "";
   await projectTask(async () => {
     try {
-      let data = validateProject(JSON.parse(await f.text())),
-        map = {};
-      if (!data.doc?.pages?.length) throw Error();
+      const data = validateProject(JSON.parse(await f.text())),
+        map = new Map(),
+        pictures = {},
+        batch = fontBatch(),
+        nextProfiles = { ...profiles };
       for (let [key, src] of Object.entries(data.images)) {
         if (!/^data:image\//.test(src)) throw Error();
         let id = "image" + Math.random();
-        assets[id] = await loadImage(src);
-        map[key] = id;
+        pictures[id] = await loadImage(src);
+        map.set(key, id);
       }
       let fontIds = [];
-      for (let f of data.customFonts) fontIds.push(await restoreFont(f));
+      for (let f of data.customFonts)
+        fontIds.push(await restoreFont(f, false, batch));
       for (let p of data.doc.pages) {
-        if (!layouts[p.layout] || !validPanelTree(p)) throw Error();
         for (let panel of p.panels)
-          if (panel.img) panel.img = map[panel.img] || panel.img;
+          if (panel.img) panel.img = map.get(panel.img) || panel.img;
         for (let [i, b] of p.items.entries()) {
           mapObjectFonts(b, (id) => (id < 6 ? id : fontIds[id - 6]));
           p.items[i] = { ...base, ...b };
@@ -2409,13 +2422,15 @@ $("#projectFile").onchange = async (e) => {
       }
       data.doc.fontProfiles = {};
       for (const [i, p] of Object.entries(data.profiles || {})) {
-        if (!/^\d+$/.test(i) || +i >= 6 + fontIds.length) throw Error();
         const key = +i >= 6 ? fontIds[+i - 6] : +i;
         const saved = { ...p, features: { ...p.features } };
-        profiles[key] ??= structuredClone(saved);
+        nextProfiles[key] ??= structuredClone(saved);
         data.doc.fontProfiles[key] = saved;
       }
-      await changeBook(data.doc);
+      await changeBook(data.doc, 0, null, pictures, false, {
+        batch,
+        profiles: nextProfiles,
+      });
     } catch {
       if (modal.open) modal.close();
       toast("Projekt konnte nicht geöffnet werden");
