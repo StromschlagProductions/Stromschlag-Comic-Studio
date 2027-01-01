@@ -42,8 +42,16 @@ function manualDialog() {
       "Unter <b>Blase &amp; Panelrand</b> kannst du die Blase oben, unten oder seitlich an ein rechteckiges Panel setzen. Mit <b>Frei</b> löst du sie. Für zwei Sprecher gibt es eine zweite Spitze. Bei einer Stimme im Off ziehst du die Spitze an die gewünschte Panelkante.",
       "Die Breite des Schweifs orientiert sich bei neuen Blasen am großen O der Schrift. Schalte <b>Breite nach Schrift</b> aus, um sie selbst einzustellen. Bei der S-Kurve ziehst du an zwei blauen Punkten. <b>Ausbruch</b> hebt die letzte Zeile eines mehrzeiligen Dialogs über den unteren Blasenrand.",
       "Mit <b>Stilvorlagen</b> wählst du einen Blasentyp vor dem Aufziehen oder änderst eine ausgewählte Blase. Speichere eigene Vorlagen mit einem Namen. Sie bleiben in diesem Browser.",
-      "Unten öffnet <b>Referenz</b> eine zweite Ansicht oder ein eigenes Bild. Ziehe die Titelleiste zum Verschieben und die untere rechte Ecke zum Vergrößern. <b>Lettering</b> oder L hellt die Zeichnung unter dem Text auf. Beide Hilfen bleiben beim Export unsichtbar.",
+      "Unten öffnet <b>Referenz</b> eine zweite Ansicht oder ein eigenes Bild. Ziehe die Titelleiste zum Verschieben und die untere rechte Ecke zum Vergrößern. <b>Aufhellen</b> oder L hellt die Zeichnung unter dem Text auf. Beide Hilfen bleiben beim Export unsichtbar.",
       "Für Erzählertexte eignet sich <b>Caption</b>, für Soundwords und Titel <b>Effekte</b>. Über <b>Skript</b> kannst du Dialogkarten laden und in eine Blase ziehen. Markiere beim Schreiben einzelne Wörter für Fett, Kursiv oder Farbe.",
+    ],
+    [
+      "Lettering-Editor",
+      "",
+      "Öffne <b>Bearbeiten → Lettering-Editor</b> oder drücke <b>Umschalt + L</b>. Wähle einen Text in der Liste oder auf der Vorschauseite. <b>Detail</b> vergrößert den Ausschnitt. Über <b>Zur Seite</b> kommst du zur Platzierung im Comic.",
+      "Im Reiter <b>Text</b> änderst du den Comic direkt. Der Skripttext bleibt erhalten. Markiere ein Wort für Fett, Kursiv oder Farbe. Ohne Markierung gelten die Einstellungen für den ganzen Text. Die Pfeile neben dem Schriftnamen wechseln die Familie. <b>Strg + Enter</b> springt zum nächsten Text, mit Umschalt zum vorherigen.",
+      "Bei <b>Ersetzen</b> oder <b>Schriftwechsel</b> wählst du den Umfang über die Filter nach Seite, Auswahl, Textart und gegebenenfalls Rolle. Prüfe die Vorschau und entferne bei Bedarf einzelne Häkchen. Gesperrte und ausgeblendete Texte bleiben erhalten. Erst <b>Übernehmen</b> ändert den Comic. Der linke Rückgängig-Pfeil nimmt den ganzen Vorgang zurück.",
+      "Auf kleinen Bildschirmen wechselst du über <b>Texte</b>, <b>Seite</b> und <b>Bearbeiten</b> die Ansicht. Ziehe das Fenster an der Überschrift oder ändere die Größe an der Ecke unten rechts.",
     ],
     [
       "Storyboard und Seitenplanung",

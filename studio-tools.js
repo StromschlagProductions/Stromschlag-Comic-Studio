@@ -225,13 +225,13 @@ function setLetterFocus(on) {
 function setupStudioTools() {
   $("#workspaceTools").insertAdjacentHTML(
     "beforeend",
-    '<button id="letterToggle" title="Lettering-Modus (L)">Lettering</button><button id="refToggle" title="Referenzfenster">Referenz</button>',
+    '<button id="letterToggle" title="Lettering-Modus (L)">Aufhellen</button><button data-act="letterDesk" id="deskLaunch" title="Lettering-Editor">Lettering-Editor</button><button id="refToggle" title="Referenzfenster">Referenz</button>',
   );
   $("#letterToggle").onclick = () => setLetterFocus(!letterFocus);
   $("#refToggle").onclick = () => toggleReference();
   $("section").insertAdjacentHTML(
     "beforeend",
-    '<div id="fadeBar" hidden><label>Lettering <input id="letterFade" aria-label="Zeichnung aufhellen" type="range" min="0" max="100" value="65"><output>65 %</output></label><button aria-label="Lettering-Modus beenden">' +
+    '<div id="fadeBar" hidden><label>Lettering <input id="letterFade" aria-label="Zeichnung aufhellen" type="range" min="0" max="100" value="65"><output>65 %</output></label><button data-act="letterDesk">Texte</button><button aria-label="Lettering-Modus beenden">' +
       icon("x") +
       "</button></div>",
   );
@@ -243,7 +243,7 @@ function setupStudioTools() {
       letterFade / 100,
     );
   };
-  $("#fadeBar button").onclick = () => setLetterFocus(false);
+  $("#fadeBar button:last-child").onclick = () => setLetterFocus(false);
 }
 
 let reference = null,

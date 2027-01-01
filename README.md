@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.9.20
+# Stromschlag Comic Studio 0.9.21
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -26,6 +26,15 @@ Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in ass
 - **Rechtsklick** oder langes Antippen in der Auswahl öffnet die passenden Aktionen für Text oder Panel. Über den **Formatpinsel** Schrift, Blasengestaltung und Schweif einzeln wählen, dann weitere passende Ziele antippen. **Fertig** oder **Esc** beendet den Pinsel.
 - **Ansicht → Arbeitsbereiche** bietet Lettering, Layout und Zeichnen. Die aktuelle Anordnung mit Leisten, Werkzeug, Größen und Hilfslinieneinstellungen unter einem Namen speichern. Hier lassen sich auch die Schnellwerkzeuge am Objekt und die Werkzeugtipps anpassen. Arbeitsbereiche und Tastenbelegungen bleiben lokal im Browser.
 
+## Lettering-Editor
+
+Mit **Umschalt+L**, unten über **Lettering-Editor** oder unter **Bearbeiten → Lettering-Editor** öffnet sich die Textübersicht. Das Fenster lässt sich verschieben, unten rechts skalieren und mit einem Doppelklick auf die Titelleiste maximieren. Auf schmalen Bildschirmen stehen die Ansichten als Reiter zur Verfügung.
+
+- Die Liste enthält platzierte Texte in Seiten- und Panelreihenfolge. Innerhalb eines Panels stehen die oberen Texte zuerst. Nach Seite, aktueller Auswahl, Textart oder verknüpfter Skriptrolle filtern. Eine Blase auf der Vorschauseite antippen, mit **Detail** vergrößern und über **Zur Seite** zum Original springen.
+- **Text** bearbeitet den Comic direkt. Schriftfamilie mit den Pfeilen durchgehen, Punktgröße, Zeilen-, Wort- und Zeichenabstand einstellen. In normalen Texten einzelne Wörter für Fett, Kursiv oder Farbe markieren. Bei Effekttexten gilt die Gestaltung für den gesamten Schriftzug. **Strg+Enter** springt zum nächsten Treffer, **Strg+Umschalt+Enter** zurück. Die importierten Skriptkarten bleiben unverändert.
+- **Ersetzen** sucht wörtlich, auf Wunsch mit Beachtung der Großschreibung oder nur nach ganzen Wörtern. Zum Entfernen das Ersatzfeld leer lassen. **Schriftwechsel** tauscht die Familie im gefilterten Bereich mit dem jeweiligen Schriftprofil. Größe und Schnittwünsche bleiben erhalten.
+- Beide Sammelaktionen zeigen vorab die betroffenen Stellen an. Einzelne Texte per Häkchen ausnehmen. Gesperrte und ausgeblendete Objekte werden übersprungen. Auf geänderte Umbrüche, Rahmen und mögliche Beschnittprobleme achten. Hinweise sind Näherungen. Erst **Übernehmen** ändert das Projekt. Der ganze Vorgang lässt sich auf einmal rückgängig machen.
+
 ## Dialoge setzen
 
 - **Schriften → A4-Schriftprobe** zeigt den Probelesetext in 7, 8, 9, 10 und 11 Punkt mit 100 und 120 Prozent Zeilenabstand. Markiere bis zu fünf Familien pro Blatt oder verwende die aktuelle Schrift. Der gewählte Schnitt und das jeweilige Profil gelten für alle Größen. Drucke mit 100 Prozent und miss die 50-mm-Linie nach.
@@ -41,7 +50,7 @@ Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in ass
 - **Perspektive** unterstützt ein bis drei Fluchtpunkte pro Seite. Die ersten beiden liegen auf einem gemeinsamen Horizont. Mit **Linien führen** wählt die erste Bewegung die Zeichenrichtung. Für freies Zeichnen bei sichtbarem Raster das Häkchen entfernen.
 - **Konturpinsel** im Stiftmenü zeichnet mit Füllfarbe, ein oder zwei Konturen und optionalem Schatten. Breite oder Versatz auf null schaltet den jeweiligen Effekt aus.
 - **Stilvorlagen** zeigt Sprechblasen und Captions als Vorschau. Wähle vor dem Aufziehen einen Stil oder speichere eine ausgewählte Blase unter eigenem Namen im Browser.
-- **Lettering** oder **L** hellt die Zeichnung auf. **Referenz** zeigt die aktuelle Seite, eine andere Seite oder ein lokales Bild in einem eigenen beweglichen Fenster. Zoome mit Mausrad oder zwei Fingern. Ein Doppelklick passt das Bild wieder ein. Die Referenz und die Aufhellung sind reine Ansichtshilfen und erscheinen in keinem Export.
+- **Aufhellen** oder **L** hellt die Zeichnung auf. **Referenz** zeigt die aktuelle Seite, eine andere Seite oder ein lokales Bild in einem eigenen beweglichen Fenster. Zoome mit Mausrad oder zwei Fingern. Ein Doppelklick passt das Bild wieder ein. Die Referenz und die Aufhellung sind reine Ansichtshilfen und erscheinen in keinem Export.
 
 ## Handbuch, Objektschutz und Archiv
 

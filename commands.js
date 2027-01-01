@@ -26,6 +26,7 @@ const commandGroups = {
     ["brushEdit", "Stift einstellen"],
   ],
   Lettering: [
+    ["letterDesk", "Lettering-Editor", "Shift+L"],
     ["editText", "Text bearbeiten", "F2"],
     ["styles", "Blasenvorlagen", "Shift+S"],
     ["library", "Schriftbibliothek", "Shift+F"],
@@ -155,6 +156,12 @@ function checkKeys(data) {
       throw Error("Unbekannter Befehl oder ungültiges Kürzel.");
     validated[id] = key;
   }
+  // An older layout may already use the new editor shortcut.
+  if (
+    !Object.hasOwn(data.keys, "letterDesk") &&
+    Object.values(data.keys).includes(standardKeys.letterDesk)
+  )
+    validated.letterDesk = "";
   const assigned = Object.values(validated).filter(Boolean);
   if (new Set(assigned).size !== assigned.length)
     throw Error("Ein Kürzel ist doppelt belegt.");

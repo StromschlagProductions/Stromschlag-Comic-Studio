@@ -1,6 +1,13 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "0.9.21",
+    "Lettering-Editor",
+    "Mit Umschalt+L oder über Bearbeiten → Lettering-Editor siehst du die platzierten Texte aller Seiten. Tippe auf einen Eintrag oder direkt auf die Seitenvorschau.",
+    "Bearbeite Dialoge, Captions und Effekte, betone einzelne Wörter und vergleiche die Schrift direkt auf der Seite.",
+    "Ersetzen und Schriftwechsel zeigen die Änderungen vorab. Du kannst einzelne Treffer auslassen und eine ganze Änderung in einem Schritt rückgängig machen.",
+  ],
+  [
     "0.9.20",
     "Tastatur, Formatpinsel und Arbeitsbereiche",
     "Storyboard steht jetzt zwischen Schriften und Exportieren. Der Pfeil am Rand und das Menü Ansicht steuern die Eigenschaften.",

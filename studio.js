@@ -1100,6 +1100,7 @@ function runAction(action) {
     return;
   }
   if (modal.open) modal.close();
+  if (a === "letterDesk") return openLetterDesk();
   if (a === "bindings") return keyDialog();
   if (a === "desks") return deskDialog();
   if (a === "focus") return toggleFocus();

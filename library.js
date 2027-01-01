@@ -749,6 +749,7 @@ function setupChrome() {
       ["export", "Exportieren"],
     ],
     Bearbeiten: [
+      ["letterDesk", "Lettering-Editor …"],
       ["format", "Formatpinsel"],
       ["undo", "Rückgängig"],
       ["redo", "Wiederholen"],
@@ -780,6 +781,7 @@ function setupChrome() {
       ["bindings", "Tastaturbefehle …"],
       ["magnify", "Lupe"],
       ["tool:" + artMode, "Raster & Aktionslinien"],
+      ["letterDesk", "Lettering-Editor …"],
       ["storyboard", "Storyboard"],
       ["library", "Schriftbibliothek"],
       ...Object.keys(tools)
