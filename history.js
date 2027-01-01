@@ -1,6 +1,11 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "1.4.2",
+    "Mehr Platz für die Lesereihenfolge",
+    "Wenn es über einer Sprechblase oder einem Erzählkasten zu eng ist, sucht die Nummer einen freien Platz am Rand. Die Linie folgt ihr. Die Reihenfolge bleibt gleich.",
+  ],
+  [
     "1.4.1",
     "Lesereihenfolge besser erkennen",
     "Ein Erzählkasten links oben kommt auch dann zuerst, wenn er etwas tiefer beginnt als die Sprechblase rechts daneben.",

@@ -1,13 +1,53 @@
 // Display-only route. Group nearly level dialogue by panel row before x,
 // using the balloon tops rather than the layer order.
 let showReadingPath = false;
+// Prefer the top center. Keep the whole badge on the page and clear of
+// visible lettering and earlier badges, including those in adjacent panels.
+function readingMarker(box, obstacles, placed) {
+  const { x, y, dx, dy } = box;
+  const gap = 22; // radius 19 plus outline and breathing room
+  let best, leastOverlap = Infinity;
+  for (const offset of [0, -0.65, 0.65, -1, 1]) {
+    const candidates = [
+      [x + offset * dx, y - dy - gap],
+      [x - dx - gap, y + offset * dy],
+      [x + dx + gap, y + offset * dy],
+      [x + offset * dx, y + dy + gap],
+    ];
+    for (const [cx, cy] of candidates) {
+      const px = clamp(cx, gap, 1000 - gap);
+      const py = clamp(cy, gap, H - gap);
+      let overlap = 0;
+      for (const r of obstacles) {
+        const u = Math.max(0, Math.abs(px - r.x) - r.dx);
+        const v = Math.max(0, Math.abs(py - r.y) - r.dy);
+        overlap += Math.max(0, gap * gap - u * u - v * v);
+      }
+      for (const [mx, my] of placed)
+        overlap += Math.max(0, (2 * gap) ** 2 - (px - mx) ** 2 - (py - my) ** 2);
+      if (overlap < 0.001) return [px, py];
+      // On very crowded pages all nearby positions may be occupied.
+      if (overlap < leastOverlap) {
+        best = [px, py];
+        leastOverlap = overlap;
+      }
+    }
+  }
+  return best;
+}
 function readingPath(items, layouts) {
   if (!showReadingPath || artworkOnly || !inline.hidden) return null;
   const panels = rects();
   const buckets = new Map();
+  const obstacles = [];
   items.forEach((b, i) => {
-    if (b.hidden || b.shape === 4) return;
+    if (b.hidden) return;
     const r = layouts[i];
+    const [dx, dy] = guideBounds(r, b.angle);
+    const edge = (b.outline || 0) / 2;
+    const box = { x: r.x, y: r.y, dx: dx + edge, dy: dy + edge };
+    obstacles.push(box);
+    if (b.shape === 4) return;
     let panel = panels.findIndex((frame) => inPanel(frame, r.x, r.y));
     if (panel < 0) {
       // A caption may sit in a gutter. Use the nearest panel.
@@ -29,6 +69,7 @@ function readingPath(items, layouts) {
       y: r.y - r.h / 2,
       h: r.h,
       caption: b.shape === 5,
+      box,
     });
   });
   const points = [];
@@ -55,10 +96,9 @@ function readingPath(items, layouts) {
     for (const row of rowList) points.push(...row.sort((a, b) => a.x - b.x));
   }
   if (!points.length) return null;
-  const positions = points.map(({ x, y }) => [
-    clamp(x, 22, 978),
-    clamp(y - 21, 22, H - 22),
-  ]);
+  const positions = [];
+  for (const { box } of points)
+    positions.push(readingMarker(box, obstacles, positions));
   const line = positions.join(" ");
   return {
     line: `<g data-reading-line="" opacity="0.5" pointer-events="none" fill="none" stroke-linejoin="round">
