@@ -1,6 +1,14 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "1.5",
+    "Wartung und Bedienkomfort",
+    "Bei geöffnetem Bereich für einzelne Buchstaben ziehst du im Effekte-Werkzeug wieder das gewünschte Zeichen. Das Textwerkzeug erkennt auch gedrehte Schriftzüge an ihrer sichtbaren Position.",
+    "In schmalen Eigenschaftenleisten ordnen sich Stifte, Schriftregler und Effektvorlagen untereinander an. „Bild einfügen“ erscheint nur, wenn du das leere Panel dafür antippen kannst.",
+    "Bei mehreren schnellen Bildwechseln im selben Panel hat das zuletzt gewählte Bild Vorrang. Nach dem Speichern kann das Studio ungenutzte Bilder aus dem Arbeitsspeicher freigeben. Rückgängig und Wiederholen bleiben erhalten.",
+    "Beim Verschieben von Sprechblasen nutzt das Studio bereits berechnete Zeilenumbrüche erneut. Der PNG-Export arbeitet auf einer eigenen Zeichenfläche.",
+  ],
+  [
     "1.4.2",
     "Mehr Platz für die Lesereihenfolge",
     "Wenn es über einer Sprechblase oder einem Erzählkasten zu eng ist, sucht die Nummer einen freien Platz am Rand. Die Linie folgt ihr. Die Reihenfolge bleibt gleich.",

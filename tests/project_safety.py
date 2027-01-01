@@ -53,8 +53,35 @@ with sync_playwright() as pw:
         if(kind==='version')file.version=999;
         try{validateProject(file);return false}catch{return true}
     })""")
+    # Two drops on one panel can decode in reverse order. Only the last one
+    # should enter the book and its history, even when it finishes first.
+    assert ev("""async()=>{
+        const load=loadImage, original=active().img, history=past.length;
+        const photo=await load("assets/blitzstift-ring-192.png");
+        let finish;
+        loadImage=()=>new Promise(resolve=>finish=resolve);
+        const first=insert(new Blob(['first']),0);
+        while(!finish)await new Promise(r=>setTimeout(r,5));
+        loadImage=async()=>photo;
+        await insert(new Blob(['last']),0);
+        const key=active().img;
+        finish(assets.sample0);
+        await first;
+        loadImage=load;
+        if(active().img!==key || assets[key]!==photo || past.length!==history+1) return false;
+        await storeSession();
+        restore(past,future);
+        await storeSession();
+        if (active().img!==original || !assets[key]) return false;
+        restore(future,past);
+        if (active().img!==key || !assets[key]) return false;
+        restore(past,future);
+        save(); // A new edit discards redo. The abandoned photo can now leave RAM.
+        await storeSession();
+        return active().img===original && !assets[key] && !!assets[original];
+    }""")
     before = ev('[JSON.stringify(doc),currentBook.id,fonts.length,Object.keys(assets),document.fonts.size]')
-    data = ev('projectData()')
+    data = ev('JSON.parse(JSON.stringify(projectData()))')  # Match the .comic file format.
     data['doc']['name'] = 'Übernahme'
     data['images']['image.123'] = source('assets/blitzstift-ring-192.png', 'image/png')
     data['doc']['pages'][0]['panels'][0]['img'] = 'image.123'

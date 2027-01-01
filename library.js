@@ -212,20 +212,19 @@ function validateProject(data) {
 }
 async function exportPNG() {
   const name = doc.name + "-" + (page + 1) + ".png";
-  outputResolution(true);
-  draw(true);
-  let svg = $("#vector").cloneNode(true),
-    copy = document.createElement("canvas");
-  copy.width = canvas.width;
-  copy.height = canvas.height;
-  let c = copy.getContext("2d");
-  c.drawImage(canvas, 0, 0);
-  let ids = [...new Set(pg().items.flatMap(objectFonts))];
-  svg.setAttribute("width", copy.width);
-  svg.setAttribute("height", copy.height);
-  outputResolution(false);
-  draw();
+  // Render on independent surfaces. The working canvas, live ink layers
+  // and selection must survive even a failed export on low-memory devices.
+  const copy = document.createElement("canvas");
+  const scratch = document.createElement("canvas");
   try {
+    copy.width = scratch.width = 2480;
+    copy.height = scratch.height = 3508;
+    const c = paintStrip(page, copy, scratch, copy.width, copy.height, 0);
+    scratch.width = 0;
+    const svg = sheetVector(page);
+    const ids = new Set(pg().items.flatMap(objectFonts));
+    svg.setAttribute("width", copy.width);
+    svg.setAttribute("height", copy.height);
     await embedFonts(svg, ids);
     const img = await decodeVector(svg);
     c.drawImage(img, 0, 0);
@@ -233,7 +232,7 @@ async function exportPNG() {
   } catch {
     toast("PNG-Export fehlgeschlagen");
   } finally {
-    copy.width = 0;
+    copy.width = scratch.width = 0;
   }
 }
 async function embedFonts(svg, ids) {
@@ -645,10 +644,10 @@ function choose(i) {
 }
 function setupLibrary() {
   modal.addEventListener("close", () => {
-    if (!modal.open) {
+    if (!modal.open && modal.classList.contains("library")) {
       modal.classList.remove("library");
       previewFont = null;
-      draw();
+      drawVectors();
     }
   });
   modal.addEventListener("keydown", (e) => {
@@ -749,7 +748,9 @@ function updateStatus() {
   }
   $("#hint").textContent = item()
     ? item().shape === 5
-      ? "Caption · Zum Bearbeiten antippen"
+      ? mode === "Auswahl"
+        ? "Caption · Doppeltippen oder F2 zum Bearbeiten"
+        : "Caption · Zum Bearbeiten antippen"
       : item().shape === 4
         ? "Text ziehen zum Verschieben"
         : "Gelb · Spitze    /    Blau · Krümmung"

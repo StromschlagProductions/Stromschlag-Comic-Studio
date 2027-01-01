@@ -39,7 +39,9 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     click("glyph:1")
     p.locator("#glyph_turn").press("ArrowRight")
     x,y=ev('[item().x+boxes[selected].centers[1][0],item().y+boxes[selected].centers[1][1]]')
+    position=ev('[item().x,item().y]')
     drag(x,y,x+12,y+36)
+    assert ev('[item().x,item().y]')==position
     assert ev('item().fx.letters[1].y>30 && item().fx.letters[1].turn===1')
     click("look:2")
     assert ev("item().fx.wave && item().fx.letters[1].turn===1")

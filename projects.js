@@ -102,6 +102,19 @@ function persist() {
     else storeSession();
   }, due);
 }
+// A stored checkpoint has its own media in IndexedDB. Decoded images in RAM
+// are needed only by the open book and the states that undo/redo can reach.
+function releaseUnusedImages(images) {
+  if (drag || transformSession) return;
+  const unused = new Set(Object.keys(assets).filter((k) => k.startsWith("image")));
+  for (const id of images) unused.delete(id);
+  for (const state of [...past, ...future]) {
+    if (!unused.size) return;
+    for (const sheet of state.doc.pages)
+      for (const panel of sheet.panels) unused.delete(panel.img);
+  }
+  for (const id of unused) delete assets[id];
+}
 function storeSession(label = "", staged = null) {
   clearTimeout(timer);
   if (!ready || !db) return Promise.resolve(false);
@@ -188,7 +201,10 @@ function storeSession(label = "", staged = null) {
       delete $("#status").dataset.warning;
       currentBook = book;
       savedCount = count;
-      if (count === changeCount) $("#status").textContent = "Lokal gesichert";
+      if (count === changeCount) {
+        $("#status").textContent = "Lokal gesichert";
+        if (!staged && source === doc) releaseUnusedImages(images);
+      }
       return true;
     })
     .catch(() => {

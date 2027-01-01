@@ -1,4 +1,5 @@
 """Panel-local art, alignment while dragging, group distribution and tip aiming."""
+from math import isclose
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from playwright.sync_api import sync_playwright
@@ -107,6 +108,9 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
         objectAction("selectObjects");
     }""")
     tap('distribute:vertical')
-    assert ev('pg().items.map(i=>i.y)') == [175,620,645,1090]
+    # Fractional font metrics can shift the computed gap by a rounding bit.
+    top, first, second, bottom = ev('pg().items.map(i=>i.y)')
+    assert (top, bottom) == (175, 1090)
+    assert isclose(first, 620, abs_tol=1e-8) and isclose(second, 645, abs_tol=1e-8)
     assert not errors,errors
     print('Panel art, stable export, touch, aim, snap, distribution, undo and project import passed')

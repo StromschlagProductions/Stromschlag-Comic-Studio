@@ -28,6 +28,8 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     p.locator('#zoom [data-act="out"]').click()
     p.locator('#zoom [data-act="out"]').click()
     p.touchscreen.tap(*point(*ev('[item().x,item().y]')))
+    assert ev('selected===0 && inline.hidden && mode==="Auswahl"')
+    p.touchscreen.tap(*point(*ev('[item().x,item().y]')))
     assert ev('document.activeElement===inline')
     p.keyboard.press('Escape')
     p.locator('#zoom [data-act="fit"]').first.click()

@@ -119,5 +119,15 @@ with sync_playwright() as pw:
     assert c['full']==c['text']==0 and c['panels']>0,(c,errors)
     m.up()
     assert ev('calls.full===1&&!document.querySelector(".panelMotion")'),ev('calls')
+    # The text tool and selection must agree even at a turned title's ends.
+    ev("""() => {
+        selectTool("Text");
+        pg().items=[balloon(480,380,"ABCDEFGHI",{shape:4,width:600,angle:90,size:50})];
+        ui();
+    }""")
+    x,y=ev('[item()?.x ?? 480,380+boxes[0].w*.36]')
+    rect=p.locator("#paper").bounding_box()
+    p.mouse.click(rect["x"]+rect["width"]*x/1000,rect["y"]+rect["width"]*y/1000)
+    assert ev('pg().items.length===1 && selected===0 && !inline.hidden')
     assert not errors,errors
     print('Mouse, both touch orders, clipping, export and panel preview OK',c)

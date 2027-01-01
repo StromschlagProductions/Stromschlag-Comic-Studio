@@ -40,10 +40,14 @@ probe.style.cssText =
 document.body.append(probe);
 const widths = new Map();
 // Score whole-word breaks against an oval silhouette, preserving hard returns.
-function stackDialogue(text, width, limit, fallback, balanced) {
+function stackDialogue(text, width, limit, fallback, balanced, plainStyle) {
   const words = text.split(" ");
   const count = fallback.length;
   if (count < 2 || words.length > 48 || words.includes("")) return fallback;
+  // Moving a balloon does not change its line breaks. Use the same bounded
+  // cache and font invalidation as measured widths, only for uniform type.
+  const key = plainStyle && JSON.stringify([plainStyle, text, limit, balanced]);
+  if (key && widths.has(key)) return widths.get(key);
   const offsets = words.map((_, i) =>
     i ? words.slice(0, i).join(" ").length + 1 : 0,
   );
@@ -110,6 +114,7 @@ function stackDialogue(text, width, limit, fallback, balanced) {
       result = candidate.lines;
     }
   }
+  if (key && widths.size < 5000) widths.set(key, result);
   return result;
 }
 
@@ -335,6 +340,7 @@ function layoutText(b, editingText, factor) {
             limit,
             fallback,
             !!b.optical,
+            !pins && !b.mix && !b.marks?.length ? css : null,
           )
         : fallback;
     let offset = 0;

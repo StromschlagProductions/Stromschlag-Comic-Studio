@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 1.4.2
+# Stromschlag Comic Studio 1.5
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -337,3 +337,5 @@ Die statische App lädt keine externen Skripte. Das mitgelieferte `assets/io.js`
 Bei laufendem Server auf Port 3000 prüft `python3 tests/creative.py` die neuen Werkzeuge und das erneute Öffnen eines Projekts. `python3 tests/artwork_export.py` prüft die PSD-Ebenen, Vektorpfade, Transparenz und den Coverbeschnitt. Die Tests verwenden Python mit Playwright, Chromium unter `/usr/bin/chromium`, PyMuPDF und psd-tools.
 
 Die Prüfungen in `tests/projects.py` und `tests/reader_guides.py` decken alte Sitzungen, Sicherungen, Wiederherstellung, parallele Tabs, Hilfslinien, Einrasten und Lesen per Touch oder Tastatur ab.
+
+`python3 tests/book_workflow.py` prüft einen dreiseitigen Comic vom Bildimport über zwei Zeichenebenen und verkettete Sprechblasen bis zum Speichern, erneuten Öffnen und Export als PNG, PSD und A4-PDF. Für die PNG-Prüfung wird Pillow benötigt. `python3 tests/project_safety.py` simuliert unter anderem zwei Bildimporte, die in umgekehrter Reihenfolge fertig werden, und einen fehlgeschlagenen Speichervorgang.

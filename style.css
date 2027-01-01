@@ -3447,3 +3447,25 @@ dialog[open]:has(#letterCompare) {
   .comparePages {gap:5px}
   dialog[open]:has(#letterCompare) {padding:10px}
 }
+
+/* The inspector can be narrow even on a large screen after resizing or zoom. */
+#properties {container: inspector / inline-size}
+#properties .group {grid-template-columns: minmax(0, 1fr)}
+#properties input[type=checkbox] {width:18px; height:18px; flex:none; margin:0}
+#properties label:has(> input[data-key=pressure]) {display:flex; align-items:center; gap:9px}
+@container inspector (max-width: 240px) {
+  #properties .row:has(> .step),
+  #properties .row:has(> [data-act="fxSave"]) {flex-direction:column; align-items:stretch}
+  #properties .row:has(> .paletteButton) {display:grid; grid-template-columns:1fr 42px}
+  #properties .row:has(> .paletteButton) label {grid-column:1/-1; justify-content:start}
+  #properties .fxLooks {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #properties .shapes {gap:4px}
+  #properties .shapes button {min-width:0; padding:2px}
+  #properties .shapes svg {max-width:100%}
+  #properties .objectTools, #properties .row {gap:5px}
+  #properties .objectTools [data-act=multiPick] svg {display:none}
+  #properties .row:has(> [data-act=editText]) {flex-wrap:wrap}
+  #properties .row:has(> [data-act=editText]) button {padding-inline:0}
+  #properties .row > label {overflow-wrap:anywhere}
+  #properties .seg button {padding:2px}
+}

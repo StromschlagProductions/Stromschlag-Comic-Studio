@@ -111,5 +111,17 @@ with sync_playwright() as pw:
         check_strip(True)
         assert box('#export')['x']+box('#export')['width']<=width+1
         assert box('#title')['x']+box('#title')['width']<=box('.actions')['x']+1
+    # On a narrow tablet with a large UI, every control must fit the inspector.
+    p.set_viewport_size(dict(width=768,height=1024))
+    p.wait_for_function('sideGrip.getAttribute("aria-orientation")==="vertical"')
+    for tool in ["Sprechblase", "Zeichnen", "Effekte"]:
+        p.evaluate("""tool=>{
+            selectTool(tool);
+            if(tool==="Sprechblase") selected=0;
+            if(tool==="Effekte") selected=2;
+            ui();
+            for(const details of document.querySelectorAll("aside details")) details.open=true;
+        }""", tool)
+        assert p.evaluate('$("#properties").scrollWidth <= $("#properties").clientWidth+1'), tool
     assert not errors,errors
     print('Resize with mouse, touch and keyboard, toggle, reload, reset and stacked layout passed')

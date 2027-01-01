@@ -363,8 +363,8 @@ function drawPanel(r, i, clean, ctx = canvas.getContext("2d"), scratch = ink) {
     !p.ink.length &&
     !p.tone &&
     !p.lines &&
-    mode !== artMode &&
-    !["Zeichnen", "Radierer"].includes(mode)
+    mode === "Bilder" &&
+    !p.locked
   ) {
     ctx.fillStyle = "#f7f7f8";
     ctx.fillRect(...r);
@@ -1340,7 +1340,7 @@ function runAction(action) {
   }
   if (a === "panelExport") return panelExportDialog();
   if (a === "psd") return exportPSD();
-  if (a === "png") exportPNG();
+  if (a === "png") return exportPNG();
   if (a === "save") return exportProject();
   if (a === "print") return pressDialog();
   ui();
@@ -1517,7 +1517,7 @@ document.addEventListener("input", (e) => {
     (k === "gap" || k === "frameWidth" || k.startsWith("col"))
   )
     realignDocks();
-  if (k === "frameWidth") drawVectors();
+  if (target === item() || k === "frameWidth") drawVectors();
   else draw();
 });
 document.addEventListener("change", (e) => {
@@ -1817,6 +1817,18 @@ canvas.onpointerdown = (e) => {
     return;
   }
   if (transformStart(b, box, x, y, k, start)) return;
+  // The open glyph inspector owns drags on letters, even with Effekte active.
+  if (
+    b && box && !moreSelected.length && !pickMany && !e.shiftKey && glyphMode()
+  ) {
+    const index = glyphAt(b, box, x, y);
+    if (index >= 0) {
+      fxIndex = index;
+      const { x: left, y: top } = b.fx.letters[index] || freshLetter();
+      start("glyph", { left, top });
+      return refreshFX();
+    }
+  }
   if (mode === "Effekte") {
     e.preventDefault();
     const hit = hitLetter(x, y, k);
@@ -1850,12 +1862,8 @@ canvas.onpointerdown = (e) => {
   }
   if (mode === "Text") {
     e.preventDefault();
-    const existing = boxes.findLastIndex(
-      (r, i) =>
-        editableObject(pg().items[i]) &&
-        Math.abs(x - r.x) <= r.w / 2 &&
-        Math.abs(y - r.y) <= r.h / 2,
-    );
+    // Use the rotated hit area, just like the selection tool.
+    const existing = hitLetter(x, y, k);
     if (existing >= 0) {
       selected = existing;
       ui();
@@ -1881,15 +1889,6 @@ canvas.onpointerdown = (e) => {
     return;
   }
   if (selectionPointer(e, x, y, k, start)) return;
-  if (b && box && glyphMode()) {
-    const index = glyphAt(b, box, x, y);
-    if (index >= 0) {
-      fxIndex = index;
-      const { x: left, y: top } = b.fx.letters[index] || freshLetter();
-      start("glyph", { left, top });
-      return refreshFX();
-    }
-  }
   if (b && box && b.shape !== 4) {
     const choices = resizePoints(b, box).map((g) => ({
       ...g,
@@ -2374,14 +2373,20 @@ function setPanelImage(q, im) {
     mirrorY: false,
   });
 }
+// Decoding two drops may finish out of order, especially on a tablet.
+const pendingImages = new WeakMap();
 async function insert(file, i = pi) {
   if (!file || i < 0) return;
   const destination = pg(),
     target = destination.panels[i];
   if (!target) return;
   if (target.locked) return toast("Bild gesperrt");
+  const request = { previous: target.img };
+  pendingImages.set(target, request);
   try {
     const im = await loadImage(await read(file));
+    if (pendingImages.get(target) !== request || target.img !== request.previous)
+      return;
     if (
       destination !== pg() ||
       destination.panels[i] !== target ||
@@ -2395,7 +2400,10 @@ async function insert(file, i = pi) {
     setPanelImage(active(), im);
     ui();
   } catch {
-    toast("Bild konnte nicht geladen werden. Probiere PNG oder JPEG.");
+    if (pendingImages.get(target) === request)
+      toast("Bild konnte nicht geladen werden. Probiere PNG oder JPEG.");
+  } finally {
+    if (pendingImages.get(target) === request) pendingImages.delete(target);
   }
 }
 canvas.ondragover = (e) => e.preventDefault();
@@ -2413,10 +2421,6 @@ function download(href, name) {
   a.href = href;
   a.download = name;
   a.click();
-}
-function outputResolution(print) {
-  canvas.width = ink.width = print ? 2480 : 1600;
-  canvas.height = ink.height = print ? 3508 : 2263;
 }
 function exportProject(portable = false) {
   let data = projectData(portable === true);
