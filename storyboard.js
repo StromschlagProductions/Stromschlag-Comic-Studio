@@ -184,6 +184,7 @@ function roleSource(c) {
       }
 }
 function copyRoleStyle(from, b) {
+  assignRecipe(b, from);
   for (const key of Object.keys({ ...base, ...balloonExtras }))
     if (!["width", "shape"].includes(key))
       b[key] = from[key] ?? base[key] ?? balloonExtras[key];

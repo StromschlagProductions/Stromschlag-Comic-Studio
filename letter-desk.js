@@ -58,7 +58,7 @@ function letterWarnings(b, r) {
     ((b.minW && r.w > b.minW + 0.1) || (b.minH && r.h > b.minH + 0.1))
   )
     notes.push("Rahmen wächst");
-  if (b.font < 3 || b.font >= 6) {
+  if (b.mix || b.font < 3 || b.font >= 6) {
     for (const finding of fontFindings(b)) {
       if (finding.includes("Schnitt ") || finding.includes("fehlende Zeichen"))
         notes.push(finding);
@@ -120,7 +120,7 @@ function openLetterDesk() {
  <button data-mark="clear" title="Wortformatierung entfernen" aria-label="Wortformatierung entfernen">${icon("rotate-ccw")}</button>
  <span id="leRange"></span>
  </div>
- <label>Schriftfamilie</label>
+ <div class="leLine"><label>Schriftfamilie</label><button id="leMixer">Font-Mixer</button></div>
  <div class="leLine">${actions("lePreviousFont", "Vorherige Schrift", "chevron-left")}<select id="leFont" aria-label="Schriftfamilie">${allFonts}</select>${actions("leNextFont", "Nächste Schrift", "chevron-right")}</div>
  <div class="lePair">
  ${[
@@ -269,8 +269,8 @@ function openLetterDesk() {
       "</small><strong>" +
       esc(text) +
       "</strong><span>" +
-      esc(fonts[b.font]) +
-      (c && view === "font" ? " → " + esc(fonts[c.next.font]) : "") +
+      esc(mixLabel(b)) +
+      (c && view === "font" ? " → " + esc(mixLabel(c.next)) : "") +
       "</span>" +
       (badges.length ? "<em>" + esc(badges.join(" · ")) + "</em>" : "")
     );
@@ -498,7 +498,7 @@ function openLetterDesk() {
       const notes = candidate?.notes || letterWarnings(b, r);
       $("#leCaption").textContent = [
         e.role || e.kind,
-        fonts[b.font],
+        mixLabel(b),
         +(b.size * pt).toFixed(2) + " pt",
         r.lines.length === 1 ? "1 Zeile" : r.lines.length + " Zeilen",
       ].join(" · ");
@@ -572,6 +572,7 @@ function openLetterDesk() {
       [start, end] = range(),
       part = start !== end && !b.fx;
     const runs = part ? textRuns(b, start, end) : [b];
+    $("#leMixer").textContent = b.mix ? "Mix bearbeiten" : "Font-Mixer";
     $("#leRange").textContent = part ? "Auswahl" : "Ganzer Text";
     for (const k of ["bold", "italic"])
       root.querySelector('[data-mark="' + k + '"]').setAttribute(
@@ -613,6 +614,17 @@ function openLetterDesk() {
   }
   $("#leColor").onchange = (e) => mark("color", e.target.value);
   const familySelect = $("#leFont");
+  $("#leMixer").onclick = () =>
+    openMixer(current.b, (recipe) => {
+      change((b) => assignRecipe(b, recipe));
+      familySelect.value = current.b.font;
+    });
+  const targetFont = () => {
+    const value = $("#leTo").value;
+    return value.startsWith("mix-")
+      ? mixPresets[+value.slice(4)]
+      : { font: +value };
+  };
   familySelect.onchange = () =>
     change((b) => {
       b.font = +familySelect.value;
@@ -720,8 +732,12 @@ function openLetterDesk() {
       const b = e.b,
         next = structuredClone(b);
       if (view === "font") {
-        next.font = +$("#leTo").value;
-        if (next.font === b.font) continue;
+        assignRecipe(next, targetFont());
+        if (
+          next.font === b.font &&
+          JSON.stringify(next.mix) === JSON.stringify(b.mix)
+        )
+          continue;
       } else {
         replaceLetterText(next, match(b), $("#leReplacement").value);
         if (next.text === b.text) continue;
@@ -790,7 +806,7 @@ function openLetterDesk() {
       const b = plan.get(e.key).next;
       doc.pages[e.i].items[e.j] = b;
     }
-    if (view === "font") rememberFont(+$("#leTo").value);
+    if (view === "font") rememberFont(targetFont().font);
     entries = letterEntries();
     $("#leMessage").textContent =
       changes.length +
@@ -809,6 +825,14 @@ function openLetterDesk() {
     $("#leFontFields").hidden = view !== "font";
     $("#leNeedle").value = $("#leFind").value;
     if (view === "font") {
+      const group = document.createElement("optgroup");
+      group.label = "Meine Mischungen";
+      $("#leTo optgroup")?.remove();
+      mixPresets.forEach((v, i) =>
+        group.append(new Option(v.mix.name, "mix-" + i)),
+      );
+      if (group.children.length)
+        $("#leTo").insertBefore(group, $("#leTo").children[1]);
       const ids = [...new Set(entries.map((e) => e.b.font))];
       $("#leFrom").innerHTML = options(ids);
       if (current) $("#leFrom").value = current.b.font;

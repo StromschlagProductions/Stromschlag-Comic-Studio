@@ -46,6 +46,15 @@ function manualDialog() {
       "Für Erzählertexte eignet sich <b>Caption</b>, für Soundwords und Titel <b>Effekte</b>. Über <b>Skript</b> kannst du Dialogkarten laden und in eine Blase ziehen. Markiere beim Schreiben einzelne Wörter für Fett, Kursiv oder Farbe.",
     ],
     [
+      "Font-Mixer",
+      "",
+      "Wähle eine Blase und öffne <b>Font-Mixer</b> in den Eigenschaften oder unter <b>Bearbeiten</b>. Wähle die Grundschrift und eine Zusatzschrift. Der Testtext dient nur der Vorschau. Mit <b>Original</b> vergleichst du das Ergebnis mit dem bisherigen Lettering.",
+      "Wähle <b>Nur feste Zeichen</b>. Tippe auf das A, um es aus der zweiten Schrift zu nehmen. Füge mit <b>+ Schrift</b> eine weitere hinzu und tippe zweimal auf das S. Der farbige Rand passt zur jeweiligen Schrift. Du kannst die Zeichen auch direkt eintragen. Größe und Laufweite gleichen Unterschiede aus.",
+      "Bei <b>Wiederholte Buchstaben</b> wechselt jedes weitere M im selben Textobjekt zur nächsten Schrift. <b>Abwechselnd</b> wechselt bei jedem Buchstaben und jeder Ziffer. Das Zufallsmuster bleibt bis zum erneuten Mischen stabil. Feste Zeichen und <b>Immer Grundschrift</b> haben Vorrang. Kerning und kontextabhängige Varianten greifen innerhalb zusammenhängender Schriftabschnitte.",
+      "<b>Speichern</b> legt eine benannte Vorlage in diesem Browser ab. <b>Übernehmen</b> speichert eine Kopie am Text. Ohne Auswahl legst du den Standard für neue Sprechblasen fest. Über <b>Mix lösen</b> kehrst du zur Grundschrift zurück.",
+      "Im <b>Lettering-Editor</b> findest du beim Schriftwechsel deine Vorlagen unter <b>Meine Mischungen</b>. Die Schriften-Sicherung nimmt die Vorlagen mit. Die Originalschriften bleiben unverändert.",
+    ],
+    [
       "Lettering-Editor",
       "",
       "Öffne <b>Bearbeiten → Lettering-Editor</b> oder drücke <b>Umschalt + L</b>. Wähle einen Text in der Liste oder auf der Vorschauseite. <b>Detail</b> vergrößert den Ausschnitt. Über <b>Zur Seite</b> kommst du zur Platzierung im Comic.",

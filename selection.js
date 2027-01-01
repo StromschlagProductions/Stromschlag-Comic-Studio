@@ -346,6 +346,7 @@ function selectionPanel() {
       !grouped &&
       btn("groupObjects", "layers", "Gruppieren", "yellow"),
     anyGroup && btn("ungroupObjects", "layers", "Gruppe lösen", "border"),
+    indices.length && btn("mixer", "mixIcon", "Font-Mixer", "border"),
     indices.length && btn("copyObjects", "copy", "Kopieren", "border"),
     indices.length && btn("cutObjects", null, "Ausschneiden", "border"),
     objectClipboard && btn("pasteObjects", "files", "Einfügen", "border"),

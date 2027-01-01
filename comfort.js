@@ -199,6 +199,7 @@ const formatFields = {
     "Schrift",
     [
       "font",
+      "mix",
       "size",
       "leading",
       "tracking",

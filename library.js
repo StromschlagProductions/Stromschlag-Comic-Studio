@@ -9,7 +9,7 @@ function projectData(portable = false) {
   for (let p of doc.pages) {
     for (let { img } of p.panels)
       if (img?.startsWith("image")) images[img] = assets[img].src;
-    for (let b of p.items) used.add(b.font);
+    for (let b of p.items) for (const id of objectFonts(b)) used.add(id);
   }
   let copy = structuredClone(doc),
     fileFonts = [],
@@ -22,7 +22,7 @@ function projectData(portable = false) {
   delete copy.fontProfiles;
   const samples = new Map();
   for (const p of copy.pages) {
-    for (const b of p.items) b.font = ids[b.font];
+    for (const b of p.items) mapObjectFonts(b, (id) => ids[id]);
     if (portable)
       for (const q of p.panels) {
         if (!q.img?.startsWith("sample")) continue;
@@ -138,7 +138,9 @@ function validateProject(data) {
       )
         throw Error();
       for (let [k, v] of Object.entries({ ...base, ...b })) {
-        if (k === "cover") {
+        if (k === "mix") {
+          if (!validMix(v, 6 + data.customFonts.length)) throw Error();
+        } else if (k === "cover") {
           if (b.shape !== 4 || !validCover(v)) throw Error();
         } else if (k === "stretchX" || k === "stretchY") {
           if (!Number.isFinite(v) || v < 0.05 || v > 16) throw Error();
@@ -179,7 +181,7 @@ async function exportPNG() {
   copy.height = canvas.height;
   let c = copy.getContext("2d");
   c.drawImage(canvas, 0, 0);
-  let ids = [...new Set(pg().items.map((b) => b.font))];
+  let ids = [...new Set(pg().items.flatMap(objectFonts))];
   svg.setAttribute("width", copy.width);
   svg.setAttribute("height", copy.height);
   outputResolution(false);
@@ -301,6 +303,7 @@ function browse() {
         <div id="fontList" aria-label="Schriften"></div>
       </div>
       <div id="settings">
+        <button id="libraryMix" class="border wide">Font-Mixer</button>
         <button id="typeProof" class="border wide">A4-Schriftprobe</button>
         <h3>Schriftprofil &amp; OpenType</h3>
         <div id="calibrate"></div>
@@ -315,6 +318,7 @@ function browse() {
     </div>`,
   );
   openFontWindow();
+  $("#libraryMix").onclick = () => mixSelection(true);
   $("#typeProof").onclick = openTypeProof;
   $("#previewCut").selectedIndex = previewCut;
   $("#previewCut").onchange = (e) => {
@@ -696,6 +700,7 @@ function extraAction(a, v) {
     return true;
   }
   if (a === "useFont" && !item()) {
+    delete defaults.mix;
     Object.assign(defaults, { font: chosen, ...cutFlags(previewCut) });
     rememberFont(chosen);
   }
@@ -750,6 +755,7 @@ function setupChrome() {
     ],
     Bearbeiten: [
       ["letterDesk", "Lettering-Editor …"],
+      ["mixer", "Font-Mixer …"],
       ["format", "Formatpinsel"],
       ["undo", "Rückgängig"],
       ["redo", "Wiederholen"],
@@ -782,6 +788,7 @@ function setupChrome() {
       ["magnify", "Lupe"],
       ["tool:" + artMode, "Raster & Aktionslinien"],
       ["letterDesk", "Lettering-Editor …"],
+      ["mixer", "Font-Mixer …"],
       ["storyboard", "Storyboard"],
       ["library", "Schriftbibliothek"],
       ...Object.keys(tools)

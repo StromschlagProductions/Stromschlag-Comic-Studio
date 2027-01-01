@@ -326,7 +326,7 @@ async function imageStream(i, dpi, job, paths, zoom, icc) {
     scratch = document.createElement("canvas");
   const svg = sheetVector(i);
   if (!paths)
-    await embedFonts(svg, new Set(doc.pages[i].items.map((b) => b.font)));
+    await embedFonts(svg, new Set(doc.pages[i].items.flatMap(objectFonts)));
   svg.setAttribute("preserveAspectRatio", "none");
   svg.setAttribute("width", width);
   const zip = new CompressionStream("deflate"),

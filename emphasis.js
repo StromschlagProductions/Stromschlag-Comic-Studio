@@ -103,16 +103,21 @@ function shiftMarks(b, text, selection) {
   ]);
 }
 function markedText(b, text, start, svg = false) {
-  if (!b.marks?.length || b.fx) return esc(text);
-  return textRuns(b, start, start + text.length)
+  if (!b.mix && (!b.marks?.length || b.fx)) return esc(text);
+  return styledRuns(b, start, start + text.length)
     .map((m) => {
       const content = esc(text.slice(m.start - start, m.end - start));
       const weight = (m.bold ?? b.bold) ? 700 : 400;
       const style = (m.italic ?? b.italic) ? "italic" : "normal";
       const color = m.color ?? b.color;
+      const face = m.row ? typeStyle(mixFace(b, m.row)) : null;
+      const extra = face ? esc(face.css) + ";" : "";
+      const attr = face
+        ? ` data-font="${m.row.font}" data-size="${face.size}" style="${extra}font-weight:${weight};font-style:${style}"`
+        : "";
       return svg
-        ? `<tspan font-weight="${weight}" font-style="${style}" fill="${color}">${content}</tspan>`
-        : `<span style="font-weight:${weight};font-style:${style};color:${color}">${content}</span>`;
+        ? `<tspan${attr} font-weight="${weight}" font-style="${style}" fill="${color}">${content}</tspan>`
+        : `<span style="${extra}font-weight:${weight};font-style:${style};color:${color}">${content}</span>`;
     })
     .join("");
 }

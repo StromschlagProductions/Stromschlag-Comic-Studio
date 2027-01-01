@@ -1,4 +1,5 @@
-function floatingWindow(key, title, maximize, grip) {
+function floatingWindow(key, title, maximize, grip, frameDialog) {
+  const modal = frameDialog || $("dialog");
   let prefs = {};
   try {
     prefs = JSON.parse(localStorage.getItem(key)) || {};

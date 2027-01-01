@@ -138,7 +138,7 @@ async function makePSD(index, progress, crop = null) {
                 " · " +
                 b.text.slice(0, 30).replace(/\s+/g, " "),
               svgItem({ ...b, hidden: false }, j, true),
-              b.font,
+              objectFonts(b),
               b.hidden,
             ]),
           ]),
@@ -152,7 +152,7 @@ async function makePSD(index, progress, crop = null) {
         ctx,
         view,
         body,
-        font == null ? [] : [font],
+        font ?? [],
         k === 0 ? null : crop?.r,
       );
       // Keep only the occupied rectangle of sparse lettering layers.

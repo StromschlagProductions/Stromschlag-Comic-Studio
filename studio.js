@@ -104,7 +104,7 @@ const blank = () => ({
   items: [],
 });
 const balloon = (x, y, text, style = {}) => ({
-  ...defaults,
+  ...(style.shape >= 4 ? plainDefaults() : defaults),
   x,
   y,
   text,
@@ -513,6 +513,12 @@ function panelUI() {
         btn("font", "plus", "", "border", "Eigene Schrift laden") +
         "</div>" +
         btn("library", "book-open", "Schriften vergleichen", "border") +
+        btn(
+          "mixer",
+          "mixIcon",
+          b.mix ? esc(mixLabel(b)) + " · Bearbeiten" : "Font-Mixer",
+          "border mixLaunch",
+        ) +
         row(
           '<div class="step border">' +
             btn("smaller", "minus", "", "", "Kleiner") +
@@ -1100,6 +1106,7 @@ function runAction(action) {
     return;
   }
   if (modal.open) modal.close();
+  if (a === "mixer") return mixSelection();
   if (a === "letterDesk") return openLetterDesk();
   if (a === "bindings") return keyDialog();
   if (a === "desks") return deskDialog();
@@ -1432,7 +1439,7 @@ document.addEventListener("input", (e) => {
     return;
   }
   if (el === inline) {
-    const rich = !!target.marks || inline.querySelector("span");
+    const rich = !!target.mix || !!target.marks || inline.querySelector("span");
     updateEditorText(target);
     if (rich && !e.isComposing) normalizeEditor();
   } else
@@ -2382,7 +2389,7 @@ $("#projectFile").onchange = async (e) => {
         for (let panel of p.panels)
           if (panel.img) panel.img = map[panel.img] || panel.img;
         for (let [i, b] of p.items.entries()) {
-          if (b.font >= 6) b.font = fontIds[b.font - 6];
+          mapObjectFonts(b, (id) => (id < 6 ? id : fontIds[id - 6]));
           p.items[i] = { ...base, ...b };
         }
       }

@@ -135,7 +135,8 @@ function layoutText(b, editingText, factor) {
   probe.style.cssText =
     "position:fixed;visibility:hidden;white-space:pre;top:0;left:0;" + css;
   function width(s, offset = 0) {
-    const rich = b.marks?.length && !b.fx ? markedText(b, s, offset) : null;
+    const rich =
+      b.mix || (b.marks?.length && !b.fx) ? markedText(b, s, offset) : null;
     const key = css + (rich == null ? "|plain|" + s : "|rich|" + rich);
     if (!widths.has(key)) {
       if (widths.size > 5000) widths.clear();
@@ -192,7 +193,7 @@ function layoutText(b, editingText, factor) {
       if (width(word, at) <= limit)
         line = b.text.slice(lineStart, at + word.length);
       else {
-        for (const c of word) {
+        for (const c of fxChars(word)) {
           if (line && width(line + c, lineStart) > limit) {
             fallback.push(line);
             lineStart += line.length;

@@ -1,6 +1,13 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "0.9.22",
+    "Font-Mixer",
+    "Wähle eine Sprechblase und öffne den Font-Mixer. Tippe auf einzelne Buchstaben, um etwa das A und das S aus zwei anderen Schriften zu übernehmen.",
+    "Lass die Schrift bei Wiederholungen oder von Buchstabe zu Buchstabe wechseln. Vergleiche die Mischung direkt mit dem Original.",
+    "Speichere deine Favoriten als Vorlagen und übertrage sie im Lettering-Editor mit Vorschau auf mehrere Seiten. Die Mischung bleibt im Comic erhalten.",
+  ],
+  [
     "0.9.21",
     "Lettering-Editor",
     "Mit Umschalt+L oder über Bearbeiten → Lettering-Editor siehst du die platzierten Texte aller Seiten. Tippe auf einen Eintrag oder direkt auf die Seitenvorschau.",

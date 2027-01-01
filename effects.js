@@ -139,12 +139,23 @@ const freshLetter = () => ({ x: 0, y: 0, turn: 0, scale: 100 });
 const precise = (n) => Math.round(n * 100) / 100;
 function calcFX(b, r, width) {
   const f = b.fx,
-    font = Object.entries(profile(b.font)?.features || {}).some(
-      ([key, value]) => key !== "kern" && value,
-    )
-      ? null
-      : outlineFont(b),
     size = r.size;
+  const slots = b.mix ? mixAssignments(b) : [];
+  const bySource = new Map();
+  function glyphFace(row) {
+    if (!bySource.has(row)) {
+      const style = mixFace(b, row);
+      const features = Object.entries(profile(style.font)?.features || {});
+      bySource.set(row, {
+        style,
+        type: row ? typeStyle(style) : r,
+        font: features.some(([k, v]) => k !== "kern" && v)
+          ? null
+          : outlineFont(style),
+      });
+    }
+    return bySource.get(row);
+  }
   const units = [],
     centers = [];
   let index = 0,
@@ -155,7 +166,8 @@ function calcFX(b, r, width) {
     halfH = Math.max(halfH, Math.abs(y));
   }
   r.lines.forEach((line, rowIndex) => {
-    const lineWidth = Math.max(1, width(line));
+    const start = r.starts[rowIndex];
+    const lineWidth = Math.max(1, width(line, start));
     const origin = ((b.align - 1) * (r.tw - lineWidth)) / 2;
     const chars = fxChars(line);
     let prefix = "",
@@ -163,12 +175,12 @@ function calcFX(b, r, width) {
     for (const char of chars) {
       if (char.trim() === "") {
         prefix += char;
-        prev = width(prefix);
+        prev = width(prefix, start);
         continue;
       }
       const l = f.letters[index] || freshLetter();
       prefix += char;
-      const advance = width(prefix);
+      const advance = width(prefix, start);
       const cx = (advance + prev - lineWidth) / 2;
 
       const y0 = (rowIndex - (r.lines.length - 1) / 2) * r.lh;
@@ -196,14 +208,17 @@ function calcFX(b, r, width) {
       }
       const center = project(0, 0);
       centers.push(center);
+      const { style, type, font } = glyphFace(
+        slots[start + prefix.length - char.length],
+      );
       const glyph = font?.charToGlyph(char);
       if (
         glyph?.index &&
         Array.from(char).length === 1 &&
-        !(b.font < 3 && (b.italic || b.bold))
+        !(style.font < 3 && (b.italic || b.bold))
       ) {
-        const offset = (-glyph.advanceWidth * size) / font.unitsPerEm / 2;
-        const path = glyph.getPath(offset, size * 0.34, size);
+        const offset = (-glyph.advanceWidth * type.size) / font.unitsPerEm / 2;
+        const path = glyph.getPath(offset, size * 0.34, type.size);
         let d = "";
         for (const cmd of path.commands) {
           d += cmd.type;
@@ -222,9 +237,9 @@ function calcFX(b, r, width) {
         );
         for (const dx of [-1, 1])
           for (const dy of [-1, 1])
-            project((dx * (advance - prev)) / 2, (dy * size) / 2);
+            project((dx * (advance - prev)) / 2, (dy * type.size) / 2);
         units.push(
-          `<text style="${esc(r.css)}" text-anchor="middle" transform="matrix(${matrix.join(" ")})" y="${size * 0.34}">${esc(char)}</text>`,
+          `<text data-font="${style.font}" data-size="${type.size}" style="${esc(type.css)}" text-anchor="middle" transform="matrix(${matrix.join(" ")})" y="${size * 0.34}">${esc(char)}</text>`,
         );
       }
       prev = advance;

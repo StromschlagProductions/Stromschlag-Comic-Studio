@@ -40,10 +40,11 @@ const looks = [
 ];
 function balloonStyle(b) {
   return Object.fromEntries(
-    Object.entries({ ...base, ...balloonExtras }).map(([k, v]) => [
-      k,
-      b[k] ?? (k === "autoTail" ? 0 : v),
-    ]),
+    Object.entries({
+      ...base,
+      ...balloonExtras,
+      ...(b.mix ? { mix: b.mix } : {}),
+    }).map(([k, v]) => [k, b[k] ?? (k === "autoTail" ? 0 : v)]),
   );
 }
 function balloonEdge(b, x, y, w, h) {

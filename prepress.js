@@ -245,7 +245,7 @@ async function showProof(target, i, icc) {
     svg = sheetVector(i);
   svg.setAttribute("width", 600);
   svg.setAttribute("height", 849);
-  await embedFonts(svg, new Set(doc.pages[i].items.map((b) => b.font)));
+  await embedFonts(svg, new Set(doc.pages[i].items.flatMap(objectFonts)));
   ctx.drawImage(await decodeVector(svg), 0, 0);
   const proof = c.cloneNode(),
     image = ctx.getImageData(0, 0, 600, 849),

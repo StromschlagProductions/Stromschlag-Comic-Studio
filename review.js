@@ -1,19 +1,21 @@
 // Findings are suggestions. There is no automatic edit or export veto.
 function fontFindings(b) {
-  const result = new Set(),
-    name = fonts[b.font];
-  if (b.font >= 3 && b.font < 6)
-    return [
-      name +
-        " ist eine Systemschrift. Verfügbarkeit und Glyphen auf dem Zielgerät prüfen.",
-    ];
-  for (const run of textRuns(b, 0, b.text.length)) {
-    const style = { ...b, ...run },
-      font = outlineFont(style);
+  const result = new Set();
+  for (const run of styledRuns(b, 0, b.text.length)) {
+    const style = mixFace({ ...b, ...run }, run.row),
+      name = fonts[style.font];
+    if (style.font >= 3 && style.font < 6) {
+      result.add(
+        name +
+          " ist eine Systemschrift. Verfügbarkeit und Glyphen auf dem Zielgerät prüfen.",
+      );
+      continue;
+    }
+    const font = outlineFont(style);
     if (!font) {
       if (
-        b.font >= 6 &&
-        !facesOf(customFonts[b.font - 6]).some(
+        style.font >= 6 &&
+        !facesOf(customFonts[style.font - 6]).some(
           (f) => f.slot === cutIndex(style),
         )
       )
@@ -235,7 +237,7 @@ async function comicReview() {
   };
 }
 function projectArchive() {
-  const used = new Set(doc.pages.flatMap((p) => p.items.map((b) => b.font)));
+  const used = new Set(doc.pages.flatMap((p) => p.items.flatMap(objectFonts)));
   const custom = [...used].filter((i) => i >= 6);
   const system = [...used].filter((i) => i >= 3 && i < 6);
   const counts = doc.pages.flatMap((p) => p.panels);

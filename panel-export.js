@@ -70,7 +70,7 @@ async function renderPanel(index, crop, target, limit = Infinity) {
       ctx,
       view,
       body,
-      [...new Set(items.filter((b) => !b.hidden).map((b) => b.font))],
+      [...new Set(items.filter((b) => !b.hidden).flatMap(objectFonts))],
       r,
     );
   }

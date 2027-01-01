@@ -796,7 +796,7 @@ dialog {
   box-shadow: 0 15px 40px #0008;
 }
 /* The library is a movable workspace with two independently scrolling panes. */
-dialog.letterDesk[open], dialog.storyWindow[open], dialog.library[open] {
+dialog.fontMixer[open], dialog.letterDesk[open], dialog.storyWindow[open], dialog.library[open] {
   position: fixed;
   inset: var(--font-y) auto auto var(--font-x);
   width: var(--font-width);
@@ -3097,3 +3097,78 @@ body.focusCanvas #view{inset:0}
  .letterDesk .fontTitle h2 {font-size:17px}
 }
 @media(max-width:740px){#bottom #deskLaunch {display:none}}
+
+/* Font mixer */
+#libraryMix{margin-bottom:8px;color:var(--accent)}
+#leEdit .leLine #leMixer{width:auto;color:var(--accent)}
+#properties button.mixLaunch{color:var(--accent);margin-top:5px;overflow-wrap:anywhere}
+.fontMixer::backdrop{background:#080b1077}
+.fontMixer.maximized{border-radius:0}
+.fontMixer [hidden]{display:none!important}
+.fontMixer .fontTitle h2{flex:none}
+.fontMixer #mxList{width:min(315px,38%);margin-left:auto}
+.fontMixer :is(input,textarea,select,button){min-width:0;font-size:15px}
+.fontMixer :is(input:not([type=checkbox]),textarea,select){padding:8px 10px;display:block;width:100%;border-radius:7px;line-height:1.35;border:1px solid #495360;background:#1f242b;color:#f6f7fb;min-height:39px}
+.fontMixer :is(input,textarea,select,button):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.fontMixer .fontTitle button{min-width:34px;padding:6px}
+#mxMain{display:grid;grid-template-columns:clamp(345px,35%,470px) minmax(0,1fr);min-height:0;background:#252b34}
+#mxSetup,#mxStage{padding:15px 20px;overflow:auto;min-width:0;overscroll-behavior:contain}
+#mxSetup{background:#2c333d;border-right:1px solid #434c58}
+#mxMain label{font-size:14px;color:#ccd5df;font-weight:600;line-height:1.6;display:block}
+#mxMain button.border{width:auto;min-height:34px}
+#mxMain h3{margin:0 auto 0 0;font-size:17px}
+.mxHead,.mxFont,#mxMain label.mxCheck{display:flex;align-items:center;gap:8px}
+#mxMain label.mxCheck{margin-top:9px;font-weight:500;cursor:pointer}
+#mxMain input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);margin:0}
+.mxHead{margin-bottom:9px}
+.mxHead button{padding:5px 10px;min-height:32px;font-size:14px}
+.mxHead button[aria-pressed=true]{color:var(--accent);background:#e0aa5a25}
+.mxFont span{font-size:26px;flex:none;width:45px;text-align:center}
+.mxFont select{flex:1}
+.mxFont button{padding:5px}
+.mxSource{padding:11px 12px 12px;margin:12px 0;border-radius:8px;border:1px solid #48505c;border-left:3px solid var(--row);background:#252b34}
+.mxSource .mxFont span{width:34px;font-size:22px}
+.mxValues{display:grid;grid-template-columns:minmax(0,1fr) 80px 84px;gap:8px;margin-top:8px}
+#mxSample{background:#abb6c3;display:grid;place-items:center;min-height:136px;height:clamp(150px,27vh,360px);border-radius:9px;padding:15px}
+#mxSample svg{display:block;width:100%;height:100%;min-height:0}
+#mxStage textarea{margin:10px 0 14px;resize:vertical;min-height:60px;height:62px}
+#mxStage p,#mxFinding{margin:8px 0 14px;font-size:14px;color:#bbc6d5;line-height:1.45}
+#mxStage #mxMode{flex:1}
+#mxStage #mxFinding{color:var(--accent)}
+#mxLetters{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px}
+#mxLetters button{padding:0;font-size:22px;height:40px;border:1px solid #47515e;border-radius:7px;background:#1e242c}
+#mxLetters button:hover{background:#435165}
+#mxFoot{flex-wrap:wrap}
+#mxFoot #mxName{width:min(240px,30%);flex:1;max-width:330px}
+#mxFeedback{margin-right:auto;font-size:14px;color:var(--accent)}
+#mxFoot button{font-size:15px}
+.mxResize{position:absolute;bottom:0;right:0;width:36px;height:36px;cursor:nwse-resize;touch-action:none}
+.mxResize::before{content:"";position:absolute;right:8px;bottom:8px;width:17px;height:17px;background:repeating-linear-gradient(135deg,transparent 0 3px,currentColor 3px 5px);clip-path:polygon(100% 0,100% 100%,0 100%);color:#acb8ca}
+.maximized .mxResize{display:none}
+@container fontWindow (max-width:815px){
+ #mxSetup,#mxStage{padding:11px}
+ #mxMain{grid-template-columns:312px minmax(0,1fr)}
+ #mxStage .mxHead{flex-wrap:wrap}
+ #mxStage #mxRoll{font-size:13px}
+ #mxMain .mxValues{grid-template-columns:minmax(0,1fr) 72px 74px}
+ .mxSource{padding-inline:7px}
+ #mxFoot{gap:4px;padding-block:6px}
+ #mxFoot button{padding:5px 8px}
+ #mxFeedback{flex-basis:100%;order:5}
+ #mxFeedback:empty{display:none}
+}
+@container fontWindow (max-width:670px){
+ #mxMain{display:flex;flex-direction:column;overflow:auto}
+ #mxSetup,#mxStage{flex:none;overflow:visible}
+ #mxStage{order:-1}
+ #mxMain #mxStage .mxHead h3{font-size:15px}
+ #mxSample{height:160px}
+ .fontMixer .fontTitle{gap:2px;padding:5px}
+ .fontMixer .fontTitle h2{font-size:15px}
+ #mxFoot #mxName{min-width:44%}
+ #mxFoot button{font-size:14px}
+ #mxFoot #mxSave{font-size:0;gap:0;min-width:36px}
+ #mxFoot #mxSave svg{display:block;width:18px;height:18px}
+ #mxFoot #mxRemove{margin-right:auto}
+ #mxFoot:not(.maximized #mxFoot){padding-right:33px}
+}

@@ -32,6 +32,7 @@ function sessionPrefs(id) {
   return {
     id,
     fxSaved,
+    mixPresets,
     customFonts,
     profiles,
     styles,
@@ -235,6 +236,7 @@ async function resume() {
       page = data.page;
     }
     ({ profiles, styles, defaults, uiScale } = data);
+    mixPresets = data.mixPresets || [];
     defaults = { ...base, autoTail: 1, ...defaults };
     if (defaults.size === 36 && !data.dialogueVersion)
       defaults.size = base.size;
@@ -264,7 +266,7 @@ async function coverPreview() {
   svg.setAttribute("height", 283);
   // A thumbnail only. Never store user-provided HTML in the library.
   try {
-    await embedFonts(svg, new Set(doc.pages[0].items.map((b) => b.font)));
+    await embedFonts(svg, new Set(doc.pages[0].items.flatMap(objectFonts)));
     c.drawImage(await decodeVector(svg), 0, 0);
   } catch {}
   return target.toDataURL("image/jpeg", 0.84);

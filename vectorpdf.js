@@ -150,6 +150,7 @@ function exportPaths(index) {
             bold: get("font-weight") === "700",
             italic: get("font-style") === "italic",
           };
+        if (el.hasAttribute("data-font")) b = { ...b, font: +get("data-font") };
         const font = outlineFont(b);
         if (!font || (b.font < 3 && (b.italic || b.bold)) || requiresShaping(b))
           throw Error(
@@ -162,7 +163,7 @@ function exportPaths(index) {
           const p = el.getStartPositionOfChar(j++);
           d += font
             .charToGlyph(char)
-            .getPath(p.x, p.y, typeStyle(b).size)
+            .getPath(p.x, p.y, +get("data-size") || typeStyle(b).size)
             .toPathData(3);
         }
       } else d = shapePath(el);

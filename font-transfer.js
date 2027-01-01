@@ -25,7 +25,8 @@ async function commitFonts(batch, prefs = {}) {
     fonts[i + 6] = f.name;
   });
   for (const font of batch.loaded) document.fonts.add(font);
-  if (prefs.profiles) ({ profiles, defaults, order, recent, sortMode } = prefs);
+  if (prefs.profiles)
+    ({ profiles, defaults, order, recent, sortMode, mixPresets } = prefs);
   widths.clear();
 }
 function transferWindow(title) {
@@ -284,7 +285,12 @@ function fontArchive() {
     order: fontIdsInOrder("manual"),
     recent,
     sortMode,
-    standard: { font: defaults.font, cut: cutIndex(defaults) },
+    mixPresets: structuredClone(mixPresets),
+    standard: {
+      font: defaults.font,
+      cut: cutIndex(defaults),
+      ...(defaults.mix ? { mix: defaults.mix } : {}),
+    },
   };
 }
 
@@ -299,6 +305,17 @@ function checkFontArchive(data) {
   );
   const size = 6 + data.families.length;
   const validId = (i) => Number.isInteger(i) && i >= 0 && i < size;
+  requireValid(
+    data.mixPresets == null ||
+      (Array.isArray(data.mixPresets) &&
+        data.mixPresets.every(
+          (p) =>
+            p && validId(p.font) && validMix(p.mix, size) && p.mix.name.trim(),
+        )),
+  );
+  requireValid(
+    data.standard?.mix === undefined || validMix(data.standard.mix, size),
+  );
   const validCut = (i) => Number.isInteger(i) && i >= 0 && i < 4;
   requireValid(
     Array.isArray(data.profiles) &&
@@ -414,16 +431,33 @@ async function restoreLibrary(data, useSettings, status) {
     if (p && (useSettings || id >= fonts.length)) next[id] = p;
   });
   const merge = (a, b) => [...new Set([...a.map((i) => ids[i]), ...b])];
-  const prefs = { profiles: next, defaults, order, recent, sortMode };
+  const merged = mixPresets.slice();
+  for (const entry of data.mixPresets || []) {
+    const copy = structuredClone(entry);
+    mapObjectFonts(copy, (id) => ids[id]);
+    const i = merged.findIndex((r) => r.mix.name === copy.mix.name);
+    if (i < 0) merged.push(copy);
+    else if (useSettings) merged[i] = copy;
+  }
+  const prefs = {
+    profiles: next,
+    defaults,
+    order,
+    recent,
+    sortMode,
+    mixPresets: merged,
+  };
   if (useSettings) {
     prefs.order = merge(data.order, fontIdsInOrder("manual"));
     prefs.recent = merge(data.recent, recent).slice(0, 30);
     prefs.sortMode = data.sortMode;
     prefs.defaults = {
-      ...defaults,
-      font: ids[data.standard.font],
+      ...plainDefaults(),
+      font: data.standard.font,
       ...cutFlags(data.standard.cut),
     };
+    if (data.standard.mix) prefs.defaults.mix = data.standard.mix;
+    mapObjectFonts(prefs.defaults, (id) => ids[id]);
   }
   return { batch, prefs, id: ids[6] ?? prefs.defaults.font };
 }
