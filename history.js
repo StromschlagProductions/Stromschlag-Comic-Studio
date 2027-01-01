@@ -1,6 +1,12 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "1.1.2",
+    "Offene Verbindungen und mehrere Sprechblasen hintereinander",
+    "Verknüpfte Sprechblasen sind an beiden Enden des Stegs offen. Die Linie ist so fein wie der Rand der Ausgangsblase. Auch beim Überlappen verschwindet die innere Kontur.",
+    "Das Sprechblasenwerkzeug bleibt nach dem Schreiben aktiv. Ziehe direkt die nächste Blase über dem Bild auf. Die Griffe zum Vergrößern und Verbinden bleiben bedienbar.",
+  ],
+  [
     "1.1.1",
     "Hinweis auf neue Versionen",
     "Sobald ein Update bereitsteht, erscheint unten rechts ein Hinweis. Mit „Später“ blendest du ihn aus und arbeitest weiter.",

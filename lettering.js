@@ -340,8 +340,8 @@ function shape(b, r) {
       point(j, 1);
   return '<path d="' + d + 'Z"/>';
 }
-function svgItem(b, i, clean) {
-  const svg = letterSVG(b, i, clean);
+function svgItem(b, i, clean, layout, openings) {
+  const svg = letterSVG(b, i, clean, layout, openings);
   if (!svg || b.shape !== 4)
     return b.dock && b.shape < 4 ? clipDock(b, svg) : svg;
   return maskSound(b, svg);
@@ -351,6 +351,7 @@ function letterSVG(
   i,
   clean,
   r = measure(b, !clean && i === selected && !inline.hidden),
+  openings = [],
 ) {
   const { x, y, lines, lh, css, tw, size } = r;
   if (i !== null) boxes[i] = r;
@@ -400,44 +401,9 @@ function letterSVG(
       b.tailMode !== 2
     )
       tail += extraTail(secondTail(b), r);
-    const double =
-      b.doubleLine && b.outline
-        ? '<g stroke-width="' +
-          b.outline * 4.5 +
-          '">' +
-          body +
-          tail +
-          '</g><g stroke="' +
-          esc(b.fill) +
-          '" stroke-width="' +
-          b.outline * 2.7 +
-          '">' +
-          body +
-          tail +
-          "</g>"
-        : "";
     if (b.shape === 5)
       result = `<g fill="${esc(b.fill)}" fill-opacity="${b.opacity / 100}" stroke="${esc(b.border)}" stroke-width="${b.outline}">${body}</g>`;
-    else
-      result =
-        '<g opacity="' +
-        (b.opacity ?? 100) / 100 +
-        '" stroke-dasharray="' +
-        (b.dash === 1 ? "15 9" : b.dash === 2 ? "1 10" : "none") +
-        '" stroke-linecap="round" fill="' +
-        esc(b.fill) +
-        '" stroke="' +
-        esc(b.border) +
-        '" stroke-width="' +
-        b.outline +
-        '" stroke-linejoin="round">' +
-        double +
-        body +
-        tail +
-        '<g stroke="none">' +
-        body +
-        tail +
-        "</g></g>";
+    else result = balloonSurface(b, body + tail, openings);
   }
   if (!clean && i === selected && !inline.hidden) return result;
   let tx = x + ((b.align - 1) * tw) / 2;
@@ -518,27 +484,97 @@ function letterSVG(
     "</g>"
   );
 }
-function bridge(b) {
-  let t = linked(b);
-  if (!t || b.hidden || t.hidden) return "";
-  return [b.border, b.fill]
-    .map(
-      (c, i) =>
-        '<line x1="' +
-        b.x +
-        '" y1="' +
-        b.y +
-        '" x2="' +
-        t.x +
-        '" y2="' +
-        t.y +
-        '" stroke="' +
-        esc(c) +
-        '" stroke-width="' +
-        (tailWidth(b) + (i ? 0 : b.outline * 2)) +
-        '"/>',
+// A second fill hides the inner half of every stroke. Reuse this pass for
+// connectors so line weight, colour, dashes and double borders match the balloon.
+function balloonSurface(b, geometry, openings = []) {
+  const fill = esc(b.fill);
+  const dash = b.dash === 1 ? "15 9" : b.dash === 2 ? "1 10" : "none";
+  const double =
+    b.doubleLine && b.outline
+      ? `<g stroke-width="${b.outline * 4.5}">${geometry}</g><g stroke="${fill}" stroke-width="${b.outline * 2.7}">${geometry}</g>`
+      : "";
+  return `<g opacity="${(b.opacity ?? 100) / 100}" stroke-dasharray="${dash}" stroke-linecap="round" fill="${fill}" stroke="${esc(b.border)}" stroke-width="${b.outline}" stroke-linejoin="round">${outsideOpenings(double + geometry, openings)}<g stroke="none">${geometry}</g></g>`;
+}
+
+// Subtract each opening separately: overlapping cuts at a junction must not
+// cancel one another under the even-odd rule. Text and fills stay intact.
+function outsideOpenings(svg, paths) {
+  for (const path of paths)
+    svg = clippedLetter(svg, "M-5000 -5000H6000V6500H-5000Z " + path);
+  return svg;
+}
+
+// Use the same dimensions for the join and the lettering, including live edits.
+// PSD keeps the connectors on their own layer and exports hidden items separately.
+function letteringParts(items, clean, layers = false) {
+  const layouts = items.map((b, i) =>
+    measure(b, !clean && i === selected && !inline.hidden),
+  );
+  const openings = items.map(() => []);
+  const ids = new Map();
+  items.forEach((b, i) => {
+    if (b.id && !b.hidden && b.shape < 4) ids.set(b.id, i);
+  });
+  const paths = [];
+  function silhouette(i) {
+    if (!paths[i]) {
+      const holder = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg",
+      );
+      holder.innerHTML = shape(items[i], layouts[i]);
+      paths[i] = shapePath(holder.firstElementChild);
+    }
+    return paths[i];
+  }
+
+  let bridges = "";
+  items.forEach((b, i) => {
+    const j = ids.get(b.link);
+    if (
+      j == null ||
+      i === j ||
+      b.hidden ||
+      b.shape >= 4 ||
+      (!clean && artworkOnly)
     )
-    .join("");
+      return;
+    const t = items[j];
+    const dx = t.x - b.x,
+      dy = t.y - b.y,
+      length = Math.hypot(dx, dy);
+    // Include the spikes of burst balloons (up to 1.26 times the radius).
+    // Remove the shared arc only for linked balloons that can overlap.
+    if (
+      Math.abs(dx) <= (layouts[i].w + layouts[j].w) * 0.65 &&
+      Math.abs(dy) <= (layouts[i].h + layouts[j].h) * 0.65
+    ) {
+      openings[i].push(silhouette(j));
+      openings[j].push(silhouette(i));
+    }
+    if (!length) return;
+    const width = tailWidth(b);
+    const x = (-dy * width) / (2 * length),
+      y = (dx * width) / (2 * length);
+    const gap = `M${b.x + x} ${b.y + y}L${t.x + x} ${t.y + y}L${t.x - x} ${t.y - y}L${b.x - x} ${b.y - y}Z`;
+    openings[i].push(gap);
+    openings[j].push(gap);
+
+    let strip = balloonSurface(b, `<path d="${gap}"/>`);
+    if (b.opacity < 100 || t.opacity < 100)
+      strip = outsideOpenings(strip, [silhouette(i), silhouette(j)]);
+    bridges += strip;
+  });
+  const letters = items.map((b, i) =>
+    svgItem(
+      layers && b.hidden ? { ...b, hidden: false } : b,
+      i,
+      clean,
+      layouts[i],
+      openings[i],
+    ),
+  );
+  return { bridges, letters };
 }
 function resizePoints(b, box) {
   const signs = [
@@ -619,25 +655,22 @@ function drawVectors(clean = false) {
     !clean &&
     item()?.dock &&
     !item().locked &&
-    mode === "Auswahl" &&
+    (mode === "Auswahl" || mode === "Sprechblase") &&
     !moreSelected.length
   )
     snapDock(item());
   const frames = panelFrames(clean);
   boxes = [];
-  let content =
-    (artworkOnly && !clean ? "" : pg().items.map(bridge).join("")) +
-    pg()
-      .items.map((b, i) =>
-        svgItem(
-          (i === selected || moreSelected.includes(i)) && previewFont !== null
+  const items =
+    previewFont === null
+      ? pg().items
+      : pg().items.map((b, i) =>
+          i === selected || moreSelected.includes(i)
             ? { ...b, font: previewFont, ...cutFlags(previewCut) }
             : b,
-          i,
-          clean,
-        ),
-      )
-      .join("");
+        );
+  const { bridges, letters } = letteringParts(items, clean);
+  const content = bridges + letters.join("");
   $("#vector").innerHTML =
     (mode === "Panels" && !clean
       ? '<g id="motionFrames">' + frames + "</g>"

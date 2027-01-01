@@ -462,15 +462,13 @@ function openLetterDesk() {
         paintStrip(e.i, art, scratch, art.width, art.height, 0);
         scratch.width = 0;
       }
-      const svg = sheetVector(e.i);
-      onSheet(e.i, () => {
-        for (const g of svg.querySelectorAll("[data-letter]")) {
-          const j = +g.dataset.letter,
-            key = e.i + "-" + j;
-          if (plan.has(key) && !skip.has(key))
-            g.innerHTML = svgItem(plan.get(key).next, j, true);
-        }
-      });
+      const svg = sheetVector(
+        e.i,
+        doc.pages[e.i].items.map((item, j) => {
+          const key = e.i + "-" + j;
+          return plan.has(key) && !skip.has(key) ? plan.get(key).next : item;
+        }),
+      );
       const r = measure(b),
         [dx, dy] = guideBounds(r, b.angle);
       if (!b.hidden) {

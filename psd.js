@@ -121,28 +121,29 @@ async function makePSD(index, progress, crop = null) {
         push(prefix + layer.name, region, layer);
       }
     });
-    const parts = onSheet(index, () => [
-      ["Panelrahmen", crop ? crop.frame : panelFrames(true)],
-      ...(crop && !crop.lettering
-        ? []
-        : [
-            ["Verbindungen", sheet.items.map(bridge).join("")],
-            ...sheet.items.map((b, j) => [
-              (b.fx
-                ? "Effekt"
-                : b.shape === 5
-                  ? "Caption"
-                  : b.shape === 4
-                    ? "Text"
-                    : "Sprechblase") +
-                " · " +
-                b.text.slice(0, 30).replace(/\s+/g, " "),
-              svgItem({ ...b, hidden: false }, j, true),
-              objectFonts(b),
-              b.hidden,
-            ]),
-          ]),
-    ]);
+    const parts = onSheet(index, () => {
+      const frames = ["Panelrahmen", crop ? crop.frame : panelFrames(true)];
+      if (crop && !crop.lettering) return [frames];
+      const { bridges, letters } = letteringParts(sheet.items, true, true);
+      return [
+        frames,
+        ["Verbindungen", bridges],
+        ...sheet.items.map((b, j) => [
+          (b.fx
+            ? "Effekt"
+            : b.shape === 5
+              ? "Caption"
+              : b.shape === 4
+                ? "Text"
+                : "Sprechblase") +
+            " · " +
+            b.text.slice(0, 30).replace(/\s+/g, " "),
+          letters[j],
+          objectFonts(b),
+          b.hidden,
+        ]),
+      ];
+    });
     for (const [k, [label, body, font, hidden]] of parts.entries()) {
       if (!body) continue;
       check();

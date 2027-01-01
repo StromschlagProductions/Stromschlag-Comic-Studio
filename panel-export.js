@@ -60,12 +60,10 @@ async function renderPanel(index, crop, target, limit = Infinity) {
   await drawArtworkSVG(ctx, view, frame, []);
   if (lettering) {
     const items = doc.pages[index].items;
-    const body = onSheet(
-      index,
-      () =>
-        items.map(bridge).join("") +
-        items.map((b, j) => svgItem(b, j, true)).join(""),
+    const { bridges, letters } = onSheet(index, () =>
+      letteringParts(items, true),
     );
+    const body = bridges + letters.join("");
     await drawArtworkSVG(
       ctx,
       view,

@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     p.wait_for_selector('[data-act=editText]')
     badge=p.locator('header .brand #studioVersion')
     version=badge.inner_text().upper()
-    assert badge.inner_text()=='v1.1.1' and p.title()=='Stromschlag Comic Studio'
+    assert badge.inner_text()=='v1.1.2' and p.title()=='Stromschlag Comic Studio'
     assert not p.locator('#menubar #studioVersion').count()
     assert badge.bounding_box()['x'] > p.locator('.brand div').bounding_box()['x']
     assert badge.evaluate('el=>parseFloat(getComputedStyle(el).fontSize)<=12')

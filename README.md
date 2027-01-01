@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 1.1.1
+# Stromschlag Comic Studio 1.1.2
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -6,7 +6,7 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Bilder in Panels ziehen, unter Bilder einpassen und verschieben. Während des Ziehens erscheint der Bildüberstand mit 35 % Deckkraft bis zum Rand der Arbeitsfläche. Beim Loslassen verschwindet die Vorschau. Zeichnungen folgen dem Bild auch beim Drehen, Spiegeln und Tauschen. Eine Bildsperre schützt den Ausschnitt und lässt Zeichnen weiter zu.
 - Unter Zeichnen eine der zwölf Projektfarben antippen. Im Palettendialog Farben ändern, die aktuelle oder zuletzt benutzte Farbe einem Feld zuweisen und ganze Paletten als JSON sichern oder laden.
 - Beim Schreiben einzelne Wörter markieren und über die kleine Leiste fett, kursiv oder farbig setzen. Die Wortfarbe bleibt auch bei späteren Änderungen der Palette erhalten. Effekttexte haben eigene Zeichenwerkzeuge. Der Radierer wirkt ausschließlich auf die Zeichnung.
-- Sprechblase aufziehen und schreiben. Gelb bewegt die Spitze, Blau biegt den Schweif. Die Spitze in eine zweite Blase ziehen, um sie zu verbinden.
+- Sprechblase aufziehen, schreiben und direkt die nächste aufziehen. Das Werkzeug bleibt aktiv. Gelb bewegt die Spitze, Blau biegt den Schweif. Die Spitze in eine zweite Blase ziehen, um sie zu verbinden. Beide Übergänge sind offen. Der Steg übernimmt die Kontur der Ausgangsblase. Zum Lösen den gelben Griff herausziehen.
 - **Bearbeiten → Font-Mixer** kombiniert eine Grundschrift mit bis zu acht Zusatzschriften. Einzelne Zeichen zuordnen oder bei Wiederholungen, fortlaufend oder nach einem gespeicherten Zufallsmuster wechseln. Die Vorschau ändert den Dialogtext nicht. Zeilenumbrüche verändern das Muster nicht. OpenType und Kerning wirken innerhalb gleich formatierter Abschnitte.
 - **Speichern** im Mixer legt eine lokale Vorlage an. **Übernehmen** weist dem ausgewählten Text eine unabhängige Kopie zu. Ohne Auswahl lässt sich der Dialogstandard setzen. **Lettering-Editor → Schriftwechsel** überträgt Vorlagen mit Vorschau auf mehrere Seiten. Die .comic-Datei enthält die verwendeten Mischungen und importierten Schriften, die .stromfonts-Sicherung auch die Vorlagen. Es entstehen keine neuen Fontdateien.
 - **Schriften** öffnet die Bibliothek. Mit der Titelleiste verschieben, unten rechts die Größe ändern und per Doppelklick auf die Titelleiste maximieren oder wiederherstellen. Der Browser merkt sich die Fensterposition, Größe und Ansicht. Die Übersicht zeigt mehrere Schriftproben nebeneinander, die Liste den vollständigen Text. Rechts steht das Schriftprofil, bei wenig Platz über **Profil** erreichbar.

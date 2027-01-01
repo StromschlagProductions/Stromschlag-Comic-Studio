@@ -861,7 +861,7 @@ function panelUI() {
         "</div>"
       : "") +
     "</div>" +
-    (mode === "Auswahl"
+    (mode === "Auswahl" || (mode === "Sprechblase" && b)
       ? protectionToolbar() + (artworkOnly ? "" : objectToolbar())
       : "") +
     body;
@@ -1587,7 +1587,7 @@ function hitLetter(x, y, k, includeLocked = false) {
 }
 function selectLetter(hit, start) {
   setObjectSelection(withGroups([hit]));
-  mode = "Auswahl";
+  if (mode !== "Sprechblase") mode = "Auswahl";
   startObjectMove(hit, start);
   ui();
 }
@@ -1777,13 +1777,6 @@ canvas.onpointerdown = (e) => {
     }
     return;
   }
-  if (mode === "Sprechblase" || mode === "Caption") {
-    const hit = hitLetter(x, y, k);
-    if (hit >= 0) return selectLetter(hit, start);
-    start("create");
-    [drag.x, drag.y] = alignPoint(drag, x, y, k, e.altKey);
-    return;
-  }
   if (mode === "Effekte") {
     e.preventDefault();
     const hit = hitLetter(x, y, k);
@@ -1903,6 +1896,13 @@ canvas.onpointerdown = (e) => {
   if (hit >= 0 && (mode !== "Bilder" || e.pointerType === "pen"))
     return selectLetter(hit, start);
   clearObjectSelection();
+  // Existing balloon handles take priority. Empty space starts the next
+  // balloon even when a photo fills the panel underneath.
+  if (mode === "Sprechblase" || mode === "Caption") {
+    start("create");
+    [drag.x, drag.y] = alignPoint(drag, x, y, k, e.altKey);
+    return;
+  }
   if (i >= 0) {
     pi = i;
     mode = "Bilder";
@@ -2261,11 +2261,10 @@ canvas.onpointerup =
             editHere(drag.x, drag.y);
         }
         if (drag.kind === "create" && e.type !== "pointercancel") {
-          if (drag.saved) {
-            mode = "Auswahl";
-            ui();
-            editHere();
-          } else toast("Mit Maus oder Stift eine Blase aufziehen");
+          if (mode === "Caption" && drag.saved) mode = "Auswahl";
+          ui();
+          if (drag.saved) editHere();
+          else toast("Mit Maus oder Stift eine Blase aufziehen");
         }
         if (["resize", "bend", "bend2", "rotate"].includes(drag.kind)) {
           panelUI();

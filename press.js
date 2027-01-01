@@ -287,16 +287,15 @@ function onSheet(i, fn) {
     boxes = old;
   }
 }
-function sheetVector(i) {
+function sheetVector(i, items = doc.pages[i].items) {
   return onSheet(i, () => {
     const svg = $("#vector").cloneNode(false);
     svg.removeAttribute("id");
+    const { bridges, letters } = letteringParts(items, true);
     svg.innerHTML =
       panelFrames(true) +
-      pg().items.map(bridge).join("") +
-      pg()
-        .items.map((b, j) => `<g data-letter="${j}">${svgItem(b, j, true)}</g>`)
-        .join("");
+      bridges +
+      letters.map((svg, j) => `<g data-letter="${j}">${svg}</g>`).join("");
     return svg;
   });
 }
