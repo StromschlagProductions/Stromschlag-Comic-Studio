@@ -1122,7 +1122,8 @@ function runAction(action) {
   if (a === "mixer") return mixSelection();
   if (a === "letterDesk") return openLetterDesk();
   if (a === "bindings") return keyDialog();
-  if (a === "desks") return deskDialog();
+  if (a === "desks") return deskDialog(v === "extensions");
+  if (a === "inspiration") return openInspiration();
   if (a === "focus") return toggleFocus();
   if (a === "magnify") return dispatchShortcut("magnify");
   if (a === "format") return formatDialog();

@@ -3289,3 +3289,40 @@ body.focusCanvas #view{inset:0}
  #glGrid{overflow:visible}
  .glyphWindow .fontTitle h2{font-size:16px}
 }
+
+/* Optional studies and per-workspace shortcut visibility. */
+.deskHidden, #extensionPrefs [hidden] {display:none!important}
+#extensionPrefs button {margin:6px 0}
+dialog:has(#styleGuide) {
+  zoom: min(1, var(--ui));
+  width: min(990px, 95vw);
+  max-height: 92dvh;
+  overflow:auto;
+  padding:22px;
+}
+#styleGuide {margin-top:16px; font-size:16px}
+.studyStyles, .studyTools, .studyInks {display:flex;gap:8px;align-items:center}
+.studyStyles {flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.studyStyles button {font-size:14px;background:#1a1e24;color:#c3ccd8;padding:8px 14px;min-height:42px}
+.studyStyles button[aria-pressed=true] {background:#e0aa5a1a;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.studyLayout {display:grid;grid-template-columns:1.24fr 1fr;gap:26px;margin-top:20px}
+#studyScene svg {display:block;width:100%;height:auto}
+.studyTools {margin-top:12px}
+.studyTools button {font-size:14px;min-height:42px}
+#studySettings {width:44px;flex-shrink:0}
+#studyLesson h3 {font-size:22px;letter-spacing:-.4px;margin:0 0 8px}
+#studyLesson h4 {font-size:15px;margin:15px 0 4px;color:var(--accent)}
+#studyLesson p {margin:0;color:#d1dae4;line-height:1.45;font-size:15px}
+.studyInks {margin:18px 2px 14px}
+.studyInks button {flex:1;min-width:0;height:40px;border:1px solid #ffffff36}
+.studyInks [aria-pressed=true] {outline:2px solid var(--accent);outline-offset:2px}
+#studyDraw {min-height:44px;width:100%;padding:8px 12px;font-size:15px}
+#studyDraw span {margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums}
+#studyLesson .studyHint {font-size:13px;margin:8px 0;color:#b8c5d3}
+@media (max-width:740px) {
+  dialog:has(#styleGuide) {padding:14px}
+  .studyStyles {gap:5px}
+  .studyStyles button {padding:6px 9px}
+  .studyLayout {grid-template-columns:1fr;gap:16px;margin-top:14px}
+  .studyTools {margin-top:8px}
+}

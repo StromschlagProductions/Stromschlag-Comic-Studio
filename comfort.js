@@ -39,6 +39,27 @@ function restoreInspector(title) {
   a.scrollTop = state?.top || 0;
   syncKeyHints();
 }
+// Hide only shortcuts. All commands remain available from the menus.
+const deskButtons = {
+  story: ["#more .storyLaunch", "Storyboard"],
+  fonts: ["#more [data-act=library]", "Schriften"],
+  fade: ["#letterToggle", "Aufhellen"],
+  lettering: ["#deskLaunch", "Lettering-Editor"],
+  reference: ["#refToggle", "Referenz"],
+  guides: ["#workspaceTools [data-act=guides]", "Raster"],
+  reader: ["#workspaceTools [data-act=reader]", "Lesen"],
+};
+function syncDeskButtons() {
+  for (const [id, [selector]] of Object.entries(deskButtons))
+    $(selector).classList.toggle(
+      "deskHidden",
+      prefsUI.hiddenButtons?.includes(id) ?? false,
+    );
+  $("#menus [data-act=inspiration]").classList.toggle(
+    "deskHidden",
+    !prefsUI.inspiration,
+  );
+}
 function snapshotDesk(name) {
   rememberInspector();
   return {
@@ -56,6 +77,7 @@ function snapshotDesk(name) {
     guides: { ...guidePrefs },
     tools: prefsUI.tools,
     hidden: [...prefsUI.hidden],
+    hiddenButtons: [...(prefsUI.hiddenButtons || [])],
   };
 }
 function applyDesk(d) {
@@ -75,6 +97,10 @@ function applyDesk(d) {
   if (d.tools != null) {
     prefsUI.tools = d.tools;
     prefsUI.hidden = d.hidden || [];
+  }
+  if (d.hiddenButtons) {
+    prefsUI.hiddenButtons = [...d.hiddenButtons];
+    syncDeskButtons();
   }
   if (d.fade != null) {
     letterFade = d.fade;
@@ -123,7 +149,7 @@ const studioDesks = [
     info: "Seitenleiste und Panelwerkzeuge",
   },
 ];
-function deskDialog() {
+function deskDialog(showExtensions = false) {
   dialog(
     "Arbeitsbereiche",
     `<div id="deskEditor">
@@ -131,6 +157,14 @@ function deskDialog() {
  <h3>Eigene Arbeitsbereiche</h3><div id="savedDesks"></div>
  <form><input aria-label="Name des Arbeitsbereichs" required maxlength="45" placeholder="Aktuelle Anordnung speichern …"><button class="yellow">Speichern</button></form>
  <p>Leisten, Größen, Werkzeug, Hilfslinien und offene Bereiche bleiben in diesem Browser.</p>
+ <details id="deskButtons"><summary>Knöpfe in Kopf- und Fußleiste</summary>
+ <p>Blende selten genutzte Knöpfe aus. Die Befehle bleiben im Menü erreichbar.</p>
+ <div class="quickOptions">${Object.entries(deskButtons)
+   .map(
+     ([id, [, label]]) =>
+       `<label><input type="checkbox" data-bar="${id}" ${prefsUI.hiddenButtons?.includes(id) ? "" : "checked"}>${label}</label>`,
+   )
+   .join("")}</div></details>
  <label><input id="quickOn" type="checkbox" ${prefsUI.tools ? "checked" : ""}> Schnellwerkzeuge am Objekt</label>
  <details><summary>Schaltflächen auswählen</summary><div class="quickOptions">${Object.entries(
    localActions,
@@ -142,6 +176,10 @@ function deskDialog() {
    )
    .join("")}</div></details>
  <label><input id="tipsOn" type="checkbox" ${prefsUI.tips ? "checked" : ""}> Erweiterte Werkzeugtipps</label>
+ <details id="extensionPrefs"><summary>Erweiterungen</summary>
+ <label><input id="inspirationOn" type="checkbox" ${prefsUI.inspiration ? "checked" : ""}> Stil &amp; Inspiration</label>
+ <p>Vergleiche fünf Zeichenstile und probiere Werkzeuge aus. Nach dem Einschalten findest du die Beispiele unter Hilfe → Stil &amp; Inspiration.</p>
+ <button class="border" data-act="inspiration" ${prefsUI.inspiration ? "" : "hidden"}>Beispiele öffnen</button></details>
  <button class="wide border" data-act="bindings">Tastaturbefehle …</button></div>`,
   );
   const box = $("#deskEditor"),
@@ -167,12 +205,19 @@ function deskDialog() {
     }
   };
   box.onchange = () => {
+    prefsUI.inspiration = $("#inspirationOn").checked;
+    box.querySelector("[data-act=inspiration]").hidden = !prefsUI.inspiration;
+    if (!prefsUI.inspiration) reference?.setStudy(null);
+    prefsUI.hiddenButtons = [
+      ...box.querySelectorAll("[data-bar]:not(:checked)"),
+    ].map((c) => c.dataset.bar);
+    syncDeskButtons();
     prefsUI.tools = $("#quickOn").checked;
     prefsUI.tips = $("#tipsOn").checked;
     prefsUI.hidden = [
       ...box.querySelectorAll("[data-choice]:not(:checked)"),
     ].map((c) => c.dataset.choice);
-    saveComfort();
+    if (!saveComfort()) toast("Nur für diese Sitzung aktiv.");
     closeObjectMenu();
   };
   box.querySelector("form").onsubmit = (e) => {
@@ -187,6 +232,11 @@ function deskDialog() {
     if (!saveComfort()) toast("Nur für diese Sitzung aktiv.");
   };
   render();
+  if (showExtensions) {
+    $("#extensionPrefs").open = true;
+    $("#inspirationOn").focus({ preventScroll: true });
+    $("#extensionPrefs").scrollIntoView({ block: "nearest" });
+  }
 }
 let focusView = null;
 function toggleFocus(on = !document.body.classList.contains("focusCanvas")) {
@@ -199,7 +249,8 @@ function toggleFocus(on = !document.body.classList.contains("focusCanvas")) {
   };
   // The enlarged viewport can fit an entire axis, clamping its scroll offset.
   // Keep the original framing unless the artist has panned or zoomed meanwhile.
-  const unchanged = focusView && focusView.zoom === zoom && focusView.page === pg();
+  const unchanged =
+    focusView && focusView.zoom === zoom && focusView.page === pg();
   const here = zoomAnchor(...center());
   const anchor = {
     fx: unchanged && view.scrollLeft === focusView.x ? focusView.fx : here.fx,
@@ -635,6 +686,7 @@ function installTips() {
     document.addEventListener(type, hide, true);
 }
 function setupComfort() {
+  syncDeskButtons();
   document.body.insertAdjacentHTML(
     "beforeend",
     `

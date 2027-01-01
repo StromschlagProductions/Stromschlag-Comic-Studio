@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 1.0.3
+# Stromschlag Comic Studio 1.1
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -173,6 +173,12 @@ Wähle **Comic-Tusche → Stift einstellen** und zeichne im Testfeld. Die Regler
 ## Versionsgeschichte
 
 **Hilfe → Was ist neu?** oder die Versionsnummer neben dem Logo öffnet die durchsuchbare Chronik. Für neue Versionen den neuesten Eintrag oben in `history.js` ergänzen. Das Logo und die Hilfe verwenden dessen Versionsnummer. Bei der Veröffentlichung die Cache-Versionen in `index.html` und `bundle.py` gemeinsam aktualisieren.
+
+## Stil & Inspiration
+
+Unter **Ansicht → Arbeitsbereiche → Erweiterungen** lässt sich die standardmäßig ausgeschaltete Erweiterung aktivieren. **Hilfe → Stil & Inspiration** zeigt ein Fischerboot am Leuchtturm in fünf Zeichenstilen. Vergleiche Konturen, Licht und Bildaufbau, öffne ein Motiv als Referenz oder probiere eine Übung zu Zeichnung und Lettering. Erst die Stiftauswahl übernimmt Werkzeug und Farbe. Die Beispiele liegen lokal in der App. Die Erweiterung analysiert keine Projektbilder und erzeugt keine Bilder.
+
+Unter **Ansicht → Arbeitsbereiche → Knöpfe in Kopf- und Fußleiste** lassen sich einzelne Knöpfe ausblenden. Die Auswahl wird auch in eigenen Arbeitsbereichen gespeichert. Die Erweiterung bleibt unabhängig vom gewählten Arbeitsbereich im jeweiligen Browser ein- oder ausgeschaltet.
 
 ## Arbeitsfläche einstellen
 

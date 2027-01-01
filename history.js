@@ -1,6 +1,13 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "1.1",
+    "Stil & Inspiration und anpassbare Leisten",
+    "Unter Ansicht → Arbeitsbereiche → Erweiterungen kannst du Stil & Inspiration einschalten. Im Hilfemenü findest du dann dieselbe Szene in fünf Zeichenstilen mit Übungen zum Zeichnen und Lettern.",
+    "Öffne ein Beispiel als schwebende Referenz oder wähle einen passenden Stift und eine Farbe. Die Projektpalette bleibt erhalten.",
+    "Unter Ansicht → Arbeitsbereiche kannst du einzelne Knöpfe in der Kopf- und Fußleiste ausblenden und deine Auswahl mit einem Arbeitsbereich speichern.",
+  ],
+  [
     "1.0.3",
     "Freie Sicht beim Zeichnen",
     "Tippe links unten auf die beiden Pfeile, um alle Leisten auszublenden. Dein Werkzeug bleibt aktiv. Mit einem zweiten Tipp an derselben Stelle holst du die Leisten zurück.",

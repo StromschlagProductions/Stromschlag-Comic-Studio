@@ -261,7 +261,7 @@ function scheduleReference() {
     reference.render();
   }, 150);
 }
-function toggleReference() {
+function toggleReference(initialStudy = null) {
   if (reference) {
     reference.close();
     return;
@@ -289,7 +289,9 @@ function toggleReference() {
     view = $("#refPane"),
     sheet = $("#refSheet");
   const [closeBtn, load, minus, fitBtn, plus] = box.querySelectorAll("button");
-  let source = "current",
+  let study = initialStudy,
+    previousSource = null,
+    source = study ? "study" : "current",
     image = null,
     ratio = 1000 / H,
     scale = 1,
@@ -338,12 +340,22 @@ function toggleReference() {
           (_, i) => '<option value="' + i + '">Seite ' + (i + 1) + "</option>",
         )
         .join("") +
-      (image ? '<option value="image">Eigenes Bild</option>' : "");
+      (image ? '<option value="image">Eigenes Bild</option>' : "") +
+      (study ? `<option value="study">${esc(study.title)}</option>` : "");
     if (select.innerHTML !== options) select.innerHTML = options;
-    if (source !== "current" && source !== "image" && !doc.pages[+source])
+    if (
+      source !== "current" &&
+      source !== "image" &&
+      source !== "study" &&
+      !doc.pages[+source]
+    )
       source = "current";
     select.value = source;
-    if (source === "image") {
+    if (source === "study") {
+      const { width, height } = study.svg.viewBox.baseVal;
+      ratio = width / height;
+      if (study.svg.parentElement !== sheet) sheet.replaceChildren(study.svg);
+    } else if (source === "image") {
       ratio = image.naturalWidth / image.naturalHeight;
       if (image.parentElement !== sheet) sheet.replaceChildren(image);
     } else {
@@ -360,6 +372,7 @@ function toggleReference() {
     place();
   }
   select.onchange = () => {
+    if (select.value === "study") previousSource = source;
     source = select.value;
     reset();
     render();
@@ -453,7 +466,18 @@ function toggleReference() {
     reference = null;
     $("#refToggle").setAttribute("aria-pressed", "false");
   };
-  reference = { render, close: closeBtn.onclick };
+  function setStudy(next) {
+    if (!study && !next) return;
+    if (source !== "study") previousSource = source;
+    study = next;
+    if (study || source === "study") {
+      if (!study && !previousSource) return closeBtn.onclick();
+      source = study ? "study" : previousSource;
+      reset();
+    }
+    render();
+  }
+  reference = { render, close: closeBtn.onclick, setStudy };
   $("#refToggle").setAttribute("aria-pressed", "true");
   window.addEventListener("resize", bounds);
   render();

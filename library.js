@@ -859,6 +859,7 @@ function setupChrome() {
     Hilfe: [
       ["bindings", "Tastaturbefehle …"],
       ["manual", "Handbuch"],
+      ["inspiration", "Stil & Inspiration …", "deskHidden"],
       ["tool:Hilfe", "Bedienung"],
       ["news", "Was ist neu?"],
       ["website"],
@@ -871,7 +872,9 @@ function setupChrome() {
         m +
         "</summary><div>" +
         list
-          .map(([a, t]) => (a === "website" ? studioWebsite : btn(a, null, t)))
+          .map(([a, t, cls]) =>
+            a === "website" ? studioWebsite : btn(a, null, t, cls),
+          )
           .join("") +
         "</div></details>",
     )

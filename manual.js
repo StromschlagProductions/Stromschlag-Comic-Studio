@@ -144,6 +144,8 @@ function manualDialog() {
       "Tippe auf die <b>diagonalen Pfeile links unten</b> oder drücke <b>Tab</b>, um die Leisten auszublenden. Du kannst direkt mit dem gewählten Werkzeug weiterarbeiten. Tippe noch einmal an dieselbe Stelle, um die Leisten zurückzuholen.",
       "Mit <b>Oberfläche</b> unten rechts stellst du Menüs und Werkzeuge auf 50 bis 140 % ein. Probiere auf dem iPad 75 % für mehr Platz. Mit 100 % kehrst du zur Standardgröße zurück. Die Zoomstufe der Seite bleibt erhalten.",
       "Unter <b>Ansicht → Arbeitsbereiche</b> wählst du Lettering, Zeichnen oder Layout. Speichere deine aktuelle Anordnung unter einem eigenen Namen. Dort lassen sich auch die Schnellwerkzeuge nach dem Verschieben und die erklärenden Werkzeugtipps anpassen. Die Einstellungen bleiben in diesem Browser.",
+      "Unter <b>Knöpfe in Kopf- und Fußleiste</b> bestimmst du, welche Befehle du direkt im Blick hast. Du kannst diese Auswahl mit einem eigenen Arbeitsbereich speichern.",
+      "Öffne <b>Ansicht → Arbeitsbereiche → Erweiterungen</b>, um <b>Stil &amp; Inspiration</b> ein- oder auszuschalten. Unter <b>Hilfe → Stil &amp; Inspiration</b> kannst du fünf Zeichnungen vergleichen, ein Beispiel als Referenz öffnen oder einen Stift samt Farbe ausprobieren.",
       "Klicke mit der rechten Maustaste auf eine Blase oder halte in der Auswahl den Finger kurz darauf. Wähle <b>Formatpinsel</b> und entscheide, ob du Schrift, Blase und Kontur oder den Schweif übernehmen möchtest. Tippe auf weitere Blasen und beende den Vorgang mit <b>Fertig</b> oder <b>Esc</b>. Text und Position bleiben am Ziel erhalten.",
     ],
     [
