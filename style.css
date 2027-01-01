@@ -689,7 +689,7 @@ aside,
 nav,
 #menus,
 dialog,
-.actions {
+header .actions {
   zoom: var(--ui);
 }
 nav {
@@ -2943,6 +2943,28 @@ dialog:has(.stackChoices){width:min(1040px,97vw);max-height:90dvh;overflow:auto}
 #menus details div {max-height:calc(94dvh / var(--ui));overflow:auto;width:min(330px,90vw);z-index:11000}
 #menus details button {font-size:14px;min-height:33px;text-align:left}
 #menus [data-hot]:not([data-hot=""])::after {content:attr(data-hot);margin-left:auto;color:#c3ceda;font-size:12px;white-space:nowrap}
+/* Keep the scale selector and common touch targets usable at compact sizes. */
+@media (any-pointer: coarse) {
+  #bottom select {min-height: 28px}
+  aside .head .actions button {
+    min-height: max(38px, 24px / var(--ui));
+    min-width: max(34px, 24px / var(--ui));
+  }
+}
+@media (any-pointer: coarse) and (min-width: 741px) {
+  #menus summary {
+    display: flex;
+    align-items: center;
+    min-height: calc(26px / var(--ui));
+  }
+  #menus details button {min-height: max(33px, 26px / var(--ui))}
+  header .actions button {
+    min-height: max(38px, 24px / var(--ui));
+    min-width: max(36px, 24px / var(--ui));
+  }
+  #stripToggle, #more button {min-height: max(42px, 24px / var(--ui))}
+  #export {min-height: max(43px, 24px / var(--ui))}
+}
 @media(max-width:1260px){
  header .actions {zoom:min(var(--ui),1.1)}
  .actions i {margin-inline:4px}

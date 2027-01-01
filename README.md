@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 1.0.1
+# Stromschlag Comic Studio 1.0.2
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -175,6 +175,8 @@ Wähle **Comic-Tusche → Stift einstellen** und zeichne im Testfeld. Die Regler
 **Hilfe → Was ist neu?** oder die Versionsnummer neben dem Logo öffnet die durchsuchbare Chronik. Für neue Versionen den neuesten Eintrag oben in `history.js` ergänzen. Das Logo und die Hilfe verwenden dessen Versionsnummer. Bei der Veröffentlichung die Cache-Versionen in `index.html` und `bundle.py` gemeinsam aktualisieren.
 
 ## Arbeitsfläche einstellen
+
+Unter **Oberfläche** unten rechts wählst du eine Größe von 50 bis 140 %. Die Auswahl bleibt selbst bei 50 % gut erreichbar. Mit 100 % stellst du die Standardgröße wieder her. Der Zoom der Comicseite ist davon unabhängig.
 
 Der Pfeil bei **Seiten** oben rechts blendet die Seitenleiste ein und aus. Auf schmalen Bildschirmen bleibt das Seitensymbol mit Pfeil sichtbar. Auch die Seitenzahl unten schaltet die Leiste um. An ihrer Unterkante ziehen, um die Höhe und die Größe der Vorschaubilder zu ändern. Der Pfeil am rechten Rand öffnet oder schließt die Eigenschaften. Ihre Breite lässt sich an der linken Kante einstellen. Auf schmalen Bildschirmen sitzt das Menü unten und hat einen Griff an der Oberkante.
 

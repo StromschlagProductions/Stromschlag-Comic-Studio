@@ -141,6 +141,7 @@ function manualDialog() {
     [
       "Arbeitsbereiche und Formatpinsel",
       "",
+      "Mit <b>Oberfläche</b> unten rechts stellst du Menüs und Werkzeuge auf 50 bis 140 % ein. Probiere auf dem iPad 75 % für mehr Platz. Mit 100 % kehrst du zur Standardgröße zurück. Die Zoomstufe der Seite bleibt erhalten.",
       "Unter <b>Ansicht → Arbeitsbereiche</b> wählst du Lettering, Zeichnen oder Layout. Speichere deine aktuelle Anordnung unter einem eigenen Namen. Dort lassen sich auch die Schnellwerkzeuge nach dem Verschieben und die erklärenden Werkzeugtipps anpassen. Die Einstellungen bleiben in diesem Browser.",
       "Klicke mit der rechten Maustaste auf eine Blase oder halte in der Auswahl den Finger kurz darauf. Wähle <b>Formatpinsel</b> und entscheide, ob du Schrift, Blase und Kontur oder den Schweif übernehmen möchtest. Tippe auf weitere Blasen und beende den Vorgang mit <b>Fertig</b> oder <b>Esc</b>. Text und Position bleiben am Ziel erhalten.",
     ],

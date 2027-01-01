@@ -33,6 +33,27 @@ with sync_playwright() as pw:
         assert bool(box('#pageStrip'))==opened
         assert toggle.locator('svg:last-child').evaluate('(el)=>getComputedStyle(el).transform!=="none"')==opened
     check_strip(False)
+    p.wait_for_function('ready')
+    initial_doc = p.evaluate('JSON.stringify(doc)')
+    p.evaluate('zoomView("in")')
+    assert p.input_value('#scale') == '100'
+    normal_width = box('#properties')['width']
+    for scale in [80, 75, 70, 60, 50]:
+        p.select_option('#scale',str(scale))
+        assert p.evaluate('uiScale') == scale and p.evaluate('zoom') == 125
+        assert box('#properties')['width'] == round(normal_width * scale / 100)
+        assert box('#properties .head [data-act=delete]')['width'] >= 24
+        assert box('#scale')['height'] >= 24 and box('#export')['height'] >= 24
+    p.wait_for_function('savedCount===changeCount')
+    p.reload()
+    p.wait_for_function('ready')
+    assert p.input_value('#scale') == '50' and box('#properties')['width'] == normal_width / 2
+    assert p.evaluate('JSON.stringify(doc)') == initial_doc
+    p.tap('#menus summary:first-of-type')
+    assert p.is_visible('#menus [data-act=new]')
+    p.tap('#menus summary:first-of-type')
+    p.select_option('#scale','100')
+    assert box('#properties')['width'] == normal_width
     p.tap('#stripToggle')
     check_strip(True)
     p.press('#stripToggle','Enter')

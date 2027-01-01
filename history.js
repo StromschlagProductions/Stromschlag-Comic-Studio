@@ -1,6 +1,12 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "1.0.2",
+    "Mehr Platz für die Comicseite",
+    "Unten rechts unter Oberfläche kannst du jetzt auch 50, 60, 70, 75 und 80 % wählen. Der Seitenzoom bleibt dabei erhalten.",
+    "Die Knöpfe für Formatpinsel, Duplizieren und Löschen in den Eigenschaften werden nur noch einmal skaliert.",
+  ],
+  [
     "1.0.1",
     "Fehlende Zeichen erkennen",
     "Datei → Comic prüfen nennt die Schrift und die Zeichen, die darin möglicherweise fehlen. Eine mit A⁺ zugewiesene Ersatzform wird berücksichtigt.",
