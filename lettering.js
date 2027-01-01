@@ -824,11 +824,14 @@ function drawVectors(clean = false) {
             : b,
         );
   const { bridges, letters } = letteringParts(items, clean);
+  // The route passes behind the lettering. Only its numbers sit on top.
+  const route = clean ? null : readingPath(items, boxes);
   const content = bridges + letters.join("");
   $("#vector").innerHTML =
     (mode === "Panels" && !clean
       ? '<g id="motionFrames">' + frames + "</g>"
       : frames) +
+    (route?.line ?? "") +
     content +
     (clean
       ? ""
@@ -836,7 +839,7 @@ function drawVectors(clean = false) {
         alignmentOverlay() +
         (drawingMode() ? '<g id="inkOverlay">' + inkOverlay() + "</g>" : "") +
         liveLetterCheck() +
-        readingPath(items, boxes) +
+        (route?.markers ?? "") +
         (masking ? '<g id="coverDraft">' + coverOverlay() + "</g>" : "") +
         tailAim() +
         (mode === "Panels"

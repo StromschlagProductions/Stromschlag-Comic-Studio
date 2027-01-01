@@ -1,6 +1,12 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "1.4.1",
+    "Lesereihenfolge besser erkennen",
+    "Ein Erzählkasten links oben kommt auch dann zuerst, wenn er etwas tiefer beginnt als die Sprechblase rechts daneben.",
+    "Die Verbindungslinie verläuft halbtransparent hinter den Sprechblasen und Erzählkästen. Die Nummern bleiben gut sichtbar.",
+  ],
+  [
     "1.4",
     "Dialoge teilen und Lettering vergleichen",
     "Wähle eine Sprechblase und dann „Dialog teilen“. Prüfe in der Vorschau, ob zwei oder drei verbundene Blasen besser passen. Die letzte Spitze bleibt beim Sprecher.",

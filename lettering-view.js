@@ -2,7 +2,7 @@
 // using the balloon tops rather than the layer order.
 let showReadingPath = false;
 function readingPath(items, layouts) {
-  if (!showReadingPath || artworkOnly || !inline.hidden) return "";
+  if (!showReadingPath || artworkOnly || !inline.hidden) return null;
   const panels = rects();
   const buckets = new Map();
   items.forEach((b, i) => {
@@ -24,7 +24,12 @@ function readingPath(items, layouts) {
       });
     }
     if (!buckets.has(panel)) buckets.set(panel, []);
-    buckets.get(panel).push({ x: r.x, y: r.y - r.h / 2, h: r.h });
+    buckets.get(panel).push({
+      x: r.x,
+      y: r.y - r.h / 2,
+      h: r.h,
+      caption: b.shape === 5,
+    });
   });
   const points = [];
   for (const key of [...buckets.keys()].sort((a, b) => a - b)) {
@@ -32,22 +37,37 @@ function readingPath(items, layouts) {
     for (const entry of buckets.get(key).sort((a, b) => a.y - b.y)) {
       const row = rowList.at(-1),
         first = row?.[0];
-      if (first && entry.y - first.y < 0.45 * Math.min(entry.h, first.h))
+      // A short opening caption can sit slightly below a tall balloon.
+      // Compare its top to the balloon's midline, regardless of caption height.
+      const openingCaption =
+        rowList.length === 1 &&
+        entry.caption &&
+        !first.caption &&
+        entry.x < first.x &&
+        entry.y <= first.y + first.h / 2;
+      if (
+        openingCaption ||
+        (first && entry.y - first.y < 0.45 * Math.min(entry.h, first.h))
+      )
         row.push(entry);
       else rowList.push([entry]);
     }
     for (const row of rowList) points.push(...row.sort((a, b) => a.x - b.x));
   }
-  if (!points.length) return "";
+  if (!points.length) return null;
   const positions = points.map(({ x, y }) => [
     clamp(x, 22, 978),
     clamp(y - 21, 22, H - 22),
   ]);
   const line = positions.join(" ");
-  return `<g data-reading-path="" pointer-events="none">
-    <polyline points="${line}" fill="none" stroke="#181c24" stroke-width="7" stroke-linejoin="round"/>
-    <polyline points="${line}" fill="none" stroke="#ffc467" stroke-width="4" stroke-dasharray="11 6"/>
-    ${positions.map(([x, y], i) => `<g transform="translate(${x} ${y})"><circle r="19" fill="#171c24" stroke="#ffc467" stroke-width="3"/><text fill="#fff" text-anchor="middle" font-family="DM" font-weight="700" font-size="22" y="7">${i + 1}</text></g>`).join("")}</g>`;
+  return {
+    line: `<g data-reading-line="" opacity="0.5" pointer-events="none" fill="none" stroke-linejoin="round">
+      <polyline points="${line}" stroke="#181c24" stroke-width="6"/>
+      <polyline points="${line}" stroke="#ffc467" stroke-width="3.5" stroke-dasharray="11 6"/>
+    </g>`,
+    markers: `<g data-reading-path="" pointer-events="none">
+    ${positions.map(([x, y], i) => `<g transform="translate(${x} ${y})"><circle r="19" fill="#171c24" stroke="#ffc467" stroke-width="3"/><text fill="#fff" text-anchor="middle" font-family="DM" font-weight="700" font-size="22" y="7">${i + 1}</text></g>`).join("")}</g>`,
+  };
 }
 function toggleReadingPath() {
   showReadingPath = !showReadingPath;
