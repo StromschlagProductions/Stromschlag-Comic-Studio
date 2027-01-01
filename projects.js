@@ -235,7 +235,7 @@ async function resume() {
       page = data.page;
     }
     ({ profiles, styles, defaults, uiScale } = data);
-    defaults = { ...base, ...defaults };
+    defaults = { ...base, autoTail: 1, ...defaults };
     if (defaults.size === 36 && !data.dialogueVersion)
       defaults.size = base.size;
     if (data.brushPrefs) loadBrushPrefs(data.brushPrefs);

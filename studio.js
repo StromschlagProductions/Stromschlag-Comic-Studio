@@ -87,7 +87,7 @@ const base = {
   bold: false,
   italic: false,
 };
-let defaults = { ...base },
+let defaults = { ...base, autoTail: 1 },
   pen = { ...brushes[0], color: "#121212" },
   rubber = { size: 45 };
 const panel = () => ({ img: null, scale: 100, dx: 0, dy: 0, ink: [] });
@@ -443,6 +443,7 @@ function letterSpacingControls(b) {
     : range("Innenabstand", "padding", b.padding, 5, 90);
 }
 function panelUI() {
+  if (masking !== item()) masking = null;
   let b = item(),
     p = active(),
     a = $("aside"),
@@ -549,6 +550,11 @@ function panelUI() {
               "</div>"),
       ) +
       "</details>";
+    if (b.shape === 4) body += maskControls(b);
+    if (b.shape < 4)
+      body +=
+        wide("pro:wrap", "align-left", "Umbrüche vergleichen") +
+        balloonTools(b);
     if (b.fx) body += fxControls(b);
     else
       body +=
@@ -560,8 +566,17 @@ function panelUI() {
             btn("straight", null, "Gerade", !b.bend ? "on" : "") +
             btn("curved", null, "Gebogen", b.bend ? "on" : ""),
         ) +
-          range("Breite", "tail", b.tail, 8, 90) +
-          range("Krümmung", "bend", b.bend, -180, 180),
+          wide(
+            "pro:autoTail",
+            null,
+            b.autoTail ? "Breite nach Schrift · O" : "Breite nach Schrift",
+            b.autoTail ? "on" : "border",
+          ) +
+          (b.autoTail ? "" : range("Breite", "tail", b.tail, 4, 90)) +
+          range("Krümmung", "bend", b.bend, -180, 180) +
+          (b.tailMode === 4
+            ? range("Zweite Krümmung", "bend2", b.bend2 ?? -45, -180, 180)
+            : ""),
       );
     body += group(
       row(
@@ -584,6 +599,9 @@ function panelUI() {
               "Klassisch",
               "Blitz",
               "Ohne Spitze",
+              "Sternspitze · Squink",
+              "S-Kurve",
+              "Stimme im Off",
             ])) +
           choice("Linie", "dash", b.dash || 0, [
             "Durchgezogen",
@@ -601,9 +619,9 @@ function panelUI() {
       );
     if (b.shape < 4) body += wide("defaults", "star", "Als Standard festlegen");
     body += group(
-      range("Textbreite", "width", b.width, 120, 900, " px") +
+      range("Textbreite", "width", b.width, 70, 900, " px") +
         (b.shape === 4
-          ? range("Drehung", "angle", b.angle || 0, -45, 45, "°")
+          ? range("Drehung", "angle", b.angle || 0, -180, 180, "°")
           : ""),
     );
   } else if (mode === "Panels") {
@@ -1068,6 +1086,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (modal.open) modal.close();
+  if (a === "pro") return proAction(v, b);
   if (a === "letterFocus") return setLetterFocus(!letterFocus);
   if (a === "reference") return toggleReference();
   if (a === "palette") return paletteDialog();
@@ -1235,7 +1254,11 @@ document.addEventListener("click", (e) => {
     save();
     b[a] = +v;
     if (a === "shape") delete b.edgeStyle;
-    if (a === "shape" && b.shape === 2) delete b.tailMode;
+    if (a === "shape" && b.shape === 2) {
+      delete b.tailMode;
+      delete b.tx2;
+      delete b.ty2;
+    }
   }
   if (a === "smaller" || a === "bigger") {
     save();
@@ -1277,10 +1300,35 @@ document.addEventListener("input", (e) => {
   if (inkOptionInput(el)) return;
   if (el.id === "artPanel") return selectArtPanel(+el.value);
   if (k?.startsWith("art_")) return artInput(el, k.slice(4));
+  if (k === "dock") {
+    const b = item(),
+      i = hitPanel(b.x, b.y);
+    if (+el.value && (i < 0 || rects()[i].poly)) {
+      el.value = b.dock || 0;
+      return toast("Zum Andocken die Blase in ein rechteckiges Panel ziehen.");
+    }
+    save();
+    b.dock = +el.value;
+    b.anchorPanel = i;
+    snapDock(b);
+    drawVectors();
+    persist();
+    return;
+  }
   if (k === "tailMode" || k === "dash") {
     save();
     item()[k] = +el.value;
-    if (k === "tailMode" && item().tailMode === 2) delete item().link;
+    if (k === "tailMode") {
+      const b = item();
+      delete b.link;
+      if (b.tailMode === 5) offPanel(b);
+      if (b.tailMode === 4 && !b.bend) b.bend = 45;
+      if (b.tailMode === 2) {
+        delete b.tx2;
+        delete b.ty2;
+      }
+      panelUI();
+    }
     drawVectors();
     persist();
     return;
@@ -1358,6 +1406,7 @@ document.addEventListener("input", (e) => {
   }
   if (k.startsWith("height")) {
     changeHeight(+k.slice(6), +el.value, rowHeights(pg()));
+    realignDocks();
     draw();
     persist();
     return;
@@ -1376,6 +1425,7 @@ document.addEventListener("input", (e) => {
             k === "rotation" ||
             k === "angle" ||
             k === "marginPct" ||
+            k === "bend2" ||
             (k.startsWith("col") && k !== "color")
           ? +el.value
           : el.value;
@@ -1399,6 +1449,11 @@ document.addEventListener("input", (e) => {
       el.value + el.dataset.unit;
   if (target === pen && k === "color") refreshPalette();
   if (target === pen || target === rubber) return;
+  if (
+    target === pg() &&
+    (k === "gap" || k === "frameWidth" || k.startsWith("col"))
+  )
+    realignDocks();
   if (k === "frameWidth") drawVectors();
   else draw();
 });
@@ -1470,6 +1525,11 @@ document.addEventListener("keydown", (e) => {
     return objectAction("delete");
   }
   if (e.key === "Escape") {
+    if (masking) {
+      masking = null;
+      if (drag?.kind === "cover") drag = null;
+      return ui();
+    }
     if (stripDrag) return stopStripDrag();
     if (drag?.kind === "area") {
       drag = null;
@@ -1566,6 +1626,8 @@ canvas.onpointerdown = (e) => {
   let start = (kind, data = {}) => {
     drag = { id: e.pointerId, x, y, kind, ...data };
   };
+  if (b && masking === b && b.shape === 4)
+    return start("cover", { points: [[x, y]] });
   if (mode === artMode) return artPointer(i, x, y, start);
   if (mode === "Panels") {
     if (reshape) {
@@ -1764,6 +1826,7 @@ canvas.onpointerdown = (e) => {
     editHere();
     return;
   }
+  if (transformStart(b, box, x, y, k, start)) return;
   if (selectionPointer(e, x, y, k, start)) return;
   if (b && box && glyphMode()) {
     const index = glyphAt(b, box, x, y);
@@ -1774,18 +1837,26 @@ canvas.onpointerdown = (e) => {
       return refreshFX();
     }
   }
-  if (b && box) {
+  if (b && box && b.shape !== 4) {
     const choices = resizePoints(b, box).map((g) => ({
       ...g,
       kind: "resize",
       radius: Math.min(15 * k, Math.hypot(g.x - b.x, g.y - b.y) * 0.6),
     }));
     if (b.shape < 4 && b.tailMode !== 2) {
+      if (Number.isFinite(b.tx2))
+        choices.push({ x: b.tx2, y: b.ty2, kind: "tail2", radius: 20 * k });
       const [tx, ty] = tip(b);
       choices.push({ x: tx, y: ty, kind: "tail", radius: 20 * k });
       if (b.shape !== 2 && !linked(b)) {
-        const [mx, my] = curve(b, box).mid;
-        choices.push({ x: mx, y: my, kind: "bend", radius: 16 * k });
+        tailGrips(b, box).forEach(([mx, my], i) =>
+          choices.push({
+            x: mx,
+            y: my,
+            kind: i ? "bend2" : "bend",
+            radius: 16 * k,
+          }),
+        );
       }
     }
     const distance = (g) => Math.hypot(g.x - x, g.y - y);
@@ -1860,6 +1931,22 @@ window.addEventListener("blur", () => {
 });
 canvas.onpointerleave = clearCutHover;
 canvas.onpointermove = (e) => {
+  if (!drag && mode === "Auswahl") {
+    const g = textGrip(item(), boxes[selected], ...point(e));
+    const cursor =
+      g?.kind === "rotate"
+        ? "grab"
+        : g?.kind === "resize"
+          ? !g.sx
+            ? "ns-resize"
+            : !g.sy
+              ? "ew-resize"
+              : g.sx === g.sy
+                ? "nwse-resize"
+                : "nesw-resize"
+          : "default";
+    if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
+  }
   if (!drag && mode === "Panels" && cutter && cutDirection) {
     const [x, y] = point(e);
     const i = hitPanel(x, y);
@@ -1880,6 +1967,14 @@ canvas.onpointermove = (e) => {
     dx = x - d.x,
     dy = y - d.y,
     b = item();
+  if (d.kind === "cover") {
+    const [u, v] = d.points.at(-1);
+    if (Math.hypot(u - x, v - y) > 1) {
+      d.points.push([x, y]);
+      $("#coverDraft").innerHTML = coverOverlay();
+    }
+    return;
+  }
   if (["vp", "area"].includes(d.kind)) return moveInkTool(d, x, y);
   if (d.kind === "marquee") return updateMarquee(d, x, y);
   if (d.kind === "cut") {
@@ -1919,6 +2014,7 @@ canvas.onpointermove = (e) => {
       tx: clamp((x + d.x) / 2 + 100, 15, 985),
       ty: clamp(Math.max(y, d.y) + 110, 15, H - 15),
     });
+    if (b.tailMode === 5) offPanel(b);
     return drawVectors();
   }
   {
@@ -1945,11 +2041,11 @@ canvas.onpointermove = (e) => {
     if (d.kind === "glyph") return moveGlyph(d, b, dx, dy);
     if (d.kind === "polygon") {
       polygonDrag(d, x, y);
-      return draw();
+      return queuePanelDrag(d);
     }
     if (d.kind === "seam") {
       d.moveSeam(dx, dy);
-      return draw();
+      return queuePanelDrag(d);
     }
     if (d.kind === "height") {
       const i = d.vertical.index;
@@ -1972,7 +2068,16 @@ canvas.onpointermove = (e) => {
       slider.previousElementSibling.querySelector("output").textContent =
         slider.value + " %";
     }
-    if (d.kind === "bend") {
+    if (d.kind === "tail2") {
+      b.tx2 = clamp(x, 0, 1000);
+      b.ty2 = clamp(y, 0, H);
+    }
+    if (b?.tailMode === 4 && ["bend", "bend2"].includes(d.kind)) {
+      const { nx, ny } = curve(b, boxes[selected]),
+        key = d.kind === "bend" ? "bend" : "bend2";
+      const [u, v] = curveControls(b, boxes[selected])[key === "bend" ? 0 : 1];
+      b[key] = clamp((b[key] ?? -45) + (x - u) * nx + (y - v) * ny, -180, 180);
+    } else if (d.kind === "bend") {
       let { nx, ny, mid } = curve(b, boxes[selected]);
       b.bend = clamp(
         Math.round(b.bend + 2 * ((x - mid[0]) * nx + (y - mid[1]) * ny)),
@@ -1992,21 +2097,14 @@ canvas.onpointermove = (e) => {
         guideBounds(boxes[selected], b.angle),
       );
     }
+    if (d.kind === "move" && b?.tailMode === 5 && !d.origins) offPanel(b);
     if (d.kind === "tail") {
       delete b.link;
       b.tx = clamp(x, 0, 1000);
       b.ty = clamp(y, 0, H);
+      if (b.tailMode === 5) offPanel(b);
     }
-    if (d.kind === "resize" && b.fx) {
-      const scale = clamp(
-        1 + (dx * d.sx + dy * d.sy) / (d.rect.w + d.rect.h),
-        0.1,
-        5,
-      );
-      b.size = clamp(d.size * scale, 8, 120 / pt);
-      b.width = d.original.width * (b.size / d.size);
-      return drawVectors();
-    }
+    if (d.textTransform) return transformMove(d, b, x, y, e.shiftKey);
     if (d.kind === "resize") {
       const { rect, sx, sy } = d;
       const w = clamp(rect.w + sx * dx, 60, 1500),
@@ -2060,7 +2158,8 @@ canvas.onpointermove = (e) => {
       showCropPreview(d);
     }
   }
-  if (d.kind === "height" || d.kind === "pan" || d.kind === "divider") draw();
+  if (movingPanel(d)) return queuePanelDrag(d);
+  if (d.kind === "pan") draw();
   else drawVectors();
 };
 canvas.onpointerup =
@@ -2068,6 +2167,22 @@ canvas.onpointerup =
   canvas.onlostpointercapture =
     (e) => {
       if (drag?.id === e.pointerId) {
+        if (drag.kind === "cover") {
+          const d = drag;
+          drag = null;
+          return finishCover(d, item(), e.type === "pointerup");
+        }
+        if (movingPanel(drag)) {
+          const d = drag;
+          clearPanelPreview(d);
+          drag = null;
+          if (d.saved) {
+            realignDocks();
+            draw();
+            persist();
+          }
+          return;
+        }
         if (drag.kind === "area" || drag.kind === "vp") {
           const d = drag;
           drag = null;
@@ -2111,11 +2226,11 @@ canvas.onpointerup =
             editHere();
           } else toast("Mit Maus oder Stift eine Blase aufziehen");
         }
-        if (["resize", "bend"].includes(drag.kind)) {
+        if (["resize", "bend", "bend2", "rotate"].includes(drag.kind)) {
           panelUI();
           updateStatus();
         }
-        if (drag.kind === "tail" && drag.saved) {
+        if (drag.kind === "tail" && drag.saved && item().tailMode !== 5) {
           let b = item(),
             i = boxes.findIndex(
               (r, i) =>
@@ -2135,7 +2250,16 @@ canvas.onpointerup =
         }
         drag.cropPreview?.remove();
         const refresh =
-          ["tail", "bend", "guide"].includes(drag.kind) || drag.matches?.length;
+          [
+            "tail",
+            "tail2",
+            "bend",
+            "bend2",
+            "guide",
+            "move",
+            "resize",
+            "rotate",
+          ].includes(drag.kind) || drag.matches?.length;
         drag = null;
         if (refresh) drawVectors();
         persist();

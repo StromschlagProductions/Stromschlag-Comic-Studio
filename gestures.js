@@ -230,6 +230,7 @@ function installGestures(view) {
       }
       ({ pi, selected, moreSelected, pickMany, mode } = action);
       if (drag?.path) releaseInkPath(drag);
+      clearPanelPreview(drag);
       drag?.cropPreview?.remove();
       drag = null;
       ui();
@@ -237,7 +238,13 @@ function installGestures(view) {
     }
     action = null;
   }
+  const modifiers = new Set();
+  const corner = (e) =>
+    e.target === canvas &&
+    textGrip(item(), boxes[selected], ...point(e))?.kind === "resize";
   function clear() {
+    modifiers.clear();
+    heldTextFinger = false;
     cancelAnimationFrame(frame);
     frame = 0;
     commitPreview();
@@ -249,13 +256,38 @@ function installGestures(view) {
   function beginEdit() {
     action.started = true;
     canvas.onpointerdown(action.down);
+    if (drag?.textTransform) drag.secondFinger = !!modifiers.size;
   }
   view.addEventListener(
     "pointerdown",
     (e) => {
       if (e.pointerType !== "touch") {
-        if (touches.size) clear();
+        if (touches.size === 1 && corner(e) && !action?.started) {
+          modifiers.add(touches.keys().next().value);
+          heldTextFinger = true;
+          touches.clear();
+          action = null;
+          navigating = false;
+        } else if (touches.size) clear();
         return;
+      }
+      // Reserve a second contact only while grabbing a text handle.
+      if (
+        (drag?.textTransform && drag.kind === "resize") ||
+        (!action?.started && action && corner(action.down))
+      ) {
+        e.stopPropagation();
+        view.setPointerCapture(e.pointerId);
+        modifiers.add(e.pointerId);
+        if (drag) drag.secondFinger = true;
+        return;
+      }
+      if (!action?.started && touches.size === 1 && corner(e)) {
+        modifiers.add(touches.keys().next().value);
+        heldTextFinger = true;
+        touches.clear();
+        action = null;
+        navigating = false;
       }
       // An extra palm contact must not move the page under a pen stroke.
       if (drag && !touches.has(drag.id)) {
@@ -318,6 +350,12 @@ function installGestures(view) {
     true,
   );
   function finish(e) {
+    if (modifiers.delete(e.pointerId)) {
+      heldTextFinger = !!modifiers.size;
+      if (drag?.textTransform) drag.secondFinger = !!modifiers.size;
+      e.stopPropagation();
+      return;
+    }
     if (!touches.has(e.pointerId)) return;
     e.stopPropagation();
     flush();

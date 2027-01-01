@@ -138,7 +138,11 @@ function validateProject(data) {
       )
         throw Error();
       for (let [k, v] of Object.entries({ ...base, ...b })) {
-        if (k === "marks") {
+        if (k === "cover") {
+          if (b.shape !== 4 || !validCover(v)) throw Error();
+        } else if (k === "stretchX" || k === "stretchY") {
+          if (!Number.isFinite(v) || v < 0.05 || v > 16) throw Error();
+        } else if (k === "marks") {
           if (!validMarks(v, b.text)) throw Error();
         } else if (k === "fx") {
           if (b.shape !== 4 || !validFX(v)) throw Error();
@@ -297,6 +301,7 @@ function browse() {
         <div id="fontList" aria-label="Schriften"></div>
       </div>
       <div id="settings">
+        <button id="typeProof" class="border wide">A4-Schriftprobe</button>
         <h3>Schriftprofil &amp; OpenType</h3>
         <div id="calibrate"></div>
       </div>
@@ -310,6 +315,7 @@ function browse() {
     </div>`,
   );
   openFontWindow();
+  $("#typeProof").onclick = openTypeProof;
   $("#previewCut").selectedIndex = previewCut;
   $("#previewCut").onchange = (e) => {
     previewCut = e.target.selectedIndex;
@@ -398,6 +404,7 @@ function renderFonts() {
   refreshSamples();
 }
 function refreshSamples() {
+  featureProof();
   const list = $("#fontList"),
     size = list.classList.contains("overview") ? 21 : 25;
   for (let el of list.querySelectorAll("[data-index]")) {
@@ -470,7 +477,7 @@ function choose(i) {
         .join("") +
       '</div><div class="features">' +
       (tags.length
-        ? '<p style="grid-column:1/-1">Im Font erkannt · ' +
+        ? '<p style="grid-column:1/-1">Familie · ' +
           esc(tags.join(", ")) +
           "</p>"
         : "") +
@@ -530,6 +537,11 @@ function choose(i) {
       (doc.fontProfiles?.[i] ? "in diesem Projekt" : "im ganzen Studio") +
       ". Die Nummern 1 bis 6 wählen Alternativen, sofern der Schnitt sie enthält. Kontextvarianten steuern automatische Wechsel. Die Wirkung hängt von Schrift und Browser ab.</p>",
   );
+  $("#calibrate .features").insertAdjacentHTML(
+    "beforebegin",
+    '<div id="featureProof"></div>',
+  );
+  featureProof();
   $("#collection").onchange = (e) => {
     p.collection = e.target.value.trim();
     const select = $("#filter");
@@ -696,6 +708,7 @@ function extraAction(a, v) {
   }
   if (a === "straight" || a === "curved") {
     save();
+    if ([1, 2, 4].includes(item().tailMode)) item().tailMode = 0;
     item().bend = a === "straight" ? 0 : 55;
   }
   if (a === "styles") {

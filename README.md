@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.9.17
+# Stromschlag Comic Studio 0.9.18
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -15,6 +15,14 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
 Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
+
+## Dialoge setzen
+
+- **Schriften → A4-Schriftprobe** zeigt den Probelesetext in 7, 8, 9, 10 und 11 Punkt mit 100 und 120 Prozent Zeilenabstand. Markiere bis zu fünf Familien pro Blatt oder verwende die aktuelle Schrift. Der gewählte Schnitt und das jeweilige Profil gelten für alle Größen. Drucke mit 100 Prozent und miss die 50-mm-Linie nach.
+- Die Vorschau im Schriftprofil vergleicht Kerning und Zeichenvarianten am eigenen Satz sowie an Buchstabenpaaren. Welche Alternativen funktionieren, hängt vom jeweiligen Schnitt ab. Für automatisch wechselnde Zeichen in Dialogen eignet sich **Browserdruck**. Der PDF-Export als einzelne Zeichenpfade weist bei erkannten kontextabhängigen Varianten auf den Browserdruck hin.
+- **Umbrüche vergleichen** zeigt bis zu sechs Blasen mit unterschiedlicher Aufteilung. Feste Zeilenwechsel, Schriftgröße und Hervorhebungen bleiben erhalten. Achte beim Verschieben auf die Hinweise zu knappen Abständen und gekreuzten Schweifen.
+- **Blase & Panelrand** verbindet eine Blase mit einer Kante eines rechteckigen Panels. Wähle **Frei**, um sie zu lösen. Für zwei Sprecher gibt es eine zweite Spitze. Bei **Stimme im Off** endet der Schweif an der nächsten Panelkante. **Ausbruch** vergrößert die letzte Zeile eines mehrzeiligen Dialogs am unteren Rand.
+- Die automatische Schweifbreite orientiert sich am großen O der Schrift. Deaktiviere **Breite nach Schrift**, um sie von Hand einzustellen. Bei **S-Kurve** steuerst du die Krümmung mit zwei blauen Griffen. Die Sternspitze zeigt zum Beispiel, dass jemand hinter einer Tür spricht.
 
 ## Zeichenhilfen und Lettering
 
@@ -85,6 +93,10 @@ Die Position eigener Linien in Millimetern von links bzw. von oben eintragen und
 ## Titel und Soundeffekte
 
 **Effekte** wählen, einen Stil antippen, auf die Seite klicken und direkt schreiben. Esc oder ein Klick außerhalb zeigt den gestalteten Schriftzug. Auf einem vorhandenen freien Text geht das auch über **Effekte hinzufügen**. Rechts lassen sich Farbverlauf, Doppelkontur, räumliche Tiefe, Schlagschatten, Bogen, Welle, Perspektive und Explosionsform einstellen.
+
+**Schriftzug auswählen** und eine Ecke ziehen, um die Proportionen zu erhalten. Halte einen zweiten Finger auf der Arbeitsfläche oder am PC die Umschalttaste gedrückt, um Breite und Höhe unabhängig zu ändern. Seitengriffe strecken nur eine Achse. Ziehe am goldenen Drehgriff oder außerhalb einer Ecke zum Drehen. Umschalt rastet dabei in 15-Grad-Schritten ein.
+
+Mit **Vordergrund nachzeichnen** umrundest du einen Teil des Motivs, etwa die Hand einer Figur. Der Schriftzug verschwindet innerhalb der Fläche und bleibt bearbeitbar. Die Fläche bleibt an ihrer Position auf der Seite. Mit **Letzte Abdeckung lösen** entfernst du sie wieder.
 
 **Einzelne Buchstaben** aufklappen. Ein Zeichen direkt auf der Seite ziehen oder rechts auswählen und drehen, verschieben oder skalieren. Die Anpassungen gehören zur Zeichenposition ohne Leerzeichen. **Speichern** im Effektbereich merkt sich den Stil lokal ohne Text und Einzelpositionen. Die angewandten Effekte bleiben in der Projektdatei editierbar. Der Zeichenmodus für Effekte behandelt Buchstaben einzeln. Für fortlaufenden Text mit kontextabhängigen Alternativen die normalen Text- und Sprechblasenwerkzeuge verwenden.
 

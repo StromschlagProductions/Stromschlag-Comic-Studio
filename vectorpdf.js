@@ -107,6 +107,12 @@ function exportPaths(index) {
     ])
       if (get(key) != null) props[key] = get(key);
     content += "q\n";
+    if (get("clip-path")) {
+      const id = get("clip-path").slice(5, -1);
+      content +=
+        pdfPath(svg.querySelector("#" + id + " path").getAttribute("d")) +
+        "W* n\n";
+    }
     const m = el.transform?.baseVal.consolidate()?.matrix;
     if (m)
       content +=
@@ -145,13 +151,7 @@ function exportPaths(index) {
             italic: get("font-style") === "italic",
           };
         const font = outlineFont(b);
-        if (
-          !font ||
-          (b.font < 3 && (b.italic || b.bold)) ||
-          Object.entries(profile(b.font)?.features || {}).some(
-            ([key, value]) => key !== "kern" && value,
-          )
-        )
+        if (!font || (b.font < 3 && (b.italic || b.bold)) || requiresShaping(b))
           throw Error(
             "Schriftschnitt oder OpenType-Variante benötigt Browserdruck",
           );

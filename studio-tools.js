@@ -2,7 +2,16 @@
 let letterFocus = false,
   letterFade = 65,
   pendingBalloon = null;
-const balloonExtras = { dash: 0, tailMode: 0, edgeStyle: 0, opacity: 100 };
+const balloonExtras = {
+  autoTail: 1,
+  doubleLine: 0,
+  erupt: 0,
+  bend2: -45,
+  dash: 0,
+  tailMode: 0,
+  edgeStyle: 0,
+  opacity: 100,
+};
 const looks = [
   ["Normal", {}],
   ["Gedanke", { shape: 2 }],
@@ -33,7 +42,7 @@ function balloonStyle(b) {
   return Object.fromEntries(
     Object.entries({ ...base, ...balloonExtras }).map(([k, v]) => [
       k,
-      b[k] ?? v,
+      b[k] ?? (k === "autoTail" ? 0 : v),
     ]),
   );
 }
@@ -177,6 +186,18 @@ function balloonGallery() {
         }
         if (attrs.shape === 5 || attrs.tailMode === 2) delete b.link;
         Object.assign(b, attrs);
+        if (b.shape === 5 || b.shape === 2 || b.tailMode === 2) {
+          delete b.tx2;
+          delete b.ty2;
+        }
+        if (b.shape === 5) {
+          delete b.dock;
+          delete b.anchorPanel;
+        }
+        if (b.tailMode === 5) {
+          delete b.link;
+          offPanel(b);
+        }
       } else {
         selectTool(style.shape === 5 ? "Caption" : "Sprechblase");
         pendingBalloon = { name, attrs };

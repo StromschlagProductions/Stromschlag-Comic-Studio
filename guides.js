@@ -380,15 +380,16 @@ function gapMarks(match) {
 }
 // Show the continuation of the tip while aiming at a speaker's mouth.
 function tailAim() {
-  const b = item();
+  const b = drag?.kind === "tail2" ? secondTail(item()) : item();
   if (
-    !["bend", "tail"].includes(drag?.kind) ||
+    !["bend", "bend2", "tail", "tail2"].includes(drag?.kind) ||
     !b ||
     linked(b) ||
     b.tailMode === 2
   )
     return "";
-  const { control, ax, ay } = curve(b, boxes[selected]);
+  let { control, ax, ay } = curve(b, boxes[selected]);
+  if (b.tailMode === 4) control = curveControls(b, boxes[selected])[1];
   const straight = b.tailMode === 1 || b.shape === 2;
   const dx = b.tx - (straight ? ax : control[0]),
     dy = b.ty - (straight ? ay : control[1]);

@@ -41,6 +41,21 @@ function floatingWindow(key, title, maximize, grip) {
     remember();
   }
   maximize.onclick = toggleSize;
+  // A fast tap after maximizing can lose its synthesized click during reflow.
+  // Handle a tap released on the button once, keeping normal keyboard/mouse clicks.
+  maximize.addEventListener(
+    "touchend",
+    (e) => {
+      if (!e.cancelable || e.touches.length || e.changedTouches.length !== 1)
+        return;
+      const { clientX, clientY } = e.changedTouches[0];
+      if (!maximize.contains(document.elementFromPoint(clientX, clientY)))
+        return;
+      e.preventDefault();
+      maximize.click();
+    },
+    { passive: false },
+  );
   title.ondblclick = (e) => {
     if (!e.target.closest("button")) toggleSize();
   };

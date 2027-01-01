@@ -268,7 +268,7 @@ function effectSVG(b, r) {
   function layer(x, y, fill, color, w) {
     return `<use href="#${id}" x="${x}" y="${y}" fill="${fill}" stroke="${color}" stroke-width="${w}"/>`;
   }
-  let html = `<g transform="translate(${b.x} ${b.y}) rotate(${b.angle || 0})" stroke-linejoin="round"><defs><g id="${id}">${r.units}</g><linearGradient id="${key}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${b.color}"/><stop offset="1" stop-color="${f.end}"/></linearGradient></defs>${r.star}`;
+  let html = `<g transform="translate(${b.x} ${b.y}) rotate(${b.angle || 0}) scale(${b.stretchX || 1} ${b.stretchY || 1})" stroke-linejoin="round"><defs><g id="${id}">${r.units}</g><linearGradient id="${key}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${b.color}"/><stop offset="1" stop-color="${f.end}"/></linearGradient></defs>${r.star}`;
   if (f.shadow)
     html += layer(
       f.shadow + f.depth * 0.6,
@@ -502,7 +502,10 @@ function glyphAt(b, r, x, y) {
   let nearest = -1,
     min = r.size * 0.65;
   r.centers?.forEach(([u, v], i) => {
-    const dist = Math.hypot(u - X, v - Y);
+    const dist = Math.hypot(
+      u - X / (b.stretchX || 1),
+      v - Y / (b.stretchY || 1),
+    );
     if (dist < min) {
       min = dist;
       nearest = i;
@@ -513,18 +516,22 @@ function glyphAt(b, r, x, y) {
 function glyphHandles(b, r) {
   const center = r.centers?.[fxIndex];
   if (!center || !glyphMode()) return "";
-  return `<g transform="translate(${b.x} ${b.y}) rotate(${b.angle || 0})"><circle cx="${center[0]}" cy="${center[1]}" r="${r.size * 0.44}" fill="#70dfff25" stroke="#71e4ff" stroke-width="3" stroke-dasharray="7 4"/></g>`;
+  return `<g transform="translate(${b.x} ${b.y}) rotate(${b.angle || 0}) scale(${b.stretchX || 1} ${b.stretchY || 1})"><circle cx="${center[0]}" cy="${center[1]}" r="${r.size * 0.44}" fill="#70dfff25" stroke="#71e4ff" stroke-width="3" stroke-dasharray="7 4"/></g>`;
 }
 function moveGlyph(d, b, dx, dy) {
   const a = (-(b.angle || 0) * Math.PI) / 180;
   const l = (b.fx.letters[fxIndex] ??= freshLetter());
   l.x = clamp(
-    Math.round(d.left + dx * Math.cos(a) - dy * Math.sin(a)),
+    Math.round(
+      d.left + (dx * Math.cos(a) - dy * Math.sin(a)) / (b.stretchX || 1),
+    ),
     -250,
     250,
   );
   l.y = clamp(
-    Math.round(d.top + dx * Math.sin(a) + dy * Math.cos(a)),
+    Math.round(
+      d.top + (dx * Math.sin(a) + dy * Math.cos(a)) / (b.stretchY || 1),
+    ),
     -250,
     250,
   );

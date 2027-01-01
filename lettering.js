@@ -236,7 +236,12 @@ function layoutText(b, editingText, factor) {
       w = Math.max(w, (lineWidth(s, j) + pad) / Math.sqrt(1 - f * f));
     });
   const r = { x: b.x, y: b.y, w, h, lines, starts, lh, css, tw, size, limit };
-  return b.fx && !editingText ? calcFX(b, r, width) : r;
+  const result = b.fx && !editingText ? calcFX(b, r, width) : r;
+  if (b.shape === 4) {
+    result.w *= b.stretchX || 1;
+    result.h *= b.stretchY || 1;
+  }
+  return result;
 }
 function linked(b) {
   return b.link && pg().items.find((t) => t.id === b.link);
@@ -306,9 +311,19 @@ function shape(b, r) {
   return '<path d="' + d + 'Z"/>';
 }
 function svgItem(b, i, clean) {
-  let r = measure(b, !clean && i === selected && !inline.hidden),
-    { x, y, lines, lh, css, tw, size } = r;
-  boxes[i] = r;
+  const svg = letterSVG(b, i, clean);
+  if (!svg || b.shape !== 4)
+    return b.dock && b.shape < 4 ? clipDock(b, svg) : svg;
+  return maskSound(b, svg);
+}
+function letterSVG(
+  b,
+  i,
+  clean,
+  r = measure(b, !clean && i === selected && !inline.hidden),
+) {
+  const { x, y, lines, lh, css, tw, size } = r;
+  if (i !== null) boxes[i] = r;
   if (b.hidden || (!clean && artworkOnly)) return "";
   if (r.units != null) return effectSVG(b, r);
   let result = "";
@@ -326,34 +341,14 @@ function svgItem(b, i, clean) {
           (6 + j * 4) +
           '"/>';
     } else if (b.shape !== 5 && !linked(b) && b.tailMode !== 2) {
-      let { ax, ay, nx, ny, control } = curve(b, r);
-      let side = (s, k) => [ax + nx * s * k, ay + ny * s * k].join(" ");
-      let c = (s) =>
-        [
-          control[0] + nx * s * b.tail * 0.24,
-          control[1] + ny * s * b.tail * 0.24,
-        ].join(" ");
-      tail =
-        '<path d="M' +
-        side(1, b.tail * 0.68) +
-        "Q" +
-        c(1) +
-        " " +
-        b.tx +
-        " " +
-        b.ty +
-        "Q" +
-        c(-1) +
-        " " +
-        side(-1, b.tail * 0.68) +
-        'Z"/>';
+      tail = extraTail(b, r);
     }
     if (b.tailMode === 1 && b.shape < 4 && b.shape !== 2 && !linked(b)) {
       const { ax, ay, nx, ny } = curve(b, r);
       const point = (t, k) =>
         [
-          ax + (b.tx - ax) * t + nx * b.tail * k,
-          ay + (b.ty - ay) * t + ny * b.tail * k,
+          ax + (b.tx - ax) * t + nx * tailWidth(b) * k,
+          ay + (b.ty - ay) * t + ny * tailWidth(b) * k,
         ].join(" ");
       tail =
         '<path d="M' +
@@ -368,6 +363,29 @@ function svgItem(b, i, clean) {
         ].join("L") +
         'Z"/>';
     }
+    if (
+      Number.isFinite(b.tx2) &&
+      b.shape < 4 &&
+      b.shape !== 2 &&
+      b.tailMode !== 2
+    )
+      tail += extraTail(secondTail(b), r);
+    const double =
+      b.doubleLine && b.outline
+        ? '<g stroke-width="' +
+          b.outline * 4.5 +
+          '">' +
+          body +
+          tail +
+          '</g><g stroke="' +
+          esc(b.fill) +
+          '" stroke-width="' +
+          b.outline * 2.7 +
+          '">' +
+          body +
+          tail +
+          "</g>"
+        : "";
     if (b.shape === 5)
       result = `<g fill="${esc(b.fill)}" fill-opacity="${b.opacity / 100}" stroke="${esc(b.border)}" stroke-width="${b.outline}">${body}</g>`;
     else
@@ -383,6 +401,7 @@ function svgItem(b, i, clean) {
         '" stroke-width="' +
         b.outline +
         '" stroke-linejoin="round">' +
+        double +
         body +
         tail +
         '<g stroke="none">' +
@@ -400,6 +419,20 @@ function svgItem(b, i, clean) {
     x +
     " " +
     y +
+    (b.shape === 4
+      ? ") translate(" +
+        x +
+        " " +
+        y +
+        ") scale(" +
+        (b.stretchX || 1) +
+        " " +
+        (b.stretchY || 1) +
+        ") translate(" +
+        -x +
+        " " +
+        -y
+      : "") +
     ')" style="' +
     esc(css) +
     ';white-space:pre" fill="' +
@@ -414,7 +447,21 @@ function svgItem(b, i, clean) {
     lines
       .map(
         (s, j) =>
-          '<text x="' +
+          (b.erupt && b.shape < 4 && lines.length > 1 && j === lines.length - 1
+            ? '<text stroke="' +
+              esc(b.fill) +
+              '" stroke-width="' +
+              Math.max(size * 0.25, b.outline * 1.6) +
+              '" transform="translate(' +
+              tx +
+              " " +
+              (y + r.h / 2) +
+              ") scale(1.35) translate(" +
+              -tx +
+              " " +
+              (-y - (j - (lines.length - 1) / 2) * lh) +
+              ')" x="'
+            : '<text x="') +
           tx +
           '" y="' +
           (y + (j - (lines.length - 1) / 2) * lh + size * 0.34) +
@@ -443,7 +490,7 @@ function bridge(b) {
         '" stroke="' +
         esc(c) +
         '" stroke-width="' +
-        (b.tail + (i ? 0 : b.outline * 2)) +
+        (tailWidth(b) + (i ? 0 : b.outline * 2)) +
         '"/>',
     )
     .join("");
@@ -455,13 +502,11 @@ function resizePoints(b, box) {
     [1, -1],
     [1, 1],
   ];
-  if (b.shape !== 4) signs.push([-1, 0], [1, 0], [0, -1], [0, 1]);
-  return signs.map(([sx, sy]) => ({
-    sx,
-    sy,
-    x: box.x + sx * (box.w / 2 + 9),
-    y: box.y + sy * (box.h / 2 + 9),
-  }));
+  signs.push([-1, 0], [1, 0], [0, -1], [0, 1]);
+  return signs.map(([sx, sy]) => {
+    const [x, y] = fromLetter(b, sx * (box.w / 2 + 9), sy * (box.h / 2 + 9));
+    return { sx, sy, x, y };
+  });
 }
 function handles() {
   if (moreSelected.length || pickMany || drag?.kind === "marquee")
@@ -491,11 +536,27 @@ function handles() {
     '" height="' +
     (h + 18) +
     '" stroke="#ffcf32" stroke-width="3" stroke-dasharray="9 6" fill="none"/>';
+  if (b.shape === 4)
+    html =
+      '<g transform="rotate(' +
+      (b.angle || 0) +
+      " " +
+      b.x +
+      " " +
+      b.y +
+      ')">' +
+      html +
+      "</g>" +
+      textRotateHandle(b, box);
   for (const grip of resizePoints(b, box))
     html += circle([grip.x, grip.y], "white", grip.sx && grip.sy ? 1 : 0.85);
   if (b.shape < 4 && b.tailMode !== 2) {
     if (!linked(b) && b.shape !== 2)
-      html += circle(curve(b, box).mid, "#74ddff");
+      html += tailGrips(b, box)
+        .map((p) => circle(p, "#74ddff"))
+        .join("");
+    if (Number.isFinite(b.tx2) && b.shape !== 2)
+      html += circle([b.tx2, b.ty2], "var(--accent)", 1.35);
     html += circle(tip(b), "var(--accent)", 1.35);
   }
   return html + glyphHandles(b, box);
@@ -509,6 +570,14 @@ function draw(clean = false) {
   drawVectors(clean);
 }
 function drawVectors(clean = false) {
+  if (
+    !clean &&
+    item()?.dock &&
+    !item().locked &&
+    mode === "Auswahl" &&
+    !moreSelected.length
+  )
+    snapDock(item());
   const frames = panelFrames(clean);
   boxes = [];
   let content =
@@ -525,15 +594,21 @@ function drawVectors(clean = false) {
       )
       .join("");
   $("#vector").innerHTML =
-    frames +
+    (mode === "Panels" && !clean
+      ? '<g id="motionFrames">' + frames + "</g>"
+      : frames) +
     content +
     (clean
       ? ""
       : printGuides() +
         alignmentOverlay() +
         (drawingMode() ? '<g id="inkOverlay">' + inkOverlay() + "</g>" : "") +
+        liveLetterCheck() +
+        (masking ? '<g id="coverDraft">' + coverOverlay() + "</g>" : "") +
         tailAim() +
-        (mode === "Panels" ? dividerUI() : handles()));
+        (mode === "Panels"
+          ? '<g id="motionGrips">' + dividerUI() + "</g>"
+          : handles()));
   if (!clean && ready) {
     placeEditor();
     updateStatus();
@@ -557,14 +632,21 @@ function placeEditor() {
   const width = Math.max(r.tw + 2, r.limit + 1),
     height = r.lh * r.lines.length + 4;
   inline.style.cssText = r.css + ";line-height:" + r.lh + "px";
-  const offset = ((b.align - 1) * (r.tw - width)) / 2;
+  const offset = ((b.stretchX || 1) * (b.align - 1) * (r.tw - width)) / 2;
   const angle = ((b.angle || 0) * Math.PI) / 180;
   Object.assign(inline.style, {
     width: width + "px",
     height: height + "px",
     left: (b.x + offset * Math.cos(angle)) * k - width / 2 + "px",
     top: (b.y + offset * Math.sin(angle)) * k - height / 2 + "px",
-    transform: "rotate(" + (b.angle || 0) + "deg) scale(" + k + ")",
+    transform:
+      "rotate(" +
+      (b.angle || 0) +
+      "deg) scale(" +
+      k * (b.stretchX || 1) +
+      "," +
+      k * (b.stretchY || 1) +
+      ")",
     color: b.color,
     textAlign: ["left", "center", "right"][b.align],
     webkitTextStroke: (b.shape === 4 ? b.outline : 0) + "px " + b.border,
@@ -582,8 +664,10 @@ function editHere(x, y) {
   let pos = b.text.length;
   if (x != null) {
     const a = (-(b.angle || 0) * Math.PI) / 180;
-    const px = (x - b.x) * Math.cos(a) - (y - b.y) * Math.sin(a);
-    const py = (x - b.x) * Math.sin(a) + (y - b.y) * Math.cos(a);
+    const px =
+      ((x - b.x) * Math.cos(a) - (y - b.y) * Math.sin(a)) / (b.stretchX || 1);
+    const py =
+      ((x - b.x) * Math.sin(a) + (y - b.y) * Math.cos(a)) / (b.stretchY || 1);
     const row = clamp(
       Math.round(py / r.lh + (r.lines.length - 1) / 2),
       0,

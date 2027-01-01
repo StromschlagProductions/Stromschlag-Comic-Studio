@@ -1,6 +1,14 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "0.9.18",
+    "Lettering, Geräuschtexte und flüssigere Panelbearbeitung",
+    "Vergleiche Zeilenumbrüche direkt an der Blase. Die Schriftbibliothek zeigt OpenType-Varianten und druckt A4-Proben mit fünf Schriftgrößen. Das maximierte Fenster reagiert zuverlässiger auf schnelles Antippen.",
+    "Neue Blasen orientieren die Schweifbreite am O der Schrift. Probiere S-Kurven, Sternspitzen, eine zweite Spitze oder eine Stimme im Off aus. Blasen können am Panelrand andocken.",
+    "Ziehe Geräuschtexte an der Ecke proportional auf. Mit einem zweiten Finger oder Umschalt kannst du sie frei strecken, außerhalb des Rahmens drehen und Teile hinter dem Bildmotiv verbergen.",
+    "Beim Verschieben von Panelgrenzen bleibt das Lettering stehen. Beim Loslassen wird die Seite in voller Arbeitsauflösung neu gezeichnet.",
+  ],
+  [
     "0.9.17",
     "Zeichnen, Perspektive und Lettering",
     "Die Ebenenspalte zeigt Miniaturen. Du kannst Ebenen verschieben, duplizieren, sperren und mit Masken versehen. Wähle Flächen mit Lasso, Polygon, Rechteck oder Ellipse aus und fülle sie mit Farbe.",

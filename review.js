@@ -50,6 +50,19 @@ function tailSegments(b, r) {
       s * s * ax + 2 * t * s * control[0] + t * t * b.tx,
       s * s * ay + 2 * t * s * control[1] + t * t * b.ty,
     ];
+    if (b.tailMode === 4) {
+      const [u, v] = curveControls(b, r);
+      next[0] =
+        s ** 3 * ax +
+        3 * s * s * t * u[0] +
+        3 * s * t * t * v[0] +
+        t ** 3 * b.tx;
+      next[1] =
+        s ** 3 * ay +
+        3 * s * s * t * u[1] +
+        3 * s * t * t * v[1] +
+        t ** 3 * b.ty;
+    }
     const dx = (next[0] + last[0]) / 2 - b.x,
       dy = (next[1] + last[1]) / 2 - b.y;
     if (steps === 1 || Math.hypot(dx / (r.w / 2), dy / (r.h / 2)) >= 0.98)
@@ -149,9 +162,12 @@ function reviewSheet(i, notes, o) {
         add(j, label + "möglicher Textbeschnitt");
       if (b.shape >= 4) return;
       const obj = { b, j, r, segments: tailSegments(b, r) };
+      if (Number.isFinite(b.tx2))
+        obj.segments.push(...tailSegments(secondTail(b), r));
       const frame = frames.find((r) => inPanel(r, b.x, b.y));
       if (
         frame &&
+        !b.dock &&
         pg().frameWidth !== 0 &&
         touchesFrame(obj, frame, pg().frameWidth ?? 6)
       )

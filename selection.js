@@ -127,8 +127,8 @@ function startObjectMove(hit, start) {
     return;
   }
   const origins = indices.map((i) => {
-    const { x, y, tx, ty } = pg().items[i];
-    return { i, x, y, tx, ty };
+    const { x, y, tx, ty, tx2, ty2 } = pg().items[i];
+    return { i, x, y, tx, ty, tx2, ty2 };
   });
   start("move", { hit, origins, bounds: selectionBounds(indices) });
 }
@@ -145,6 +145,15 @@ function translateObject(b, origin, dx, dy) {
   b.y = origin.y + dy;
   b.tx = origin.tx + dx;
   b.ty = origin.ty + dy;
+  if (Number.isFinite(origin.tx2)) {
+    b.tx2 = origin.tx2 + dx;
+    b.ty2 = origin.ty2 + dy;
+  }
+  if (dx || dy) {
+    delete b.dock;
+    delete b.anchorPanel;
+  }
+  if (b.tailMode === 5) offPanel(b);
 }
 function moveSelection(d, dx, dy, k, bypass) {
   const { x, y, w, h } = d.bounds;

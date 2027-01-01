@@ -26,6 +26,8 @@ function manualDialog() {
       "Unter <b>Perspektive</b> wählst du ein bis drei Fluchtpunkte. Mit <b>Fluchtpunkte verschieben</b> kannst du sie auf der Seite ziehen. Tippe danach auf <b>Punkte fertig</b>. Bei aktiver Linienführung bestimmt die erste Strichbewegung die Richtung. Ohne Häkchen kannst du frei über das Raster zeichnen.",
       "Wähle im Stiftmenü den <b>Konturpinsel</b>. Die Palette bestimmt die Füllfarbe. Stelle darunter die Farben und Breiten der beiden Konturen und den Schattenversatz ein. Null schaltet den jeweiligen Effekt aus.",
       "Beim Zeichnen mit Stift lasse „Nur Stift und Maus zum Zeichnen“ aktiv. Zwei Finger zoomen, ein Finger bewegt die Ansicht. Am PC zoomst du mit <b>Strg + Mausrad</b>. Die Prozentzahl passt die ganze Seite wieder ein.",
+      "Ziehe Geräuschtexte an einer Ecke proportional größer. Halte zum freien Strecken einen zweiten Finger auf der Arbeitsfläche oder am PC Umschalt gedrückt. Die Seitengriffe ändern nur Breite oder Höhe. Drehe am goldenen Griff oder knapp außerhalb einer Ecke. Mit Umschalt rastet der Winkel in 15-Grad-Schritten ein.",
+      "Soll ein Teil des Schriftzugs hinter einer Figur liegen? Wähle <b>Vordergrund nachzeichnen</b> und umfahre den Bereich auf der Seite. Mit <b>Letzte Abdeckung lösen</b> holst du den Text wieder nach vorne.",
       "Unter <b>Effekte → Raster &amp; Aktionslinien</b> kannst du pro Panel ein Raster und Linien übereinanderlegen. Bei Fokus und Explosion versetzt ein Tipp den Mittelpunkt. Nimm bei deckenden Bildern „Hinter das Bild legen“ heraus. Das Auge blendet einen Effekt aus.",
     ],
     [
@@ -36,6 +38,9 @@ function manualDialog() {
           text(117, 49, "Alles bereit?"),
       ),
       "Ziehe eine Sprechblase von Ecke zu Ecke auf und tippe den Text direkt ein. Die Seitengriffe verändern nur eine Richtung. Ziehe am gelben Punkt die Spitze zum Sprecher. Die Verlängerung soll auf den Mund weisen, bei Gedanken auf den Kopf. Der blaue Griff biegt den Schweif. Zum Verbinden ziehe die Spitze in eine zweite Blase.",
+      "Unter <b>Umbrüche vergleichen</b> siehst du verschiedene Aufteilungen bei gleicher Schriftgröße. Stelle lange Wörter möglichst in die Mitte der Blase. Erzwungene Zeilenwechsel bleiben erhalten. Beim Verschieben siehst du Hinweise auf knappe Abstände und gekreuzte Schweife.",
+      "Unter <b>Blase &amp; Panelrand</b> kannst du die Blase oben, unten oder seitlich an ein rechteckiges Panel setzen. Mit <b>Frei</b> löst du sie. Für zwei Sprecher gibt es eine zweite Spitze. Bei einer Stimme im Off ziehst du die Spitze an die gewünschte Panelkante.",
+      "Die Breite des Schweifs orientiert sich bei neuen Blasen am großen O der Schrift. Schalte <b>Breite nach Schrift</b> aus, um sie selbst einzustellen. Bei der S-Kurve ziehst du an zwei blauen Punkten. <b>Ausbruch</b> hebt die letzte Zeile eines mehrzeiligen Dialogs über den unteren Blasenrand.",
       "Mit <b>Stilvorlagen</b> wählst du einen Blasentyp vor dem Aufziehen oder änderst eine ausgewählte Blase. Speichere eigene Vorlagen mit einem Namen. Sie bleiben in diesem Browser.",
       "Unten öffnet <b>Referenz</b> eine zweite Ansicht oder ein eigenes Bild. Ziehe die Titelleiste zum Verschieben und die untere rechte Ecke zum Vergrößern. <b>Lettering</b> oder L hellt die Zeichnung unter dem Text auf. Beide Hilfen bleiben beim Export unsichtbar.",
       "Für Erzählertexte eignet sich <b>Caption</b>, für Soundwords und Titel <b>Effekte</b>. Über <b>Skript</b> kannst du Dialogkarten laden und in eine Blase ziehen. Markiere beim Schreiben einzelne Wörter für Fett, Kursiv oder Farbe.",
@@ -57,6 +62,7 @@ function manualDialog() {
       "Mit <b>Installierte Schriften</b> kannst du in Chrome oder Edge am Computer nach Freigabe die Geräteschriften durchsuchen. Gib deinen eigenen Satz ein. Das Häkchen neben dem Familiennamen wählt alle Schnitte. Mit <b>Nur Auswahl</b> vergleichst du deine Favoriten vor dem Übernehmen.",
       "<b>Sicherung</b> speichert alle importierten Schriftdateien und deine Studio-Profile in einer .stromfonts-Datei. Auf dem iPad unter <b>Sicherung → Sicherung öffnen</b> diese Datei auswählen und auf <b>Bibliothek ergänzen</b> tippen. Prüfe vorher die Lizenzen. Die Bibliothek bleibt lokal im jeweiligen Browserprofil.",
       "Probiere im Vergleich einen eigenen Satz aus. Prüfe dabei Umlaute und wiederholte Buchstaben. Im Profil regelst du Größe, Laufweite, Zeilenabstand und die von der Schrift angebotenen OpenType-Varianten. Bei importierten Projekten bleiben mitgebrachte Profile projektbezogen.",
+      "Unter <b>A4-Schriftprobe</b> vergleichst du 7 bis 11 Punkt mit zwei Zeilenabständen. Setze Häkchen bei den Schriften, die du nebeneinander prüfen möchtest. Ohne Häkchen siehst du die aktuelle Schrift. Drucke bei 100 Prozent und prüfe die 50-mm-Linie mit einem Lineal.",
       "Für unterwegs eine .comic-Datei speichern. Systemschriften wie Arial können auf einem anderen Gerät abweichen. Weitergabe importierter Fonts setzt passende Rechte voraus.",
     ],
     [
