@@ -229,8 +229,9 @@ function dialogueChoices(b) {
     Math.max(...closest.map(({ r }) => r.h)),
   );
   const cards = closest
-    .map(
-      ({ copy, r }, i) =>
+    .map(({ copy, r }, i) => {
+      const hint = letteringAdvice(copy, r)[0];
+      return (
         '<button class="border" data-wrap="' +
         i +
         '"><svg viewBox="' +
@@ -242,8 +243,11 @@ function dialogueChoices(b) {
         (r.lines.length === 1 ? " Zeile" : " Zeilen") +
         " · " +
         Math.round(r.w * mmUnit) +
-        " mm</span></button>",
-    )
+        " mm</span>" +
+        (hint ? "<small>" + esc(hint) + "</small>" : "") +
+        "</button>"
+      );
+    })
     .join("");
   dialog(
     "Umbruch wählen",

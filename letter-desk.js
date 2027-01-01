@@ -58,7 +58,8 @@ function letterWarnings(b, r) {
     ((b.minW && r.w > b.minW + 0.1) || (b.minH && r.h > b.minH + 0.1))
   )
     notes.push("Rahmen wächst");
-  if (b.mix || b.font < 3 || b.font >= 6) {
+  notes.push(...letteringAdvice(b, r));
+  if (b.glyphs || b.mix || b.font < 3 || b.font >= 6) {
     for (const finding of fontFindings(b)) {
       if (finding.includes("Schnitt ") || finding.includes("fehlende Zeichen"))
         notes.push(finding);
@@ -120,7 +121,7 @@ function openLetterDesk() {
  <button data-mark="clear" title="Wortformatierung entfernen" aria-label="Wortformatierung entfernen">${icon("rotate-ccw")}</button>
  <span id="leRange"></span>
  </div>
- <div class="leLine"><label>Schriftfamilie</label><button id="leMixer">Font-Mixer</button></div>
+ <div class="leLine"><button id="leGlyphs">Glyphen &amp; Kerning</button><button id="leMixer">Font-Mixer</button></div>
  <div class="leLine">${actions("lePreviousFont", "Vorherige Schrift", "chevron-left")}<select id="leFont" aria-label="Schriftfamilie">${allFonts}</select>${actions("leNextFont", "Nächste Schrift", "chevron-right")}</div>
  <div class="lePair">
  ${[
@@ -614,6 +615,12 @@ function openLetterDesk() {
   }
   $("#leColor").onchange = (e) => mark("color", e.target.value);
   const familySelect = $("#leFont");
+  $("#leGlyphs").onclick = () =>
+    openGlyphs(current.b, area.selectionStart, (draft) => {
+      change((b) => applyGlyphDraft(b, draft));
+      area.value = current.b.text;
+      styleState();
+    });
   $("#leMixer").onclick = () =>
     openMixer(current.b, (recipe) => {
       change((b) => assignRecipe(b, recipe));

@@ -802,7 +802,7 @@ function openStoryboard(importFile) {
         ${c && c.text !== b.text ? "<small>Eigene Comicfassung</small>" : ""}
         <div class="row">
         <button data-open="${k}">Editor</button>
-        ${!locked && b.shape < 4 && !b.marks?.length ? `<button data-split="${k}" title="Am Textcursor teilen">Teilen</button>` : ""}
+        ${!locked && b.shape < 4 && !b.marks?.length && !b.glyphs?.length ? `<button data-split="${k}" title="Am Textcursor teilen">Teilen</button>` : ""}
         ${!locked && c?.role && b.shape < 4 ? `<button data-role="${k}" title="Gestaltung für diese Figur übernehmen">Rollenstil</button>` : ""}
         </div></div>`;
           })

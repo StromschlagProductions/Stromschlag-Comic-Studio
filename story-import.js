@@ -97,7 +97,8 @@ function storyImport({ source, format }, done) {
         !b.locked &&
         !b.hidden &&
         !b.fx &&
-        !b.marks?.length,
+        !b.marks?.length &&
+        !b.glyphs?.length,
     );
     changes.push({ c, was, safe, protected: items.length - safe.length });
   }

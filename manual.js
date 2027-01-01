@@ -46,6 +46,16 @@ function manualDialog() {
       "Für Erzählertexte eignet sich <b>Caption</b>, für Soundwords und Titel <b>Effekte</b>. Über <b>Skript</b> kannst du Dialogkarten laden und in eine Blase ziehen. Markiere beim Schreiben einzelne Wörter für Fett, Kursiv oder Farbe.",
     ],
     [
+      "Glyphen & Kerning",
+      "",
+      "Markiere beim Schreiben einen Buchstaben und tippe auf <b>A⁺</b>. Oder öffne <b>Glyphen &amp; Kerning</b> in den Eigenschaften oder im Lettering-Editor. Tippe in der Zeichenleiste zum Beispiel auf das zweite M.",
+      "Wähle unter <b>Varianten</b> eine Form aus der verwendeten Schrift oder vergleiche eine weitere Familie. Welche Formen angezeigt werden, hängt von den OpenType-Tabellen und den Glyphennamen ab. Bei reinen Systemschriften hilft der Import als OTF oder TTF.",
+      "Über <b>Alle Glyphen</b> findest du Formen auch per Name, Buchstabe oder Unicode wie U+0041. <b>Form zuweisen</b> ändert nur das Aussehen. Über <b>Dahinter einfügen</b> ergänzt du einen Buchstaben mit eigenem Zeichencode. Die Schriftbibliothek bietet eine reine Übersicht zum Kopieren.",
+      "Mit dem Regler änderst du den Abstand vor dem ausgewählten Buchstaben relativ zur Schriftgröße. Am Zeilenanfang entfällt die Korrektur. Mit <b>Null</b> setzt du den Abstand zurück. <b>Automatisch</b> hebt die fixierte Form auf. Sonst bleibt sie auch bei einem Schriftwechsel erhalten.",
+      "Wenn zwei Schriften unterschiedlich groß wirken, nutze <b>Buchstabenhöhe angleichen</b> im Font-Mixer. Das Studio misst mehrere Großbuchstaben. In der Schriftbibliothek verändert der Höhenabgleich das Profil für alle Texte, die es verwenden.",
+      "Der Lettering-Editor und <b>Comic prüfen</b> geben Hinweise zu Textmenge, Zeilenform und Abständen. Vergleiche bei einer kurzen Schlusszeile die Vorschläge unter <b>Umbruch wählen</b>. Die Entscheidung bleibt bei dir.",
+    ],
+    [
       "Font-Mixer",
       "",
       "Wähle eine Blase und öffne <b>Font-Mixer</b> in den Eigenschaften oder unter <b>Bearbeiten</b>. Wähle die Grundschrift und eine Zusatzschrift. Der Testtext dient nur der Vorschau. Mit <b>Original</b> vergleichst du das Ergebnis mit dem bisherigen Lettering.",

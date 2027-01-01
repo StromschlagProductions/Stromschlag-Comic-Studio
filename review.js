@@ -1,6 +1,9 @@
 // Findings are suggestions. There is no automatic edit or export veto.
 function fontFindings(b) {
   const result = new Set();
+  for (const g of b.glyphs || [])
+    if (g.font != null && !pinnedGlyph(b, g))
+      result.add("Fixierte Glyphe fehlt · " + fonts[g.font] + " · " + g.char);
   for (const run of styledRuns(b, 0, b.text.length)) {
     const style = mixFace({ ...b, ...run }, run.row),
       name = fonts[style.font];
@@ -152,6 +155,7 @@ function reviewSheet(i, notes, o) {
       if (!b.text.trim()) add(j, label + "ohne Text");
       for (const text of fontFindings(b)) add(j, label + text);
       const r = measure(b);
+      for (const hint of letteringAdvice(b, r)) add(j, label + hint);
       const [dx, dy] = guideBounds(r, b.angle);
       if (
         b.x + shift - dx < 0 ||

@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.9.22
+# Stromschlag Comic Studio 0.9.23
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -27,6 +27,14 @@ Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in ass
 - **Alt+←/→** ändert die Laufweite, **Alt+↑/↓** den Zeilenabstand. **Strg+Umschalt+Punkt/Komma** ändert die Schriftgröße um einen halben Punkt. Diese Kürzel wirken auch beim Tippen auf das ganze Textobjekt.
 - **Rechtsklick** oder langes Antippen in der Auswahl öffnet die passenden Aktionen für Text oder Panel. Über den **Formatpinsel** Schrift, Blasengestaltung und Schweif einzeln wählen, dann weitere passende Ziele antippen. **Fertig** oder **Esc** beendet den Pinsel.
 - **Ansicht → Arbeitsbereiche** bietet Lettering, Layout und Zeichnen. Die aktuelle Anordnung mit Leisten, Werkzeug, Größen und Hilfslinieneinstellungen unter einem Namen speichern. Hier lassen sich auch die Schnellwerkzeuge am Objekt und die Werkzeugtipps anpassen. Arbeitsbereiche und Tastenbelegungen bleiben lokal im Browser.
+
+## Glyphen und Kerning
+
+Beim Schreiben ein Zeichen markieren und **A⁺** wählen. Über die Eigenschaften oder den Lettering-Editor öffnet **Glyphen & Kerning** dasselbe Fenster. In der Zeichenleiste lässt sich eine einzelne Stelle auswählen. Der Abstand davor wird in Tausendstel Geviert gespeichert und am Zeilenanfang ausgesetzt.
+
+**Varianten** zeigt die Grundform, erkannte OpenType-Einzelersetzungen, Alternativsätze und benannte Varianten. **Alle Glyphen** zeigt auch Formen ohne eigenen Unicode. Suche über Zeichen, Glyphennamen, ID oder U+0041. **Form zuweisen** bewahrt den ursprünglichen Buchstaben. **Dahinter einfügen** ergänzt ein codiertes Zeichen. **Automatisch** löst die Form, **Null** setzt den Abstand zurück. Festgelegte Formen behalten ihre Schrift und ihren Schnitt auch bei projektweitem Schriftwechsel. Die .comic-Datei speichert die benötigten importierten Schriften. Systemschriften ohne lesbare Fontdatei und manche Webfonts erlauben keine Einzelglyphenauswahl.
+
+Die Höhenanpassung im Font-Mixer gilt für die aktuelle Mischung. Die entsprechende Schaltfläche in der Bibliothek verändert das Schriftprofil. Als Maß dient der Median der sichtbaren Höhe mehrerer Großbuchstaben. Prüfe das Ergebnis in deiner Sprechblase. Die Hinweise im Lettering-Editor, bei der Umbruchauswahl und unter **Comic prüfen** sind Empfehlungen und verändern keine Texte.
 
 ## Lettering-Editor
 

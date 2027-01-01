@@ -39,10 +39,18 @@ function validMix(mix, count) {
   );
 }
 function objectFonts(b) {
-  return [b.font, ...(b.mix?.rows.map((r) => r.font) || [])];
+  return [
+    b.font,
+    ...(b.glyphs || []).filter((g) => g.font != null).map((g) => g.font),
+    ...(b.mix?.rows.map((r) => r.font) || []),
+  ];
 }
 function mapObjectFonts(b, map) {
   b.font = map(b.font);
+  if (b.glyphs)
+    b.glyphs = b.glyphs.map((g) =>
+      g.font == null ? g : { ...g, font: map(g.font) },
+    );
   if (b.mix)
     b.mix = {
       ...b.mix,
@@ -238,6 +246,7 @@ function openMixer(source, apply, label = "Übernehmen") {
  <div class="mxHead"><h3>Schriften</h3><button class="border" id="mxAdd">${icon("plus")} Schrift</button></div>
  <label for="mxBase">Grundschrift</label>
  <div class="mxFont"><span></span><select id="mxBase">${names}</select></div>
+ <button id="mxLevel" class="border wide" title="Größe der Zusatzschriften an der gemessenen Höhe der Großbuchstaben ausrichten">Buchstabenhöhe angleichen</button>
  <div id="mxRows"></div>
  <label>Immer Grundschrift<input id="mxKeep" type="text" maxlength="512" placeholder="z. B. I oder ÄÖÜ"></label>
  <label class="mxCheck"><input id="mxFold" type="checkbox">Groß- und Kleinbuchstaben koppeln</label>
@@ -402,7 +411,10 @@ function openMixer(source, apply, label = "Übernehmen") {
       hidden: false,
       tailMode: 2,
     };
-    if (b.text !== source.text) delete b.marks;
+    if (b.text !== source.text) {
+      delete b.marks;
+      delete b.glyphs;
+    }
     if (!compare) assignRecipe(b, draft);
     const r = measure(b);
     const margin = Math.max(9, (b.outline || 0) * 2.5);
@@ -465,6 +477,17 @@ function openMixer(source, apply, label = "Übernehmen") {
     if (!del) return;
     draft.mix.rows.splice(+del.dataset.drop, 1);
     sync();
+  };
+  find("#mxLevel").onclick = () => {
+    const height = capHeight({ ...source, font: draft.font });
+    for (const row of draft.mix.rows)
+      row.scale = clamp(
+        Math.round((100 * height) / capHeight({ ...source, font: row.font })),
+        50,
+        200,
+      );
+    sync();
+    msg.textContent = "Versalhöhe angeglichen";
   };
   find("#mxAdd").onclick = () => {
     const font = fontIdsInOrder().find(

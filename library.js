@@ -138,7 +138,10 @@ function validateProject(data) {
       )
         throw Error();
       for (let [k, v] of Object.entries({ ...base, ...b })) {
-        if (k === "mix") {
+        if (k === "glyphs") {
+          if (!validGlyphs(v, b.text, 6 + data.customFonts.length))
+            throw Error();
+        } else if (k === "mix") {
           if (!validMix(v, 6 + data.customFonts.length)) throw Error();
         } else if (k === "cover") {
           if (b.shape !== 4 || !validCover(v)) throw Error();
@@ -303,6 +306,7 @@ function browse() {
         <div id="fontList" aria-label="Schriften"></div>
       </div>
       <div id="settings">
+        <button id="libraryGlyphs" class="border wide">Glyphen ansehen</button>
         <button id="libraryMix" class="border wide">Font-Mixer</button>
         <button id="typeProof" class="border wide">A4-Schriftprobe</button>
         <h3>Schriftprofil &amp; OpenType</h3>
@@ -318,6 +322,11 @@ function browse() {
     </div>`,
   );
   openFontWindow();
+  $("#libraryGlyphs").onclick = () =>
+    openGlyphs(
+      { ...defaults, ...cutFlags(previewCut), font: chosen, text: "" },
+      0,
+    );
   $("#libraryMix").onclick = () => mixSelection(true);
   $("#typeProof").onclick = openTypeProof;
   $("#previewCut").selectedIndex = previewCut;
@@ -545,6 +554,24 @@ function choose(i) {
     "beforebegin",
     '<div id="featureProof"></div>',
   );
+  const ref = item() || defaults;
+  if (i !== ref.font) {
+    const button = document.createElement("button");
+    button.className = "wide border";
+    button.id = "matchHeight";
+    button.textContent = "Höhe an " + fonts[ref.font] + " angleichen";
+    button.title =
+      "Passt die Größenkorrektur im Schriftprofil an. Das betrifft alle Texte mit diesem Profil.";
+    button.onclick = () => {
+      const slider = $("#calibrate [data-profile=scale]");
+      slider.value = Math.round(
+        (p.scale * capHeight(ref)) /
+          capHeight({ font: i, ...cutFlags(previewCut) }),
+      );
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    $("#calibrate .fontSliders").after(button);
+  }
   featureProof();
   $("#collection").onchange = (e) => {
     p.collection = e.target.value.trim();

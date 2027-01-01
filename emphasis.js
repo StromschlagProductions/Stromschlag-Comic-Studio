@@ -68,7 +68,7 @@ function formatText(b, start, end, key, value) {
 }
 // Keep existing formatting attached to its words through typing, pasting and deletion.
 function shiftMarks(b, text, selection) {
-  if (!b.marks || text === b.text) return;
+  if ((!b.marks && !b.glyphs) || text === b.text) return;
   const old = b.text;
   let start = 0,
     tail = 0;
@@ -86,6 +86,8 @@ function shiftMarks(b, text, selection) {
     tail++;
   const end = old.length - tail,
     delta = text.length - old.length;
+  moveGlyphs(b, text, start, end, delta);
+  if (!b.marks) return;
   const inside = b.marks.find(
     (m) =>
       m.start <= start &&
@@ -103,6 +105,10 @@ function shiftMarks(b, text, selection) {
   ]);
 }
 function markedText(b, text, start, svg = false) {
+  if (!svg && b.glyphs) return glyphEditorHTML(b, text, start);
+  return ordinaryText(b, text, start, svg);
+}
+function ordinaryText(b, text, start, svg = false) {
   if (!b.mix && (!b.marks?.length || b.fx)) return esc(text);
   return styledRuns(b, start, start + text.length)
     .map((m) => {
@@ -215,6 +221,7 @@ wordBar.onclick = (e) => {
   if (!button) return;
   e.stopPropagation();
   const [key, v] = button.dataset.act.split(":");
+  if (key === "pickGlyph") return editGlyphs(editorRange()?.[0]);
   if (key === "wordColors") {
     const colors = wordBar.querySelector(".swatches");
     colors.hidden = !colors.hidden;
@@ -249,6 +256,7 @@ function updateWordBar() {
     row(
       btn("bold", "bold", "", active("bold"), "Fett (Strg+B)") +
         btn("italic", "italic", "", active("italic"), "Kursiv (Strg+I)") +
+        btn("pickGlyph", null, "A⁺", "", "Glyphen und Kerning") +
         btn("wordColors", "palette", "", "", "Wortfarbe") +
         btn("clear", "rotate-ccw", "", "", "Hervorhebung entfernen"),
     ) +

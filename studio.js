@@ -513,12 +513,21 @@ function panelUI() {
         btn("font", "plus", "", "border", "Eigene Schrift laden") +
         "</div>" +
         btn("library", "book-open", "Schriften vergleichen", "border") +
+        '<div class="typeTools">' +
+        btn(
+          "pickGlyph",
+          null,
+          "Glyphen &amp; Kerning",
+          "border glyphLaunch",
+          "Glyphen & Kerning",
+        ) +
         btn(
           "mixer",
           "mixIcon",
           b.mix ? esc(mixLabel(b)) + " · Bearbeiten" : "Font-Mixer",
           "border mixLaunch",
         ) +
+        "</div>" +
         row(
           '<div class="step border">' +
             btn("smaller", "minus", "", "", "Kleiner") +
@@ -565,7 +574,7 @@ function panelUI() {
     if (b.fx) body += fxControls(b);
     else
       body +=
-        '<p class="wordTip">Markiere Text direkt auf der Seite, um einzelne Wörter fett, kursiv oder farbig zu setzen.</p>';
+        '<p class="wordTip">Markiere Text für Fett, Kursiv oder Farbe. Mit A⁺ wählst du die Form eines einzelnen Zeichens.</p>';
     if ([0, 1, 3].includes(b.shape))
       body += group(
         row(
@@ -1106,6 +1115,7 @@ function runAction(action) {
     return;
   }
   if (modal.open) modal.close();
+  if (a === "pickGlyph") return editGlyphs();
   if (a === "mixer") return mixSelection();
   if (a === "letterDesk") return openLetterDesk();
   if (a === "bindings") return keyDialog();
@@ -1439,7 +1449,11 @@ document.addEventListener("input", (e) => {
     return;
   }
   if (el === inline) {
-    const rich = !!target.mix || !!target.marks || inline.querySelector("span");
+    const rich =
+      !!target.glyphs ||
+      !!target.mix ||
+      !!target.marks ||
+      inline.querySelector("span");
     updateEditorText(target);
     if (rich && !e.isComposing) normalizeEditor();
   } else

@@ -134,9 +134,23 @@ function layoutText(b, editingText, factor) {
   let { css, lh, size } = typeStyle(b);
   probe.style.cssText =
     "position:fixed;visibility:hidden;white-space:pre;top:0;left:0;" + css;
+  // Resolve each fixed outline once, even when the wrapping algorithm tries
+  // many candidate lines. Reuse measured positions in the final SVG.
+  const pins =
+    b.glyphs && new Map(b.glyphs.map((g) => [g.at, pinnedGlyph(b, g)]));
+  const measured = pins && new Map();
+  function details(s, offset) {
+    const key = offset + "|" + s;
+    if (!measured.has(key))
+      measured.set(key, glyphLine(b, s, offset, measureRun, pins));
+    return measured.get(key);
+  }
   function width(s, offset = 0) {
+    return pins ? details(s, offset).width : measureRun(s, offset);
+  }
+  function measureRun(s, offset) {
     const rich =
-      b.mix || (b.marks?.length && !b.fx) ? markedText(b, s, offset) : null;
+      b.mix || (b.marks?.length && !b.fx) ? ordinaryText(b, s, offset) : null;
     const key = css + (rich == null ? "|plain|" + s : "|rich|" + rich);
     if (!widths.has(key)) {
       if (widths.size > 5000) widths.clear();
@@ -223,7 +237,8 @@ function layoutText(b, editingText, factor) {
     paragraphStart += paragraph.length + 1;
   }
   const lineWidth = (s, i) => width(s, starts[i]);
-  let tw = Math.max(24, ...lines.map(lineWidth)),
+  const lineWidths = lines.map(lineWidth);
+  let tw = Math.max(24, ...lineWidths),
     th = size + (lines.length - 1) * lh;
 
   let h = Math.max(b.minH || 0, th + 2 * pad + (round ? th * 0.19 : 0));
@@ -236,7 +251,21 @@ function layoutText(b, editingText, factor) {
       let f = (Math.abs(j - (lines.length - 1) / 2) * lh + size * 0.7) / h;
       w = Math.max(w, (lineWidth(s, j) + pad) / Math.sqrt(1 - f * f));
     });
-  const r = { x: b.x, y: b.y, w, h, lines, starts, lh, css, tw, size, limit };
+  const r = {
+    x: b.x,
+    y: b.y,
+    w,
+    h,
+    lines,
+    starts,
+    lh,
+    css,
+    tw,
+    size,
+    limit,
+    lineWidths,
+  };
+  if (b.glyphs && !b.fx) r.details = lines.map((s, i) => details(s, starts[i]));
   const result = b.fx && !editingText ? calcFX(b, r, width) : r;
   if (b.shape === 4) {
     result.w *= b.stretchX || 1;
@@ -446,29 +475,44 @@ function letterSVG(
     ["start", "middle", "end"][b.align] +
     '">' +
     lines
-      .map(
-        (s, j) =>
-          (b.erupt && b.shape < 4 && lines.length > 1 && j === lines.length - 1
-            ? '<text stroke="' +
-              esc(b.fill) +
-              '" stroke-width="' +
-              Math.max(size * 0.25, b.outline * 1.6) +
-              '" transform="translate(' +
-              tx +
-              " " +
-              (y + r.h / 2) +
-              ") scale(1.35) translate(" +
-              -tx +
-              " " +
-              (-y - (j - (lines.length - 1) / 2) * lh) +
-              ')" x="'
-            : '<text x="') +
-          tx +
-          '" y="' +
-          (y + (j - (lines.length - 1) / 2) * lh + size * 0.34) +
-          '">' +
-          markedText(b, s, r.starts[j], true) +
-          "</text>",
+      .map((s, j) =>
+        r.details
+          ? detailedLine(
+              b,
+              r.details[j],
+              tx,
+              y + (j - (lines.length - 1) / 2) * lh + size * 0.34,
+              b.erupt &&
+                b.shape < 4 &&
+                lines.length > 1 &&
+                j === lines.length - 1,
+              y + r.h / 2,
+              Math.max(size * 0.25, b.outline * 1.6),
+            )
+          : (b.erupt &&
+            b.shape < 4 &&
+            lines.length > 1 &&
+            j === lines.length - 1
+              ? '<text stroke="' +
+                esc(b.fill) +
+                '" stroke-width="' +
+                Math.max(size * 0.25, b.outline * 1.6) +
+                '" transform="translate(' +
+                tx +
+                " " +
+                (y + r.h / 2) +
+                ") scale(1.35) translate(" +
+                -tx +
+                " " +
+                (-y - (j - (lines.length - 1) / 2) * lh) +
+                ')" x="'
+              : '<text x="') +
+            tx +
+            '" y="' +
+            (y + (j - (lines.length - 1) / 2) * lh + size * 0.34) +
+            '">' +
+            markedText(b, s, r.starts[j], true) +
+            "</text>",
       )
       .join("") +
     "</g>"

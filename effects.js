@@ -181,7 +181,15 @@ function calcFX(b, r, width) {
       const l = f.letters[index] || freshLetter();
       prefix += char;
       const advance = width(prefix, start);
-      const cx = (advance + prev - lineWidth) / 2;
+      const at = start + prefix.length - char.length;
+      const choice = b.glyphs?.find((g) => g.at === at);
+      const pin = choice && pinnedGlyph(b, choice);
+      const cx =
+        (advance +
+          prev -
+          lineWidth +
+          (at > start ? ((choice?.kern || 0) * size) / 1000 : 0)) /
+        2;
 
       const y0 = (rowIndex - (r.lines.length - 1) / 2) * r.lh;
       const rot = (l.turn * Math.PI) / 180,
@@ -211,14 +219,19 @@ function calcFX(b, r, width) {
       const { style, type, font } = glyphFace(
         slots[start + prefix.length - char.length],
       );
-      const glyph = font?.charToGlyph(char);
+      const glyph = pin?.glyph || font?.charToGlyph(char);
       if (
-        glyph?.index &&
-        Array.from(char).length === 1 &&
-        !(style.font < 3 && (b.italic || b.bold))
+        pin ||
+        (glyph?.index &&
+          Array.from(char).length === 1 &&
+          !(style.font < 3 && (b.italic || b.bold)))
       ) {
-        const offset = (-glyph.advanceWidth * type.size) / font.unitsPerEm / 2;
-        const path = glyph.getPath(offset, size * 0.34, type.size);
+        const glyphSize = pin?.size ?? type.size;
+        const offset =
+          (-glyph.advanceWidth * glyphSize) /
+          (pin?.font || font).unitsPerEm /
+          2;
+        const path = glyph.getPath(offset, size * 0.34, glyphSize);
         let d = "";
         for (const cmd of path.commands) {
           d += cmd.type;

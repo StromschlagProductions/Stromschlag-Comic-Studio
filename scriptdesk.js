@@ -226,6 +226,7 @@ function placeCue(index, x, y) {
   if (b) {
     b.text = c.text;
     delete b.marks;
+    delete b.glyphs;
   } else {
     b = makeCue(c, x, y);
     const r = measure(b);

@@ -1,6 +1,13 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "0.9.23",
+    "Glyphen und Kerning",
+    "Markiere einen Buchstaben und wähle A⁺. Vergleiche seine Varianten aus der Schrift und dem Font-Mixer oder suche im gesamten Zeichensatz. Eine fixierte Form gilt nur an dieser Stelle.",
+    "Stelle den Abstand zum vorherigen Zeichen fein ein. Schriftbibliothek und Font-Mixer gleichen auf Wunsch die gemessene Höhe der Großbuchstaben an.",
+    "Im Lettering-Editor, bei der Umbruchauswahl und unter Comic prüfen findest du Hinweise zu Zeilenform, Textmenge und Abständen.",
+  ],
+  [
     "0.9.22",
     "Font-Mixer",
     "Wähle eine Sprechblase und öffne den Font-Mixer. Tippe auf einzelne Buchstaben, um etwa das A und das S aus zwei anderen Schriften zu übernehmen.",
