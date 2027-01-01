@@ -77,7 +77,7 @@ function manualDialog() {
           text(243, 78, "8 mm"),
       ),
       "Halte <b>Umschalt</b> beim Anklicken mehrerer Texte oder aktiviere <b>Mehrfachauswahl</b> und ziehe einen Rahmen über ihre Mittelpunkte. Ab drei Objekten kannst du gleiche Abstände herstellen. Eine Gruppe zählt dabei als Einheit.",
-      "<b>G</b> zeigt das Raster, <b>H</b> Hilfslinien und <b>M</b> aktiviert Einrasten. Alt setzt es vorübergehend aus. Unter <b>Ansicht → Textobjekte verwalten</b> schützt das Schloss vor Bearbeitung. Das Auge wirkt auch auf PDF und PNG. PSD behält ausgeblendete Texte als unsichtbare Ebenen. <b>A</b> versteckt alle Texte nur im Editor.",
+      "<b>G</b> zeigt das Raster, <b>Umschalt + H</b> die Hilfslinien und <b>Umschalt + M</b> aktiviert Einrasten. Halte Alt erst nach dem Anpacken für freie Bewegung. Unter <b>Ansicht → Textobjekte verwalten</b> schützt das Schloss vor Bearbeitung. Das Auge wirkt auch auf PDF und PNG. PSD behält ausgeblendete Texte als unsichtbare Ebenen. <b>A</b> versteckt alle Texte nur im Editor.",
     ],
     [
       "Seiten und Sicherungen",
@@ -112,8 +112,19 @@ function manualDialog() {
       "Für ein kleines Probeheft drucke das Broschüren-PDF auf A4 quer, beidseitig, an der kurzen Kante gewendet. Schalte die Broschürenfunktion des Druckers aus. Das Studio hat die Seiten schon sortiert. Falte die Bögen zusammen in der Mitte.",
     ],
     [
+      "Arbeitsbereiche und Formatpinsel",
+      "",
+      "Unter <b>Ansicht → Arbeitsbereiche</b> wählst du Lettering, Zeichnen oder Layout. Speichere deine aktuelle Anordnung unter einem eigenen Namen. Dort lassen sich auch die Schnellwerkzeuge nach dem Verschieben und die erklärenden Werkzeugtipps anpassen. Die Einstellungen bleiben in diesem Browser.",
+      "Klicke mit der rechten Maustaste auf eine Blase oder halte in der Auswahl den Finger kurz darauf. Wähle <b>Formatpinsel</b> und entscheide, ob du Schrift, Blase und Kontur oder den Schweif übernehmen möchtest. Tippe auf weitere Blasen und beende den Vorgang mit <b>Fertig</b> oder <b>Esc</b>. Text und Position bleiben am Ziel erhalten.",
+    ],
+    [
       "Tastenkürzel",
       "",
+      "Unter <b>Werkzeuge → Tastaturbefehle</b> suchst du einen Befehl, klickst rechts auf das Kürzel und drückst deine Kombination. Mit dem Kreuz löst du eine Belegung. Mit <b>Übernehmen</b> speicherst du sie in diesem Browser. Über Exportieren und Importieren kannst du sie auf andere Geräte übertragen.",
+      "Standardbelegung auf der Arbeitsfläche · <b>V</b> Auswahl · <b>S</b> Sprechblase · <b>C</b> Caption · <b>T</b> Text · <b>F2</b> ausgewählten Text bearbeiten · <b>B</b> Pinsel · <b>E</b> Radierer · <b>I</b> Pipette · <b>M</b> Rechteckauswahl für Zeichnungen.",
+      "<b>H</b> Hand · <b>Leertaste</b> halten und ziehen zum Verschieben der Ansicht · <b>Z</b> Lupe, mit Alt verkleinern · <b>Tab</b> Leisten ein- oder ausblenden.",
+      "<b>Alt</b> schon beim Anpacken und Ziehen kopiert ein Textobjekt. <b>Umschalt</b> beim Ziehen beschränkt die Bewegung auf eine Achse. Mit <b>Umschalt + T</b> kannst du Änderungen an den Griffen mit Enter bestätigen oder mit Esc verwerfen.",
+      "<b>Alt + ← / →</b> ändert die Laufweite, <b>Alt + ↑ / ↓</b> den Zeilenabstand. <b>Strg + Umschalt + Punkt / Komma</b> ändert die Schriftgröße um einen halben Punkt.",
       "<b>Strg + S</b> Projekt speichern · <b>Strg + Umschalt + S</b> Archiv · <b>Strg + Z</b> Rückgängig · <b>Strg + Umschalt + Z</b> Wiederholen",
       "<b>Strg + A</b> alle bearbeitbaren Texte · <b>Strg + G</b> gruppieren · <b>Strg + Umschalt + G</b> Gruppe lösen · <b>Strg + D</b> duplizieren · <b>Strg + C / X / V</b> kopieren, ausschneiden, einfügen.",
       "Auf dem Mac geht auch die Befehlstaste. Objektkürzel gelten außerhalb der Texteingabe. Die Zwischenablage für Comic-Objekte gilt innerhalb des aktuellen Tabs. <b>Esc</b> beendet die aktuelle Aktion. <b>F1</b> öffnet dieses Handbuch.",

@@ -749,6 +749,7 @@ function setupChrome() {
       ["export", "Exportieren"],
     ],
     Bearbeiten: [
+      ["format", "Formatpinsel"],
       ["undo", "Rückgängig"],
       ["redo", "Wiederholen"],
       ["multiPick", "Mehrfachauswahl"],
@@ -761,11 +762,13 @@ function setupChrome() {
       ["pageOptions", "Seiten verwalten"],
     ],
     Ansicht: [
+      ["desks", "Arbeitsbereiche …"],
+      ["focus", "Leisten aus-/einblenden"],
       ["objectManager", "Textobjekte verwalten"],
-      ["artwork", "Nur Artwork (A)"],
-      ["letterFocus", "Lettering-Modus (L)"],
+      ["artwork", "Nur Artwork"],
+      ["letterFocus", "Lettering-Modus"],
       ["reference", "Referenzfenster"],
-      ["reader", "Lesemodus (R)"],
+      ["reader", "Lesemodus"],
       ["guides", "Raster & Hilfslinien"],
       ["pageOptions", "Seitenleiste ein-/ausblenden"],
       ["toggle", "Eigenschaften ein-/ausblenden"],
@@ -774,6 +777,8 @@ function setupChrome() {
       ["out", "Verkleinern"],
     ],
     Werkzeuge: [
+      ["bindings", "Tastaturbefehle …"],
+      ["magnify", "Lupe"],
       ["tool:" + artMode, "Raster & Aktionslinien"],
       ["storyboard", "Storyboard"],
       ["library", "Schriftbibliothek"],
@@ -782,7 +787,8 @@ function setupChrome() {
         .map((t) => ["tool:" + t, t]),
     ],
     Hilfe: [
-      ["manual", "Handbuch (F1)"],
+      ["bindings", "Tastaturbefehle …"],
+      ["manual", "Handbuch"],
       ["tool:Hilfe", "Bedienung"],
       ["news", "Was ist neu?"],
       ["website"],
@@ -808,10 +814,6 @@ function setupChrome() {
     },
     true,
   );
-  $("#menus").insertAdjacentHTML(
-    "afterend",
-    btn("storyboard", "panels-top-left", "Storyboard", "storyLaunch"),
-  );
   $("#quick").innerHTML =
     btn("new", "file-plus", "", "", "Neues Projekt") +
     btn("open", "folder-open", "", "", "Öffnen") +
@@ -821,7 +823,7 @@ function setupChrome() {
     icon("files") + "<span>Seiten</span>" + icon("chevron-down");
   $("#more").innerHTML =
     btn("library", "book-open", "Schriften") +
-    btn("toggle", "settings-2", "", "", "Eigenschaften");
+    btn("storyboard", "panels-top-left", "Storyboard", "storyLaunch");
   $("#scale").onchange = (e) => setScale(e.target.value);
 }
 // Read the advertised feature records of raw SFNT fonts. Shaping stays with the browser.

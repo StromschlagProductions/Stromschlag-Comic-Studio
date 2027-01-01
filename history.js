@@ -1,6 +1,14 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "0.9.20",
+    "Tastatur, Formatpinsel und Arbeitsbereiche",
+    "Storyboard steht jetzt zwischen Schriften und Exportieren. Der Pfeil am Rand und das Menü Ansicht steuern die Eigenschaften.",
+    "Unter Werkzeuge → Tastaturbefehle kannst du Kürzel suchen, ändern und übertragen. H wählt die Hand, M die Rechteckauswahl. Hilfslinien und Einrasten liegen auf Umschalt+H und Umschalt+M.",
+    "Rechtsklick oder langes Antippen öffnet die Aktionen zum Objekt. Mit dem Formatpinsel überträgst du Schrift, Blase und Schweif auf weitere Dialoge.",
+    "Unter Ansicht → Arbeitsbereiche speicherst du deine Anordnung und passt die Schnellwerkzeuge an. Tab blendet auf der Arbeitsfläche die Leisten aus und wieder ein.",
+  ],
+  [
     "0.9.19",
     "Blitz-Bleistift als App-Symbol",
     "Wenn du Comic Studio zum Home-Bildschirm hinzufügst, erhält die Verknüpfung das Logo mit dem goldenen Ring. Falls du noch ein S siehst, lege die Verknüpfung neu an.",

@@ -238,11 +238,32 @@ function installGestures(view) {
     }
     action = null;
   }
+  let holdTimer;
+  function stopHold() {
+    clearTimeout(holdTimer);
+  }
+  function holdContext(e) {
+    stopHold();
+    if (
+      !["Auswahl", "Bilder"].includes(mode) ||
+      formatSource ||
+      masking ||
+      !inline.hidden
+    )
+      return;
+    holdTimer = setTimeout(() => {
+      if (touches.size !== 1 || action?.down !== e || action.started || drag)
+        return;
+      action = null;
+      openObjectMenu(e);
+    }, 550);
+  }
   const modifiers = new Set();
   const corner = (e) =>
     e.target === canvas &&
     textGrip(item(), boxes[selected], ...point(e))?.kind === "resize";
   function clear() {
+    stopHold();
     modifiers.clear();
     heldTextFinger = false;
     cancelAnimationFrame(frame);
@@ -254,6 +275,7 @@ function installGestures(view) {
     navigating = false;
   }
   function beginEdit() {
+    stopHold();
     action.started = true;
     canvas.onpointerdown(action.down);
     if (drag?.textTransform) drag.secondFinger = !!modifiers.size;
@@ -261,6 +283,7 @@ function installGestures(view) {
   view.addEventListener(
     "pointerdown",
     (e) => {
+      stopHold();
       if (e.pointerType !== "touch") {
         if (touches.size === 1 && corner(e) && !action?.started) {
           modifiers.add(touches.keys().next().value);
@@ -320,6 +343,7 @@ function installGestures(view) {
             past: past.slice(),
             future,
           };
+        if (!navigating) holdContext(e);
       }
       if (navigating) rebase();
     },
@@ -350,6 +374,7 @@ function installGestures(view) {
     true,
   );
   function finish(e) {
+    stopHold();
     if (modifiers.delete(e.pointerId)) {
       heldTextFinger = !!modifiers.size;
       if (drag?.textTransform) drag.secondFinger = !!modifiers.size;

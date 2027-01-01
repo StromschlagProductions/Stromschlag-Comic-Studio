@@ -1036,7 +1036,7 @@ dialog.storyWindow[open], dialog.library[open] {
 .collapsed aside {
   display: none;
 }
-@media (max-width: 1320px) {
+@media (max-width: 1510px) {
   header .actions.enlarged #quick {display: none;}
 }
 @media (max-width: 1250px) {
@@ -2744,9 +2744,7 @@ dialog:has(#panelExport) {
 }
 
 /* Storyboard shares the movable library shell, with its own responsive panes. */
-.storyLaunch {margin-right:auto;min-height:28px;font-size:13px;font-weight:600;gap:5px;color:var(--accent)}
-.storyLaunch svg {width:15px;height:15px}
-@media(max-width:540px){.storyLaunch {font-size:0;gap:0;min-width:28px}}
+
 .storyWindow::backdrop {background:#0b0c1166}
 .storyWindow.maximized {border-radius:0}
 .storyWindow .fontTitle .border {margin-left:auto}
@@ -2928,3 +2926,85 @@ dialog:has(.stackChoices){width:min(1040px,97vw);max-height:90dvh;overflow:auto}
 .stackChoices svg{width:100%;height:clamp(155px,24vh,240px);background:#aeb6bf;border-radius:10px;padding:6px}
 @media print{dialog.typeProof,dialog::backdrop{display:none!important}.typeSheet svg{display:block}}
 .typeSheet>svg {display:block;width:100%;height:100%}
+/* Header, keyboard editor and optional controls on the canvas. */
+#title {min-width:0}
+#more button {white-space:nowrap;min-height:42px}
+#menus details div {max-height:calc(94dvh / var(--ui));overflow:auto;width:min(330px,90vw);z-index:11000}
+#menus details button {font-size:14px;min-height:33px;text-align:left}
+#menus [data-hot]:not([data-hot=""])::after {content:attr(data-hot);margin-left:auto;color:#c3ceda;font-size:12px;white-space:nowrap}
+@media(max-width:1260px){
+ header .actions {zoom:min(var(--ui),1.1)}
+ .actions i {margin-inline:4px}
+}
+@media(max-width:1080px){
+ .actions i,#export span {display:none}
+}
+@media(max-width:980px){
+ #more button:first-of-type {display:flex}
+}
+@media(max-width:920px){
+ #more button {font-size:0;gap:0}
+}
+@media(max-width:740px){
+ header .actions {zoom:1}
+ header #more {display:flex}
+ #menus details div {position:fixed;left:6px;top:34px;max-height:calc(100dvh - 42px)}
+}
+@media(max-width:600px){
+ header .actions {gap:0}
+ header .actions button {padding-inline:6px}
+ header .brand img {width:36px;height:36px}
+ #stripToggle span {display:none}
+}
+@media(max-width:460px){
+ #quick,header #undo,header #redo {display:none}
+ #title {max-width:22%;font-size:13px;padding:2px;gap:2px}
+ #title svg{display:none}
+}
+dialog:has(#keyEditor),dialog:has(#deskEditor),dialog:has(#formatEditor){width:min(720px,94vw);max-height:90dvh;overflow:auto;padding:22px}
+dialog:has(#formatEditor){width:min(450px,94vw)}
+#keyEditor{display:grid;grid-template-rows:auto auto minmax(110px,1fr) auto;gap:11px;max-height:calc(88dvh / var(--ui) - 100px)}
+.keyActions,#deskEditor form{display:flex;flex-wrap:wrap;gap:6px}
+.keyActions button.border,#deskEditor form button{width:auto}
+.keyActions input[type=search],#deskEditor form input{flex:1 0 165px;min-width:0}
+#keyEditor p,#deskEditor p,#formatEditor p{font-size:14px;margin:6px 0;line-height:1.55}
+.keyList,#savedDesks{overflow:auto;overscroll-behavior:contain}
+.keyList{border:1px solid #49515b;border-radius:9px}
+.keyList h3{margin:0;padding:9px 14px;font-size:14px;background:#303846;color:var(--accent);position:sticky;top:0;z-index:1}
+.binding{display:grid;grid-template-columns:1fr minmax(130px,32%) 36px;gap:6px;align-items:center;padding:6px 12px;border-top:1px solid #363e4b;font-size:15px}
+.binding button{overflow-wrap:anywhere;min-width:0;min-height:34px;justify-content:center;font-size:14px}
+.binding .on{background:var(--accent);color:#191d23}
+#savedDesks{max-height:200px;margin-bottom:12px}
+#savedDesks .row{border-bottom:1px solid #47515c;overflow-wrap:anywhere}
+#savedDesks button:first-child{flex:1;text-align:left}
+.deskPresets,.quickOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(184px,100%),1fr));gap:8px;margin:12px 0}
+.deskPresets button{display:grid;text-align:left;align-content:start;gap:8px;padding:14px;min-height:116px}
+.deskPresets svg{color:var(--accent)}
+.deskPresets span{font-size:13px;color:#c4cbd7;line-height:1.4}
+#deskEditor label,#formatEditor label{display:flex;gap:9px;justify-content:start;cursor:pointer;min-height:38px;font-size:15px;align-items:center}
+#deskEditor input[type=checkbox],#formatEditor input{width:18px;height:18px;margin:0;flex:none}
+#deskEditor details{padding:9px 0 9px 27px;color:var(--accent)}
+#deskEditor details label{color:var(--ink)}
+#objectPopup,#studioTip,.modeBar,#leaveFocus{position:fixed;z-index:12000;background:#272e38;color:var(--ink);border:1px solid #505969;border-radius:11px;box-shadow:0 6px 24px #0006}
+#objectPopup:not([hidden]),.modeBar:not([hidden]){display:flex;align-items:center;gap:3px;padding:4px;max-width:calc(100vw - 12px)}
+#objectPopup button {height:37px;min-width:36px;justify-content:center;padding:7px;gap:12px;border-radius:7px;font-size:14px;white-space:nowrap}
+#objectPopup .on,#objectPopup button:hover,.modeBar button:hover{background:#465262;color:var(--accent)}
+#objectPopup .on,#objectPopup [data-local=format]{color:var(--accent)}
+#objectPopup [data-local=delete]{color:#ff9797}
+#objectPopup.quickBar{overflow-x:auto}
+#objectPopup.quickBar button{flex:none}
+#objectPopup.localMenu{flex-direction:column;max-height:min(630px,85dvh);width:260px;overflow:auto;overscroll-behavior:contain}
+#objectPopup.localMenu button{width:100%;justify-content:space-between;flex:none;padding-inline:11px}
+#studioTip{max-width:min(270px,90vw);padding:11px;font-size:14px;line-height:1.45;pointer-events:none;z-index:13000}
+#studioTip div{margin-top:5px;color:#ccd4df}
+#studioTip kbd,#objectPopup kbd{font:600 12px DM,sans-serif;color:var(--accent);margin-left:10px}
+.modeBar:not([hidden]){top:12px;left:50%;transform:translateX(-50%);padding-left:12px;font-size:14px;white-space:nowrap;width:max-content}
+.modeBar button:last-child{color:var(--accent)}
+canvas.paintingStyle{cursor:copy!important}
+canvas.handKey{cursor:grab!important}
+body.focusCanvas :is(#menubar,header,#pageStrip,nav,#inkDock,#bottom,aside,#sideDivider,footer,#refPanel,#fadeBar){display:none!important}
+body.focusCanvas main{display:block!important;height:100dvh!important}
+body.focusCanvas main>section{position:fixed;inset:0}
+body.focusCanvas #view{inset:0}
+#leaveFocus{right:12px;top:12px;opacity:.8}
+#leaveFocus[hidden]{display:none}

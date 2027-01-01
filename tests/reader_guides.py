@@ -41,15 +41,19 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     # Match the centre of another balloon or the exact panel inset with the upper edge.
     assert ev('alignPoint({},179,1257,1,false,[20,10])[1]===1255')
     assert ev('Math.abs(alignPoint({},310,68,1,false,[20,10])[1]-(34+5/mmUnit+10))<0.001')
+    p.mouse.move(*coords(500,400))
+    p.mouse.down()
     p.keyboard.down('Alt')
-    drag(500,400,506,394)
+    p.mouse.move(*coords(506,394),steps=5)
+    p.mouse.up()
     p.keyboard.up('Alt')
+    assert ev('pg().items.length===3')
     assert ev('item().x>502 && item().y<399')
     p.keyboard.press('g')
-    p.keyboard.press('h')
-    p.keyboard.press('m')
+    p.keyboard.press('Shift+h')
+    p.keyboard.press('Shift+m')
     assert not p.locator('[data-alignment]').count()
-    p.keyboard.press('h')
+    p.keyboard.press('Shift+h')
     with p.expect_download() as download:
         ev('exportProject()')
     file=Path(tmp)/'guides.comic'

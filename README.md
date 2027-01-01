@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 0.9.19
+# Stromschlag Comic Studio 0.9.20
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -15,6 +15,16 @@ Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3
 - Browserdruck mit SVG für Lettering und Rahmen über gerastertem Artwork. Die Arbeitsfläche verwendet 1000 Einheiten pro 210 mm. Die ursprünglichen Bilddateien bleiben in der Projektdatei erhalten.
 
 Die Lizenzen für Selawik, DM Sans, Comic Neue, Bangers und Lucide liegen in assets. Die Beispielillustration wurde mit KI erzeugt.
+
+## Arbeitsfläche und Tastatur
+
+- **Werkzeuge → Tastaturbefehle** zeigt die Standardbelegung. Befehl suchen, Kürzel anklicken und Tasten drücken. Bei einem Konflikt die bisherige Belegung mit dem Kreuz lösen. **Übernehmen** speichert im Browser. Über Exportieren und Importieren lässt sich die Belegung als JSON übertragen. Am Mac funktioniert auch ⌘ für Strg.
+- **V** wählt aus, **S** erstellt eine Blase, **C** eine Caption und **T** freien Text. **F2** bearbeitet den ausgewählten Text. **B** wählt den Pinsel, **E** den Radierer, **I** die Pipette und **M** die Rechteckauswahl zum Zeichnen. **D** setzt Schwarz und Weiß, **X** tauscht die beiden Farben.
+- **H** oder die gehaltene Leertaste verschiebt die Ansicht. **Z** und Klick vergrößern, Alt-Klick verkleinert. **Tab** blendet auf der Arbeitsfläche die Leisten aus und wieder ein.
+- Pfeiltasten verschieben die Auswahl, mit Umschalt in Zehnerschritten. **Alt beim Anpacken** zieht eine Kopie des Textobjekts oder der Gruppe auf. Umschalt beim Ziehen beschränkt die Bewegung auf eine Achse. **Umschalt+T** startet das Transformieren über die vorhandenen Griffe. Mit Enter übernehmen oder mit Esc verwerfen.
+- **Alt+←/→** ändert die Laufweite, **Alt+↑/↓** den Zeilenabstand. **Strg+Umschalt+Punkt/Komma** ändert die Schriftgröße um einen halben Punkt. Diese Kürzel wirken auch beim Tippen auf das ganze Textobjekt.
+- **Rechtsklick** oder langes Antippen in der Auswahl öffnet die passenden Aktionen für Text oder Panel. Über den **Formatpinsel** Schrift, Blasengestaltung und Schweif einzeln wählen, dann weitere passende Ziele antippen. **Fertig** oder **Esc** beendet den Pinsel.
+- **Ansicht → Arbeitsbereiche** bietet Lettering, Layout und Zeichnen. Die aktuelle Anordnung mit Leisten, Werkzeug, Größen und Hilfslinieneinstellungen unter einem Namen speichern. Hier lassen sich auch die Schnellwerkzeuge am Objekt und die Werkzeugtipps anpassen. Arbeitsbereiche und Tastenbelegungen bleiben lokal im Browser.
 
 ## Dialoge setzen
 
@@ -81,10 +91,10 @@ Zum Weiterlesen gibt es Anwendungsbeispiele für [Rasterfolien](https://help.cli
 Unter **Raster** unten links oder **Ansicht → Raster & Hilfslinien** die Hilfen einzeln aktivieren. Außerhalb von Textfeldern stehen folgende Tastenkürzel zur Verfügung.
 
 - **G** zeigt ein Gitter mit einstellbarem Abstand zwischen 2 und 50 mm.
-- **H** zeigt die Seiten- und Panelmitten, Innenränder sowie eigene horizontale und vertikale Linien. Bei schrägen Panels beziehen sich Mitte und Innenrand auf das umschließende Rechteck. Die Linien enden an der Panelform.
-- **M** lässt Sprechblasen und Schriftzüge an Mittelpunkten, Kanten, Innenrändern, anderen Textobjekten sowie sichtbaren Hilfslinien und Rasterpunkten einrasten. Pink markiert das jeweilige Ziel. Halte beim Ziehen **Alt** für freie Bewegung.
+- **Umschalt+H** zeigt die Seiten- und Panelmitten, Innenränder sowie eigene horizontale und vertikale Linien. Bei schrägen Panels beziehen sich Mitte und Innenrand auf das umschließende Rechteck. Die Linien enden an der Panelform.
+- **Umschalt+M** lässt Sprechblasen und Schriftzüge an Mittelpunkten, Kanten, Innenrändern, anderen Textobjekten sowie sichtbaren Hilfslinien und Rasterpunkten einrasten. Pink markiert das jeweilige Ziel. Drücke **Alt** erst nach dem Anpacken für freie Bewegung.
 
-Mit **M** erkennt das Studio beim Verschieben einer Blase, eines Textobjekts oder einer Auswahl gleiche Lücken zwischen benachbarten Objekten in derselben Reihe oder Spalte. Zwei pinke Maßlinien zeigen den Abstand in Millimetern an. Bei drei oder mehr markierten Objekten unter **Gleiche Abstände** horizontal oder vertikal verteilen. Eine Gruppe zählt als Einheit. Die beiden äußeren Objekte bleiben an Ort und Stelle. Gemessen wird zwischen den umschließenden Rechtecken ohne Schweife.
+Mit **Umschalt+M** erkennt das Studio beim Verschieben einer Blase, eines Textobjekts oder einer Auswahl gleiche Lücken zwischen benachbarten Objekten in derselben Reihe oder Spalte. Zwei pinke Maßlinien zeigen den Abstand in Millimetern an. Bei drei oder mehr markierten Objekten unter **Gleiche Abstände** horizontal oder vertikal verteilen. Eine Gruppe zählt als Einheit. Die beiden äußeren Objekte bleiben an Ort und Stelle. Gemessen wird zwischen den umschließenden Rechtecken ohne Schweife.
 
 Beim Ziehen einer Schweifspitze oder des Kurvengriffs zeigt eine gestrichelte Verlängerung die Zielrichtung. Als Orientierung empfiehlt [Blambot](https://blambot.com/pages/comic-book-grammar-tradition), den Schweif auf den Mund auszurichten und etwa auf halbem Weg dorthin enden zu lassen. Bei einer Gedankenblase ist der Kopf das Ziel.
 

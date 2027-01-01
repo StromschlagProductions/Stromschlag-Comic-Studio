@@ -201,6 +201,19 @@ function pasteObjects(clip) {
   let [dx, dy] = boundedDelta(copies, shift, shift);
   if (shift && dx === 0 && dy === 0)
     [dx, dy] = boundedDelta(copies, -shift, -shift);
+  copyForPaste(clip, dx, dy, copies);
+  save();
+  selectTool("Auswahl");
+  const first = pg().items.length;
+  pg().items.push(...copies);
+  cleanGroups();
+  setObjectSelection(copies.map((_, i) => first + i));
+  clip.page = page;
+  clip.book = currentBook?.id;
+  clip.copies = repeat;
+  ui();
+}
+function copyForPaste(clip, dx, dy, copies = structuredClone(clip.items)) {
   const ids = new Map(),
     groups = new Map();
   for (const b of copies) {
@@ -217,16 +230,7 @@ function pasteObjects(clip) {
     if (clip.sourceBook !== currentBook.id) delete b.cue;
     translateObject(b, b, dx, dy);
   }
-  save();
-  selectTool("Auswahl");
-  const first = pg().items.length;
-  pg().items.push(...copies);
-  cleanGroups();
-  setObjectSelection(copies.map((_, i) => first + i));
-  clip.page = page;
-  clip.book = currentBook?.id;
-  clip.copies = repeat;
-  ui();
+  return copies;
 }
 function objectAction(a, v) {
   const indices = selectionIndices();
@@ -306,28 +310,6 @@ function objectAction(a, v) {
       ui();
     }
   } else return false;
-  return true;
-}
-function objectShortcut(e) {
-  if (drag || e.altKey || !(e.ctrlKey || e.metaKey)) return false;
-  const key = e.key.toLowerCase();
-  const action = {
-    a: "selectObjects",
-    c: "copyObjects",
-    x: "cutObjects",
-    v: "pasteObjects",
-    d: "duplicate",
-    g: e.shiftKey ? "ungroupObjects" : "groupObjects",
-  }[key];
-  if (
-    !action ||
-    (e.shiftKey && key !== "g") ||
-    (key === "v" && !objectClipboard)
-  )
-    return false;
-  if (!item() && !["v", "a"].includes(key)) return false;
-  e.preventDefault();
-  if (!e.repeat) objectAction(action);
   return true;
 }
 icons.clipboard = [

@@ -42,6 +42,7 @@ function guideDialog() {
     (prefs[key] ? "checked" : "") +
     ">" +
     title +
+    (labelFor(key) ? " (" + labelFor(key) + ")" : "") +
     "</label>";
   const field = (key, min, max, title) =>
     "<label>" +
@@ -58,10 +59,10 @@ function guideDialog() {
   dialog(
     "Raster & Hilfslinien",
     `<div id="alignment">
-    <div class="guideOptions">${toggle("grid", "Raster (G)")}${field("step", 2, 50, "Abstand in mm")}
-    ${toggle("show", "Hilfslinien (H)")}${field("inset", 0, 30, "Innenrand in mm")}
-    ${toggle("snap", "Einrasten (M)")}${toggle("lock", "Linien sperren")}</div>
-    <p>Ziehe Schrift oder Sprechblasen an die Seiten- und Panelmitte, Ränder oder andere Texte. Beim Einrasten zeigen pinke Maßlinien gleiche Abstände zwischen drei Objekten. Alt setzt das Einrasten kurz aus.</p>
+    <div class="guideOptions">${toggle("grid", "Raster")}${field("step", 2, 50, "Abstand in mm")}
+    ${toggle("show", "Hilfslinien")}${field("inset", 0, 30, "Innenrand in mm")}
+    ${toggle("snap", "Einrasten")}${toggle("lock", "Linien sperren")}</div>
+    <p>Ziehe Schrift oder Sprechblasen an die Seiten- und Panelmitte, Ränder oder andere Texte. Beim Einrasten zeigen pinke Maßlinien gleiche Abstände zwischen drei Objekten. Drücke Alt erst während des Ziehens, um das Einrasten auszusetzen.</p>
     <h3>Eigene Linien · Seite ${page + 1}</h3>
     <form id="newGuide"><select aria-label="Richtung" id="guideAxis"><option value="0">Vertikal</option><option value="1">Horizontal</option></select>
     <input id="guidePosition" type="number" aria-label="Position in Millimetern" min="0" max="210" step="any" value="105" required>

@@ -63,7 +63,7 @@ function layoutDocks() {
   toggle.setAttribute("aria-label", label);
   toggle.setAttribute("aria-expanded", open);
   toggle.innerHTML = icon(open ? "chevron-right" : "chevron-left");
-  $("#more [data-act=toggle]").setAttribute("aria-expanded", open);
+  $("#menus [data-act=toggle]").setAttribute("aria-expanded", open);
 }
 function saveDocks() {
   try {

@@ -33,7 +33,7 @@ with sync_playwright() as pw:
     toggle.uncheck()
     assert p.locator('#padding').is_visible()
     ev('delete item().lettering; delete item().marginPct; panelUI()')
-    p.locator("aside summary").first.click()
+    assert toggle.is_visible()  # The inspector remembers the open section.
     toggle.check()
     p.locator('#marginPct').press('Home')
     assert ev('item().marginPct===30')
