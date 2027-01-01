@@ -1,10 +1,25 @@
 // Findings are suggestions. There is no automatic edit or export veto.
 function fontFindings(b) {
   const result = new Set();
-  for (const g of b.glyphs || [])
-    if (g.font != null && !pinnedGlyph(b, g))
+  const pinned = new Set();
+  for (const g of b.glyphs || []) {
+    if (g.font == null) continue;
+    if (!pinnedGlyph(b, g))
       result.add("Fixierte Glyphe fehlt · " + fonts[g.font] + " · " + g.char);
+    else {
+      // The pinned outline replaces this entire grapheme, not the underlying text.
+      for (let i = 0; i < g.char.length; i++) pinned.add(g.at + i);
+    }
+  }
   for (const run of styledRuns(b, 0, b.text.length)) {
+    const chars = new Set();
+    let at = run.start;
+    for (const ch of b.text.slice(run.start, run.end)) {
+      if (!pinned.has(at) && !/[\s\u200b-\u200f\ufe0e\ufe0f]/u.test(ch))
+        chars.add(ch);
+      at += ch.length;
+    }
+    if (!chars.size) continue;
     const style = mixFace({ ...b, ...run }, run.row),
       name = fonts[style.font];
     if (style.font >= 3 && style.font < 6) {
@@ -26,13 +41,7 @@ function fontFindings(b) {
       else result.add(name + " · Zeichenvorrat manuell prüfen");
       continue;
     }
-    const missed = [
-      ...new Set(
-        Array.from(b.text.slice(run.start, run.end)).filter(
-          (ch) => !/[\s\u200b-\u200f\ufe0f]/u.test(ch) && !font.hasChar(ch),
-        ),
-      ),
-    ];
+    const missed = [...chars].filter((ch) => !hasMappedGlyph(font, ch));
     if (missed.length)
       result.add(
         name +

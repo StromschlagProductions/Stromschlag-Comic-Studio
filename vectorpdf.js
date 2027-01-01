@@ -158,7 +158,7 @@ function exportPaths(index) {
           );
         let j = 0;
         for (const char of el.textContent) {
-          if (!font.hasChar(char) || char.length > 1)
+          if (!hasMappedGlyph(font, char) || char.length > 1)
             throw Error("Zeichen benötigt Browserdruck");
           const p = el.getStartPositionOfChar(j++);
           d += font

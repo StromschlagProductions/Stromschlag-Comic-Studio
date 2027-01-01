@@ -1,6 +1,12 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "1.0.1",
+    "Fehlende Zeichen erkennen",
+    "Datei → Comic prüfen nennt die Schrift und die Zeichen, die darin möglicherweise fehlen. Eine mit A⁺ zugewiesene Ersatzform wird berücksichtigt.",
+    "Beim Vektor-PDF und beim Buchrückentitel werden fehlende Zeichen jetzt erkannt, bevor ein Platzhalter gedruckt wird.",
+  ],
+  [
     "1.0",
     "Stromschlag Comic Studio 1.0",
     "Von der ersten Skizze bis zum fertigen Heft kannst du Panels gestalten, Bilder einsetzen, in Ebenen zeichnen und Dialoge mit eigenen Comic-Schriften setzen. Unter Hilfe findest du einen kurzen Einstieg und das durchsuchbare Handbuch.",

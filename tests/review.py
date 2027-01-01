@@ -23,6 +23,17 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     def at(x,y):
         r=p.locator('#paper').bounding_box()
         return r['x']+x*r['width']/1000,r['y']+y*r['width']/1000
+    p.wait_for_function('fxFonts.size >= 3')
+    # Comic Neue, like Permanent Marker, maps the heart to .notdef (glyph 0).
+    assert ev('''() => {
+        const b=balloon(300,300,"A ♥♥",{font:0});
+        const expected="Comic Neue · möglicherweise fehlende Zeichen ♥";
+        const pin={at:2,char:"♥",font:2,cut:0,kern:0,id:fxFonts.get(2).charToGlyphIndex("A")};
+        return fontFindings(b).join()===expected &&
+            fontFindings({...b,glyphs:[pin]}).join()===expected &&
+            !fontFindings({...b,text:"A ♥",glyphs:[pin]}).length &&
+            !fontFindings({...b,text:"A \\nB\\u200d\\ufe0f"}).length;
+    }''')
     key('F1')
     p.fill('#bookHelp input','CMYK')
     assert p.locator('#bookHelp article').inner_text().find('CMYK')>=0
@@ -48,7 +59,7 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
         doc.pages.push({...blank(),items:[
             balloon(200,350,"Test",{tx:600,ty:650}),
             balloon(500,350,"Test",{tx:160,ty:650}),
-            balloon(200,360,"Test"),balloon(10,30,"Test")
+            balloon(200,360,"Test"),balloon(10,30,"Test ♥",{font:0})
         ]});
         draw();
     }''')
@@ -57,8 +68,18 @@ with sync_playwright() as pw, TemporaryDirectory() as tmp:
     review=p.inner_text('#reviewList')
     for word in ('kreuzen','Überlappung','leer','Textbeschnitt'):
         assert word in review,review
+    assert 'Comic Neue · möglicherweise fehlende Zeichen ♥' in review,review
     p.locator('#reviewList button').filter(has_text='kreuzen').first.click()
     assert ev('page===1 && selected===1')
+    assert ev("""() => {
+        function rejected(fn, message) {
+            try { fn(); } catch (e) { return e.message.includes(message); }
+            return false;
+        }
+        return rejected(()=>exportPaths(1),"Zeichen benötigt Browserdruck") &&
+            rejected(()=>typePath("A ♥",12),"Rückentitel") &&
+            typePath("ABC",12).length > 0;
+    }""")
     key('Control+Shift+s')
     with p.expect_download() as save:p.click('[data-act=archiveDownload]')
     file=Path(tmp)/'archive.comic'

@@ -351,7 +351,7 @@ function folio(o, i) {
 }
 function typePath(text, size) {
   const font = fxFonts.get(2);
-  if (!font || Array.from(text).some((ch) => !font.hasChar(ch)))
+  if (!font || Array.from(text).some((ch) => !hasMappedGlyph(font, ch)))
     throw Error("Rückentitel enthält nicht unterstützte Zeichen.");
   const width = font.getAdvanceWidth(text, size);
   return font.getPath(text, -width / 2, size * 0.34, size).toPathData(4);

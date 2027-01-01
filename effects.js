@@ -58,6 +58,10 @@ async function loadOutlineFonts() {
     }),
   );
 }
+// opentype.js hasChar also accepts glyph 0, the .notdef placeholder.
+function hasMappedGlyph(font, char) {
+  return font.charToGlyphIndex(char) > 0;
+}
 function outlineFont(b) {
   if (b.font < 6) return fxFonts.get(b.font);
   const f = facesOf(customFonts[b.font - 6]).find(
