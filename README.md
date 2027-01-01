@@ -1,4 +1,4 @@
-# Stromschlag Comic Studio 1.1
+# Stromschlag Comic Studio 1.1.1
 
 Browser-App für Comicseiten im DIN-A4-Hochformat. Im Projektordner mit `python3 -m http.server 3000` starten. Die statischen Dateien im Hauptverzeichnis laufen auch auf GitHub Pages.
 
@@ -172,7 +172,9 @@ Wähle **Comic-Tusche → Stift einstellen** und zeichne im Testfeld. Die Regler
 
 ## Versionsgeschichte
 
-**Hilfe → Was ist neu?** oder die Versionsnummer neben dem Logo öffnet die durchsuchbare Chronik. Für neue Versionen den neuesten Eintrag oben in `history.js` ergänzen. Das Logo und die Hilfe verwenden dessen Versionsnummer. Bei der Veröffentlichung die Cache-Versionen in `index.html` und `bundle.py` gemeinsam aktualisieren.
+**Hilfe → Was ist neu?** oder die Versionsnummer neben dem Logo öffnet die durchsuchbare Chronik. Für neue Versionen den neuesten Eintrag oben in `history.js` ergänzen. Das Logo und die Hilfe verwenden dessen Versionsnummer. Bei der Veröffentlichung die Cache-Version in `index.html` aktualisieren, anschließend `python3 update_manifest.py` ausführen und die erzeugte `sw-manifest.js` mit veröffentlichen. Mit `python3 update_manifest.py --check` lässt sich der Stand prüfen.
+
+Die Web-App lädt neue Versionen im Hintergrund. Sobald alle Programmdateien geprüft und gespeichert sind, erscheint unten rechts der Hinweis mit **Später**. Warte vor dem Schließen auf **Lokal gesichert**. Bei einer Speicherwarnung sichere zuerst eine .comic-Datei. Schließe alle Comic-Studio-Tabs und App-Fenster. Der nächste Start verwendet die neue Version. Der Dienst arbeitet nur mit Programmdateien und lässt den Projektspeicher unangetastet. Die einzelne Offline-HTML-Datei bleibt eigenständig.
 
 ## Stil & Inspiration
 

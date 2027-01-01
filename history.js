@@ -1,6 +1,12 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "1.1.1",
+    "Hinweis auf neue Versionen",
+    "Sobald ein Update bereitsteht, erscheint unten rechts ein Hinweis. Mit „Später“ blendest du ihn aus und arbeitest weiter.",
+    "Warte auf „Lokal gesichert“ und schließe alle Comic-Studio-Tabs und App-Fenster. Beim nächsten Start öffnet sich die neue Version mit deinen lokal gesicherten Projekten.",
+  ],
+  [
     "1.1",
     "Stil & Inspiration und anpassbare Leisten",
     "Unter Ansicht → Arbeitsbereiche → Erweiterungen kannst du Stil & Inspiration einschalten. Im Hilfemenü findest du dann dieselbe Szene in fünf Zeichenstilen mit Übungen zum Zeichnen und Lettern.",
