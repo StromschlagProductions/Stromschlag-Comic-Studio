@@ -3469,3 +3469,23 @@ dialog[open]:has(#letterCompare) {
   #properties .row > label {overflow-wrap:anywhere}
   #properties .seg button {padding:2px}
 }
+
+#properties .quickShape, #hintSettings label {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  cursor:pointer;
+  min-height:36px;
+}
+#properties .quickShape + .wide {margin-top:0}
+#hintSettings input {width:19px;height:19px;flex:none;margin:0}
+#hintSettings p {line-height:1.5;color:#d0d6df}
+#hintFeedback {display:block;margin-top:10px;font-size:14px}
+dialog:has(#hintSettings) {width:min(440px,92vw);zoom:min(var(--ui),1)}
+#toast.usageHint {
+  width:max-content;
+  max-width:min(460px,calc(100vw - 32px));
+  border-left:3px solid var(--accent);
+  line-height:1.4;
+  box-shadow:0 3px 14px #0004;
+}

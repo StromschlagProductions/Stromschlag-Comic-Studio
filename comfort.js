@@ -14,6 +14,137 @@ function saveComfort() {
     return false;
   }
 }
+// Usage hints are independent of hover tooltips and of the comic itself.
+// Read the counters again before showing a hint shared by multiple tabs.
+const hintKey = "comic.hints.v1";
+const shownHints = new Set();
+let hintPrefs = {};
+let localHintsOnly = false;
+function readHints() {
+  if (localHintsOnly) return hintPrefs;
+  try {
+    const stored = JSON.parse(localStorage.getItem(hintKey));
+    hintPrefs = stored && typeof stored === "object" ? stored : {};
+  } catch {}
+  return hintPrefs;
+}
+function saveHints() {
+  try {
+    localStorage.setItem(hintKey, JSON.stringify(hintPrefs));
+    localHintsOnly = false;
+    return true;
+  } catch {
+    localHintsOnly = true;
+    return false;
+  }
+}
+function canHint(key) {
+  if (
+    shownHints.has(key) ||
+    modal.open ||
+    document.hidden ||
+    document.body.classList.contains("focusCanvas")
+  )
+    return false;
+  const state = readHints();
+  return !state.disabled && (state[key] || 0) < (key === "duplicate" ? 1 : 2);
+}
+function showHint(key, text) {
+  shownHints.add(key);
+  hintPrefs[key] = (hintPrefs[key] || 0) + 1;
+  saveHints();
+  toast(text, 6200);
+  $("#toast").classList.add("usageHint");
+}
+function hideHint() {
+  const el = $("#toast");
+  if (el.classList.contains("usageHint")) el.hidden = true;
+}
+function hintDialog() {
+  hideHint();
+  const enabled = !readHints().disabled;
+  dialog(
+    "Bedienhinweise",
+    `<div id="hintSettings">
+      <label><input id="hintsOn" type="checkbox" ${enabled ? "checked" : ""}>Kurze Tipps beim Arbeiten anzeigen</label>
+      <p>Jeder Tipp erscheint höchstens zweimal in diesem Browser und verschwindet nach wenigen Sekunden.</p>
+      <button class="border" id="resetHints">Hinweise zurücksetzen</button>
+      <span role="status" id="hintFeedback"></span>
+    </div>`,
+  );
+  function update(reset) {
+    hintPrefs = reset ? {} : readHints();
+    hintPrefs.disabled = !$("#hintsOn").checked;
+    if (reset) shownHints.clear();
+    $("#hintFeedback").textContent = !saveHints()
+      ? "Die Einstellung gilt nur für diesen Tab."
+      : reset
+        ? "Hinweise zurückgesetzt."
+        : "";
+  }
+  $("#hintsOn").onchange = () => update(false);
+  $("#resetHints").onclick = () => update(true);
+}
+function hintDuplicate() {
+  if (
+    matchMedia("(pointer: fine) and (hover: hover)").matches &&
+    canHint("duplicate")
+  )
+    showHint(
+      "duplicate",
+      "Mit Alt + Ziehen kannst du ein Objekt direkt kopieren.",
+    );
+}
+function hintConnection(b, i) {
+  hideHint();
+  if (
+    canHint("join") &&
+    balloonGap({ b, r: boxes[selected] }, { b: pg().items[i], r: boxes[i] }) > 0
+  ) {
+    showHint(
+      "join",
+      "Verbunden. Schiebe die Blasen übereinander, um sie zu verschmelzen.",
+    );
+  } else toast("Sprechblasen verbunden");
+}
+function hintOverlap() {
+  const b = item(),
+    r = boxes[selected];
+  if (
+    !editableObject(b) ||
+    b.shape >= 4 ||
+    !r ||
+    moreSelected.length ||
+    !canHint("overlap")
+  )
+    return;
+  const hasTip = (obj) => !obj.link && obj.tailMode !== 2 && obj.tailMode !== 5;
+  const other = pg().items.some((t, i) => {
+    const box = boxes[i];
+    if (
+      b === t ||
+      !editableObject(t) ||
+      t.shape >= 4 ||
+      !box ||
+      (t.id && b.link === t.id) ||
+      (b.id && t.link === b.id) ||
+      !(hasTip(b) || hasTip(t)) ||
+      Math.abs(b.x - t.x) >= (r.w + box.w) / 2 ||
+      Math.abs(b.y - t.y) >= (r.h + box.h) / 2
+    )
+      return false;
+    // Ignore near misses and strokes that just touch.
+    return (
+      balloonGap({ b, r }, { b: t, r: box }) < -(b.outline + t.outline) / 2 - 1
+    );
+  });
+  if (other)
+    showHint(
+      "overlap",
+      "Ziehe die gelbe Spitze einer Blase in die andere, damit sie verschmelzen.",
+    );
+}
+
 let inspectorTimer;
 function rememberInspector() {
   const a = $("#properties"),
@@ -524,6 +655,28 @@ function showLocalActions(x, y, full) {
     }
     top = clamp(top, v.top + 6, v.bottom - pop.offsetHeight - 6);
     left = clamp(left, v.left + 4, v.right - pop.offsetWidth - 4);
+    // Keep the yellow handle accessible, especially just below a top-row balloon.
+    const b = item();
+    if (box && b?.shape < 4 && b.tailMode !== 2) {
+      const [tx, ty] = tip(b);
+      const px = r.left + (tx * r.width) / 1000;
+      const py = r.top + (ty * r.width) / 1000;
+      const w = pop.offsetWidth,
+        h = pop.offsetHeight;
+      if (
+        px > left - 22 &&
+        px < left + w + 22 &&
+        py > top - 22 &&
+        py < top + h + 22
+      ) {
+        const above = top + h < r.top + (box.y * r.width) / 1000;
+        if (above && py - h - 24 >= v.top + 6) top = py - h - 24;
+        else if (!above && py + h + 24 <= v.bottom - 6) top = py + 24;
+        else if (px - w - 24 >= v.left + 4) left = px - w - 24;
+        else if (px + w + 24 <= v.right - 4) left = px + 24;
+        else return closeObjectMenu();
+      }
+    }
   }
   pop.style.left = clamp(left, 6, innerWidth - pop.offsetWidth - 6) + "px";
   pop.style.top = clamp(top, 6, innerHeight - pop.offsetHeight - 6) + "px";

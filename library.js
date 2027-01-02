@@ -865,6 +865,7 @@ function setupChrome() {
     Hilfe: [
       ["bindings", "Tastaturbefehle …"],
       ["manual", "Handbuch"],
+      ["hintSettings", "Bedienhinweise …"],
       ["inspiration", "Stil & Inspiration …", "deskHidden"],
       ["tool:Hilfe", "Bedienung"],
       ["news", "Was ist neu?"],

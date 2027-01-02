@@ -380,6 +380,7 @@ function nudge(key, coarse) {
       }
     }
     drawVectors();
+    hintOverlap();
   } else if (mode === "Bilder" && active()?.img && !active().locked) {
     save();
     const p = active(),

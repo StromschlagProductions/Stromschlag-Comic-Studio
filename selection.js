@@ -277,6 +277,7 @@ function objectAction(a, v) {
     if (!indices.length) return toast("Zuerst ein Textobjekt auswählen");
     if (a === "duplicate") {
       pasteObjects(captureObjects(indices));
+      hintDuplicate();
     } else if (a === "groupObjects") {
       const members = withGroups(indices);
       if (members.length < 2) return toast("Mindestens zwei Objekte auswählen");

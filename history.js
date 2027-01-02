@@ -1,6 +1,14 @@
 // Add the newest entry first. Its version also labels the logo and help.
 const studioReleases = [
   [
+    "1.5.1",
+    "Bedienhinweise und schnelle Formenerkennung",
+    "Beim Verbinden und Überlappen von Sprechblasen zeigt das Studio, wie du die Innenkontur verschwinden lässt. Beim ersten Duplizieren mit der Maus gibt es einen Tipp zu Alt + Ziehen.",
+    "Unter Hilfe → Bedienhinweise kannst du die kurzen Tipps abschalten oder zurücksetzen. Jeder Tipp erscheint höchstens zweimal.",
+    "Nach dem Verschieben einer Sprechblase weicht die Schnellleiste dem gelben Griff aus.",
+    "Formen beim Stillhalten lässt sich direkt unter der Stiftauswahl ein- und ausschalten. Jeder Stift behält seine eigene Einstellung.",
+  ],
+  [
     "1.5",
     "Wartung und Bedienkomfort",
     "Bei geöffnetem Bereich für einzelne Buchstaben ziehst du im Effekte-Werkzeug wieder das gewünschte Zeichen. Das Textwerkzeug erkennt auch gedrehte Schriftzüge an ihrer sichtbaren Position.",

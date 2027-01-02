@@ -35,11 +35,12 @@ const btn = (a, k, t = "", cl = "", title = "") =>
 const wide = (a, k, t, cl = "border") => btn(a, k, t, "wide " + cl);
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 let notice;
-function toast(t) {
+function toast(t, duration = 2600) {
+  $("#toast").classList.remove("usageHint");
   clearTimeout(notice);
   $("#toast").textContent = t;
   $("#toast").hidden = false;
-  notice = setTimeout(() => ($("#toast").hidden = true), 2600);
+  notice = setTimeout(() => ($("#toast").hidden = true), duration);
 }
 const tools = {
   Auswahl: "mouse-pointer-2",
@@ -1134,6 +1135,7 @@ function runAction(action) {
   if (a === "compareLettering") return compareLettering();
   if (a === "splitDialogue") return openDialogueSplit();
   if (a === "toggleFlow") return toggleDialogueFlow(b);
+  if (a === "hintSettings") return hintDialog();
   if (a === "bindings") return keyDialog();
   if (a === "desks") return deskDialog(v === "extensions");
   if (a === "inspiration") return openInspiration();
@@ -1638,6 +1640,7 @@ inline.addEventListener("pointerdown", (e) => {
 canvas.oncontextmenu = (e) => e.preventDefault();
 canvas.onpointerdown = (e) => {
   if (drag || e.button !== 0) return;
+  hideHint();
   if (
     pencilOnly &&
     e.pointerType === "touch" &&
@@ -2319,7 +2322,7 @@ canvas.onpointerup =
             let dest = pg().items[i];
             dest.id ??= Math.random();
             b.link = dest.id;
-            toast("Verbunden · Am gelben Punkt wieder lösen");
+            hintConnection(b, i);
             draw();
           }
           panelUI();
@@ -2339,9 +2342,12 @@ canvas.onpointerup =
             "resize",
             "rotate",
           ].includes(drag.kind) || drag.matches?.length;
+        const checkOverlap = local &&
+          (drag.kind === "move" || (drag.kind === "resize" && drag.saved));
         const selectionOnly = drag.kind === "move" && !drag.saved;
         drag = null;
         if (refresh) drawVectors();
+        if (checkOverlap && !transformSession && inline.hidden) hintOverlap();
         if (local) showLocalActions(e.clientX, e.clientY, false);
         if (!selectionOnly) persist();
       }

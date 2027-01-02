@@ -137,6 +137,9 @@ function brushPicker() {
     '<div class="row"><select aria-label="Stift auswählen" id="brushPicker">' +
     options.join("") +
     "</select></div>" +
+    '<label class="quickShape"><input type="checkbox" data-key="quick" ' +
+    (pen.quick ? "checked" : "") +
+    ">Formen beim Stillhalten</label>" +
     wide("brushEdit", "settings-2", "Stift einstellen") +
     (pen.contour
       ? '<details class="inkControls" open><summary>Kontur & Schatten</summary>' +
@@ -212,7 +215,7 @@ function openBrushEditor() {
         setting("Zittern filtern", "filter") +
         setting("Ausdruck erhalten", "expression") +
         "<p>Ausdruck bewahrt beim Filtern bewusste Richtungswechsel.</p>" +
-        check("Formen beim Halten erkennen", "quick") +
+        check("Formen beim Stillhalten", "quick") +
         "<p>Am Ende kurz stillhalten. Weiterziehen stellt die freie Linie wieder her.</p>";
     if (tab === "pressure")
       controls.innerHTML =

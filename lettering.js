@@ -948,6 +948,7 @@ inline.onblur = () => {
   editing = null;
 
   draw();
+  hintOverlap();
 };
 inline.onkeydown = (e) => {
   if (
